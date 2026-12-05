@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 03:53 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 03:56 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T03:53Z |
+| ciudades | 2026-12-05T03:56Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -61,7 +61,8 @@ Generado automáticamente el **2026-12-05 03:53 UTC** por `python -m esquina_pip
 | San Nicolas | 1209 | 17909 | 1258 | 432 | 255 | 69 |
 | San Telmo | 678 | 7216 | 457 | 65 | 65 | 0 |
 | Velez Sarsfield | 937 | 32774 | 646 | 319 | 59 | 2 |
-| Versalles | 417 | 0 | 0 | 0 | 0 | 0 |
+| Versalles | 417 | 12157 | 206 | 45 | 31 | 1 |
+| Villa Crespo | 993 | 36391 | 1229 | 465 | 98 | 16 |
 
 ## Noticias
 
