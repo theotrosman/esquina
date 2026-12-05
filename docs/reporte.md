@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 09:47 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 09:57 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T09:47Z |
+| ciudades | 2026-12-05T09:56Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -51,6 +51,9 @@ Generado automáticamente el **2026-12-05 09:47 UTC** por `python -m esquina_pip
 | Centro de Caseros | 545 | 234 | 190 | 0 | 49 | 1 |
 | Centro de Olivos | 670 | 427 | 340 | 0 | 29 | 1 |
 | Barrio Aeropuerto | 162 | 164 | 2 | 0 | 3 | 0 |
+| Barrio El Carmen (Oeste) | 162 | 2 | 1 | 0 | 0 | 0 |
+| Barrio Las Malvinas | 206 | 1010 | 48 | 0 | 3 | 0 |
+| Las Quintas | 209 | 306 | 44 | 0 | 3 | 0 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
 | Barrio La Dorotea | 124 | 136 | 2 | 0 | 1 | 0 |
