@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 13:39 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 14:00 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T13:39Z |
+| ciudades | 2026-12-05T14:00Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -164,11 +164,13 @@ Generado automáticamente el **2026-12-05 13:39 UTC** por `python -m esquina_pip
 | Bº 23 de Agosto | 741 | 2195 | 104 | 0 | 14 | 0 |
 | Bº Ciudad del Milagro | 694 | 222 | 16 | 0 | 33 | 0 |
 | Bº Cosmopol | 415 | 6306 | 22 | 0 | 32 | 0 |
+| Bº Don Emilio | 377 | 104 | 10 | 0 | 11 | 0 |
 | Bº Juan Manuel de Rosas Norte | 330 | 66 | 9 | 0 | 9 | 0 |
 | Bº La Ciénaga | 234 | 7 | 0 | 0 | 6 | 0 |
 | Bº La Loma | 349 | 111 | 21 | 0 | 13 | 0 |
 | Bº Lamadrid | 407 | 4082 | 11 | 0 | 11 | 0 |
 | Bº Miguel Ortiz | 456 | 5459 | 17 | 0 | 24 | 0 |
+| Bº Pereyra Rozas | 485 | 2802 | 9 | 0 | 18 | 0 |
 | Bº Tres Cerritos | 359 | 2467 | 36 | 0 | 41 | 0 |
 | Bº Valle Escondido | 67 | 0 | 0 | 0 | 0 | 0 |
 | La Almudena | 81 | 3 | 1 | 0 | 1 | 0 |
@@ -203,6 +205,7 @@ Generado automáticamente el **2026-12-05 13:39 UTC** por `python -m esquina_pip
 | Tiro Suizo | 612 | 380 | 40 | 0 | 25 | 0 |
 | Vicente Lopez y Planes | 514 | 187 | 17 | 0 | 16 | 0 |
 | Centro de Rosario | 1276 | 684 | 260 | 0 | 88 | 9 |
+| El Colmenar | 329 | 87 | 5 | 0 | 5 | 0 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
 | Agronomia | 696 | 18904 | 375 | 89 | 39 | 6 |
 | Almagro | 628 | 35843 | 791 | 402 | 117 | 18 |
@@ -254,7 +257,7 @@ Generado automáticamente el **2026-12-05 13:39 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **628** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **626** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
