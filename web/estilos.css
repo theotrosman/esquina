@@ -112,4 +112,16 @@ dialog code { font-family: var(--mono); color: var(--texto); }
   #leyenda { display: none; }
   #atribucion { display: none; }
 }
-#cargando[hidden] { display: none; }
+
+#cargando[hidden], section[hidden] { display: none; }
+
+.pulso { width: 100%; height: 34px; display: block; margin: 2px 0 8px; }
+.pulso rect { fill: var(--peaton); opacity: 0.75; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 4px; }
+.chips span { font: 12px var(--mono); color: var(--texto); border: 1px solid var(--borde); border-radius: 4px; padding: 1px 6px; }
+.noticias { list-style: none; padding: 0; margin: 8px 0 0; }
+.noticias li { padding: 7px 0; border-bottom: 1px solid var(--borde); }
+.noticias a { color: var(--texto); text-decoration: none; display: block; line-height: 1.35; }
+.noticias a:hover { text-decoration: underline; text-decoration-color: var(--tenue); }
+.noticias .meta { display: block; margin-top: 2px; color: var(--tenue); font-size: 12px; }
+.limpiar { all: unset; cursor: pointer; float: right; color: var(--suave); text-transform: none; letter-spacing: 0; text-decoration: underline; }

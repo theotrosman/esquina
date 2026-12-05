@@ -24,6 +24,37 @@ osm:
   tipos_calle: [motorway, trunk, primary, secondary, tertiary, unclassified, residential, living_street, pedestrian, footway]
   licencia: ODbL — © colaboradores de OpenStreetMap
 
+# Edificios 3D. `tejido` = relevamiento oficial con alturas; si falla, se usan los de OSM.
+edificios:
+  fuente: tejido
+  nombre: "GCBA — Tejido Urbano (fotogrametría)"
+  url: https://cdn.buenosaires.gob.ar/datosabiertos/datasets/secretaria-de-desarrollo-urbano/tejido-urbano/tejido.geojson
+  campo_altura: altura
+  altura_minima_m: 2.5
+  licencia: CC BY 2.5 AR
+
+# Noticias de la zona. Una nota se ubica acá solo si nombra la zona (alias) o un lugar de referencia;
+# las calles mencionadas refinan la ubicación (con "Calle A y Calle B" se ubica la esquina exacta).
+noticias:
+  alias: [Palermo, Palermo Soho, Palermo Hollywood, Palermo Viejo, Plaza Italia, Plaza Serrano, Botánico]
+  excluir: [Martín Palermo]   # el ex goleador, no el barrio
+  # Si la nota menciona alguno de estos términos, no es de esta zona (homónimos en otras ciudades).
+  descartar_si: [Chile, Santiago de Chile, Providencia, Baquedano, Sicilia, Italia, Mallorca]
+  consultas_google_news:
+    - "Palermo Buenos Aires"
+    - "Palermo Soho"
+    - "Plaza Italia"
+    - "avenida Santa Fe Palermo"
+    - "Scalabrini Ortiz Palermo"
+  feeds:
+    - { nombre: "Clarín Ciudades", url: "https://www.clarin.com/rss/ciudades/" }
+    - { nombre: "La Nación Sociedad", url: "https://www.lanacion.com.ar/arc/outboundfeeds/rss/category/sociedad/?outputType=xml" }
+  ventana_dias: 30
+
+# Clima (Open-Meteo): con lluvia sale menos gente a caminar. Es una heurística configurable.
+clima:
+  factor_peatones_lluvia: 0.6
+
 # Rubros que se pueden evaluar. `osm` define cómo se detecta la competencia existente.
 # alpha: peso del atractivo del local. beta: cuánto penaliza la distancia (Huff).
 rubros:

@@ -92,8 +92,17 @@ def rutas(cfg_tmda):
 
 
 def sube(cfg_sube):
-    url = cfg_sube["url_plantilla"].format(anio=cfg_sube["anio"])
-    ruta = fuentes.descargar(url, ".csv")
+    """Promedio diario de usos SUBE por jurisdicción y modo. `anio: actual` toma el año en curso
+    (el archivo se actualiza a diario) y, si todavía no existe, el anterior."""
+    import datetime
+    anio = cfg_sube["anio"]
+    if anio == "actual":
+        anio = datetime.date.today().year
+    try:
+        ruta = fuentes.descargar(cfg_sube["url_plantilla"].format(anio=anio), ".csv", fresco=True)
+    except RuntimeError:
+        anio -= 1
+        ruta = fuentes.descargar(cfg_sube["url_plantilla"].format(anio=anio), ".csv")
     usos = collections.defaultdict(collections.Counter)
     dias = set()
     lineas = collections.defaultdict(set)
@@ -116,7 +125,7 @@ def sube(cfg_sube):
     } for prov, c in usos.items()]
     provincias.sort(key=lambda p: -sum(p["usos_diarios"].values()))
     log("SUBE:", len(provincias), "jurisdicciones,", ndias, "días")
-    return {"anio": cfg_sube["anio"], "dias": ndias, "provincias": provincias}
+    return {"anio": anio, "dias": ndias, "hasta": max(dias) if dias else None, "provincias": provincias}
 
 
 def construir(cfg, salida_dir):

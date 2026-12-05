@@ -3,6 +3,7 @@ más el contexto censal del departamento/comuna que contiene la zona (INDEC vía
 import json
 import os
 
+from . import edificios as mod_edificios
 from . import fuentes, geo
 from .fuentes import log
 from .pais import guardar
@@ -107,6 +108,51 @@ def comercios(cfg, bb):
     return pois
 
 
+# Lugares de referencia: shoppings, lugares emblemáticos, parques, museos, etc.
+TIPOS_LUGAR = [
+    ("shopping", "shop", ["mall", "department_store"]),
+    ("emblematico", "tourism", ["attraction", "viewpoint", "zoo", "theme_park"]),
+    ("museo", "tourism", ["museum", "gallery"]),
+    ("historico", "historic", None),
+    ("parque", "leisure", ["park", "garden", "stadium", "sports_centre"]),
+    ("cultura", "amenity", ["theatre", "arts_centre", "cinema", "library"]),
+    ("educacion", "amenity", ["university", "college"]),
+    ("salud", "amenity", ["hospital"]),
+    ("culto", "amenity", ["place_of_worship"]),
+    ("mercado", "amenity", ["marketplace"]),
+]
+
+
+def lugares(cfg, bb):
+    partes = []
+    for _, clave, valores in TIPOS_LUGAR:
+        filtro = '["%s"]' % clave if valores is None else '["%s"~"^(%s)$"]' % (clave, "|".join(valores))
+        partes.append('nwr%s["name"](%s);' % (filtro, bb))
+    q = "[out:json][timeout:180];(%s);out center tags;" % "".join(partes)
+    salida, vistos = [], set()
+    for e in _verificar(fuentes.overpass(q, cfg["osm"]["servidores"])):
+        tags = e.get("tags", {})
+        lon = e.get("lon", e.get("center", {}).get("lon"))
+        lat = e.get("lat", e.get("center", {}).get("lat"))
+        if lon is None:
+            continue
+        tipo = next((t for t, k, v in TIPOS_LUGAR if k in tags and (v is None or tags[k] in v)), None)
+        clave = (tags["name"], tipo)
+        if not tipo or clave in vistos:
+            continue
+        vistos.add(clave)
+        # Importancia para decidir a qué zoom mostrarlo: shoppings y emblemáticos primero.
+        importancia = {"shopping": 3, "emblematico": 3, "museo": 2, "parque": 2, "educacion": 2, "salud": 2,
+                       "mercado": 2}.get(tipo, 1)
+        if tags.get("wikidata") or tags.get("wikipedia"):
+            importancia += 1
+        salida.append({"n": tags["name"], "tipo": tipo, "imp": importancia,
+                       "lon": round(lon, 6), "lat": round(lat, 6)})
+    salida.sort(key=lambda x: -x["imp"])
+    log("lugares de referencia:", len(salida))
+    return salida
+
+
 def contexto_censal(cfg, bbox, salida_pais):
     """Departamento/comuna que contiene el centro de la zona y su población (Censo 2022)."""
     lon = (bbox[0] + bbox[2]) / 2
@@ -130,11 +176,15 @@ def contexto_censal(cfg, bbox, salida_pais):
     return contexto
 
 
-def construir(cfg, salida_dir, salida_pais):
+def construir(cfg, salida_dir, salida_pais, con_edificios=True):
     bbox = cfg["zona"]["bbox"]
     bb = _bbox_overpass(bbox)
     guardar(os.path.join(salida_dir, "calles.json"), {"calles": calles(cfg, bb)})
     guardar(os.path.join(salida_dir, "colectivos.json"), {"lineas": colectivos(cfg, bb)})
     guardar(os.path.join(salida_dir, "estaciones.json"), {"estaciones": estaciones(cfg, bb)})
     guardar(os.path.join(salida_dir, "comercios.json"), {"comercios": comercios(cfg, bb)})
+    guardar(os.path.join(salida_dir, "lugares.json"), {"lugares": lugares(cfg, bb)})
     guardar(os.path.join(salida_dir, "contexto.json"), {"censo": contexto_censal(cfg, bbox, salida_pais)})
+    ruta_ed = os.path.join(salida_dir, "edificios.json")
+    if con_edificios or not os.path.exists(ruta_ed):
+        guardar(ruta_ed, mod_edificios.construir(cfg, bbox, bb))

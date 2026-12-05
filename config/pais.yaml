@@ -35,7 +35,7 @@ fuentes:
     nombre: "Ministerio de Transporte — SUBE, cantidad de transacciones (usos) por día"
     portal: https://datos.gob.ar/dataset/transporte-sube---cantidad-transacciones-usos-por-fecha
     url_plantilla: https://archivos-datos.transporte.gob.ar/upload/Dat_Ab_Usos/dat-ab-usos-{anio}.csv
-    anio: 2025
+    anio: actual   # el archivo del año en curso se actualiza a diario
     licencia: CC BY 4.0
 
   satelite:
@@ -53,3 +53,25 @@ modelo_nacional:
     departamentos_top: 70
     beta: 2.0
     pares_mostrados: 140
+
+# Noticias: feeds RSS públicos. Se guarda solo titular, enlace, fuente y fecha; el procesamiento es
+# clásico (léxicos, n-gramas, nomenclador geográfico, log-odds), sin modelos de IA.
+noticias:
+  feeds:
+    - { nombre: Clarín, url: "https://www.clarin.com/rss/lo-ultimo/" }
+    - { nombre: La Nación, url: "https://www.lanacion.com.ar/arc/outboundfeeds/rss/?outputType=xml" }
+    - { nombre: Infobae, url: "https://www.infobae.com/arc/outboundfeeds/rss/" }
+    - { nombre: Perfil, url: "https://www.perfil.com/feed" }
+    - { nombre: Ámbito, url: "https://www.ambito.com/rss/pages/home.xml" }
+  consultas_google_news:
+    - "tránsito ruta nacional"
+    - "corte de ruta"
+  poblacion_minima_ciudad: 120000
+  excluir: [Taty Castellanos, Santa Fe de Bogotá, San Juan de Puerto Rico]
+  alias:
+    caba: Ciudad Autónoma de Buenos Aires
+    capital federal: Ciudad Autónoma de Buenos Aires
+    conurbano: Buenos Aires
+    mar del plata: General Pueyrredón
+    gran rosario: Rosario
+  max_publicadas: 400

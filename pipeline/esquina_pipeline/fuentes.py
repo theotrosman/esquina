@@ -22,11 +22,12 @@ def log(*args):
     print("  ·", *args, file=sys.stderr, flush=True)
 
 
-def descargar(url, extension=".bin", datos=None, timeout=300, reintentos=2):
-    """Descarga `url` (POST si hay `datos`) y devuelve la ruta del archivo en caché."""
+def descargar(url, extension=".bin", datos=None, timeout=300, reintentos=2, fresco=False):
+    """Descarga `url` (POST si hay `datos`) y devuelve la ruta del archivo en caché.
+    Con `fresco=True` ignora la caché (para fuentes que cambian: noticias, clima, SUBE)."""
     clave = url + ("?" + datos if datos else "")
     ruta = _ruta_cache(clave, extension)
-    if os.path.exists(ruta) and os.path.getsize(ruta) > 0:
+    if not fresco and os.path.exists(ruta) and os.path.getsize(ruta) > 0:
         return ruta
     ultimo = None
     for intento in range(reintentos + 1):

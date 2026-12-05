@@ -1,0 +1,83 @@
+name: Actualizar datos
+
+# El repo se alimenta solo: cada corrida baja fuentes públicas, las procesa y commitea los
+# resultados. Cada push dispara un deploy nuevo en Vercel.
+on:
+  schedule:
+    - cron: '17 */3 * * *'   # noticias y clima, cada 3 horas
+    - cron: '41 9 * * *'     # SUBE, todos los días (06:41 en Argentina)
+    - cron: '23 10 * * 1'    # OpenStreetMap: calles, comercios, colectivos y lugares (lunes)
+  workflow_dispatch:
+    inputs:
+      comando:
+        description: 'vivo | sube | ciudad --sin-edificios | pais | todo'
+        default: vivo
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+
+      - run: pip install -r pipeline/requirements.txt
+
+      - name: Elegir qué actualizar
+        id: cmd
+        env:
+          PROGRAMA: ${{ github.event.schedule }}
+          MANUAL: ${{ github.event.inputs.comando }}
+        run: |
+          case "$PROGRAMA" in
+            '41 9 * * *')  c="sube" ;;
+            '23 10 * * 1') c="ciudad --sin-edificios" ;;
+            '')            c="${MANUAL:-vivo}" ;;
+            *)             c="vivo" ;;
+          esac
+          case "$c" in
+            vivo|sube|pais|todo|"ciudad --sin-edificios"|ciudad) ;;
+            *) echo "Comando no permitido: $c"; exit 1 ;;
+          esac
+          echo "comando=$c" >> "$GITHUB_OUTPUT"
+
+      - name: Correr el pipeline
+        working-directory: pipeline
+        env:
+          COMANDO: ${{ steps.cmd.outputs.comando }}
+        run: python -m esquina_pipeline $COMANDO
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verificar que el motor sigue andando con los datos nuevos
+        run: npm test
+
+      - name: Commitear los datos nuevos
+        env:
+          COMANDO: ${{ steps.cmd.outputs.comando }}
+        run: |
+          git config user.name "esquina-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data datos
+          if git diff --cached --quiet; then
+            echo "Sin cambios."
+            exit 0
+          fi
+          git commit -m "Datos: $COMANDO ($(date -u +%Y-%m-%dT%H:%MZ))"
+          git pull --rebase --autostash
+          git push

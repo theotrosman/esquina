@@ -11,6 +11,25 @@ const leer = (ruta) => fetch(new URL(ruta, DATA)).then((r) => {
   return r.json();
 });
 
+/** Decodifica el formato compacto de edificios (enteros en deltas) a [{h, c: [[lon, lat], ...]}]. */
+export function decodificarEdificios(d) {
+  if (!d?.c) return [];
+  const [ox, oy] = d.origen;
+  const k = d.escala;
+  return d.c.map((plano, i) => {
+    const anillo = [];
+    let x = 0;
+    let y = 0;
+    for (let j = 0; j < plano.length; j += 2) {
+      x += plano[j];
+      y += plano[j + 1];
+      anillo.push([ox + x * k, oy + y * k]);
+    }
+    anillo.push(anillo[0]);
+    return { h: d.h[i], c: anillo };
+  });
+}
+
 let regiones = null;
 let ciudad = null; // { cfg, datos, sim }
 let evaluador = null;
@@ -23,17 +42,18 @@ async function config() {
 const manejadores = {
   async pais() {
     const { pais } = await config();
-    const [deps, rutas, sube] = await Promise.all([
+    const [deps, rutas, sube, noticias] = await Promise.all([
       leer(pais.id + '/departamentos.json'),
       leer(pais.id + '/rutas.json'),
       leer(pais.id + '/sube.json').catch(() => null),
+      leer(pais.id + '/noticias.json').catch(() => null),
     ]);
     const m = pais.modelo_nacional;
     const viajes = particulasRutas(rutas.tramos, { particulas: m.particulas, ventana: 300, velocidad: 400 });
     const gravedad = viajesGravedad(deps.departamentos, { top: m.gravedad.departamentos_top, beta: m.gravedad.beta, pares: m.gravedad.pares_mostrados })
       .map((p) => ({ o: [p.o.lon, p.o.lat], d: [p.d.lon, p.d.lat], on: p.o.nombre, dn: p.d.nombre, relativo: p.relativo }));
     const tmdaTotal = rutas.tramos.reduce((s, t) => s + t.v, 0);
-    return { deps, tramos: rutas.tramos, viajes, gravedad, sube, tmdaTotal };
+    return { deps, tramos: rutas.tramos, viajes, gravedad, sube, noticias, tmdaTotal };
   },
 
   async ciudad({ ciudad: id }) {
@@ -44,6 +64,13 @@ const manejadores = {
     const [calles, colectivos, estaciones, comercios, contexto] = await Promise.all(
       ['calles', 'colectivos', 'estaciones', 'comercios', 'contexto'].map((n) => leer(base + n + '.json')),
     );
+    // Opcionales: si faltan, la vista funciona igual.
+    const [edificios, lugares, noticias, clima] = await Promise.all(
+      ['edificios', 'lugares', 'noticias', 'clima'].map((n) => leer(base + n + '.json').catch(() => null)),
+    );
+    // Con lluvia sale menos gente a caminar (heurística configurable en el YAML).
+    const llueve = clima && (clima.precipitacion_mm > 0.2 || [61, 63, 65, 80, 81, 82, 95, 96, 99].includes(clima.codigo));
+    const factorClima = llueve ? (cfg.clima?.factor_peatones_lluvia ?? 1) : 1;
     const t0 = performance.now();
     const sim = simularZona({
       calles: calles.calles,
@@ -51,7 +78,7 @@ const manejadores = {
       estaciones: estaciones.estaciones,
       comercios: comercios.comercios,
       bbox: cfg.zona.bbox,
-      sim: cfg.simulacion,
+      sim: { ...cfg.simulacion, peatones: Math.round(cfg.simulacion.peatones * factorClima) },
     });
     const ms = Math.round(performance.now() - t0);
     ciudad = { cfg, comercios: comercios.comercios, sim };
@@ -69,9 +96,13 @@ const manejadores = {
       estaciones: estaciones.estaciones,
       comercios: comercios.comercios,
       contexto: contexto.censo,
+      edificios: decodificarEdificios(edificios),
+      lugares: lugares?.lugares || [],
+      noticias,
+      clima,
       viajes: sim.viajes,
       calor,
-      resumen: { ...sim.resumen, ms },
+      resumen: { ...sim.resumen, ms, factorClima },
     };
   },
 
