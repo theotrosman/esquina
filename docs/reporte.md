@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 04:47 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 04:54 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T04:47Z |
+| ciudades | 2026-12-05T04:54Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -47,6 +47,9 @@ Generado automáticamente el **2026-12-05 04:47 UTC** por `python -m esquina_pip
 | Centro de San Fernando | 897 | 1920 | 516 | 0 | 49 | 0 |
 | Centro de San Isidro | 841 | 582 | 626 | 0 | 47 | 2 |
 | Centro de San Miguel | 620 | 1254 | 606 | 0 | 37 | 0 |
+| Centro de Tigre | 880 | 1711 | 414 | 0 | 59 | 0 |
+| Centro de Caseros | 545 | 234 | 190 | 0 | 49 | 1 |
+| Centro de Olivos | 670 | 427 | 340 | 0 | 29 | 1 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
 | Agronomia | 696 | 18904 | 375 | 89 | 39 | 6 |
 | Almagro | 628 | 35843 | 791 | 402 | 117 | 18 |
