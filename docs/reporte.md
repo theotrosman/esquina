@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 08:04 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 08:14 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T08:04Z |
+| ciudades | 2026-12-05T08:14Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -83,6 +83,7 @@ Generado automáticamente el **2026-12-05 08:04 UTC** por `python -m esquina_pip
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
 | Alberdi | 570 | 337 | 58 | 0 | 22 | 1 |
+| Alberto Olmedo | 701 | 2366 | 434 | 0 | 83 | 14 |
 | Antártida Argentina | 568 | 750 | 116 | 0 | 24 | 0 |
 | Cabin 9 | 220 | 595 | 7 | 0 | 5 | 0 |
 | Domingo Faustino Sarmiento | 724 | 543 | 93 | 0 | 40 | 0 |
@@ -96,9 +97,11 @@ Generado automáticamente el **2026-12-05 08:04 UTC** por `python -m esquina_pip
 | Las Delicias | 489 | 401 | 48 | 0 | 14 | 0 |
 | Lomas de Fisherton | 452 | 637 | 102 | 0 | 23 | 0 |
 | Ludueña | 560 | 2092 | 60 | 0 | 27 | 0 |
+| Luis Agote | 795 | 1036 | 270 | 0 | 72 | 7 |
 | Magnano | 393 | 180 | 19 | 0 | 15 | 1 |
 | Martin | 698 | 3266 | 745 | 0 | 127 | 27 |
 | Newbery | 525 | 583 | 28 | 0 | 9 | 0 |
+| Nuestra Señora de Lourdes | 948 | 1634 | 403 | 0 | 105 | 17 |
 | Presidente Roque Saenz Peña | 474 | 330 | 39 | 0 | 27 | 1 |
 | Republica de la Sexta | 512 | 1276 | 114 | 0 | 71 | 6 |
 | Tio Rolo | 179 | 376 | 5 | 0 | 7 | 0 |
