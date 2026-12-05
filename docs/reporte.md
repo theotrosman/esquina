@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 17:07 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 17:17 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T17:06Z |
+| ciudades | 2026-12-05T17:17Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -134,7 +134,10 @@ Generado automáticamente el **2026-12-05 17:07 UTC** por `python -m esquina_pip
 | 1000 Viviendas | 703 | 384 | 180 | 0 | 46 | 0 |
 | 9 de Julio | 520 | 179 | 33 | 0 | 26 | 0 |
 | Barrio Parque Cadenas | 112 | 16 | 1 | 0 | 0 | 0 |
+| Barrio República de Venezuela | 598 | 37 | 47 | 0 | 25 | 0 |
 | Barrio Villa Raquel | 579 | 90 | 114 | 0 | 21 | 0 |
+| Independencia | 491 | 307 | 115 | 0 | 34 | 0 |
+| Santa Rita Norte | 179 | 162 | 6 | 0 | 1 | 0 |
 | Barrio Bella Vista | 595 | 86 | 175 | 0 | 35 | 0 |
 | Barrio City Fathers | 564 | 318 | 216 | 0 | 41 | 0 |
 | Belgrano | 313 | 8 | 56 | 0 | 15 | 0 |
@@ -299,7 +302,7 @@ Generado automáticamente el **2026-12-05 17:07 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **592** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **590** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
