@@ -10,6 +10,7 @@ import copy
 import json
 import math
 import os
+import urllib.parse
 
 import yaml
 
@@ -111,7 +112,7 @@ def generar(dir_config):
         try:
             d = fuentes.descargar_json(
                 "https://apis.datos.gob.ar/georef/api/localidades?provincia=06&max=1&campos=centroide&nombre=%s&departamento=%s"
-                % (cabecera.replace(" ", "%20"), partido.replace(" ", "%20")))
+                % (urllib.parse.quote(cabecera), urllib.parse.quote(partido)))
             c = d["localidades"][0]["centroide"]
         except Exception as e:  # noqa: BLE001
             log("sin centroide para", partido, e)
