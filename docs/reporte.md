@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 09:00 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 09:08 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T09:00Z |
+| ciudades | 2026-12-05T09:08Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -87,10 +87,13 @@ Generado automáticamente el **2026-12-05 09:00 UTC** por `python -m esquina_pip
 | Dorrego | 626 | 292 | 201 | 0 | 31 | 0 |
 | El Algarrobal | 91 | 9 | 1 | 0 | 2 | 0 |
 | El Challao | 199 | 4 | 1 | 0 | 1 | 0 |
+| El Plumerillo | 296 | 34 | 2 | 0 | 7 | 0 |
 | Jesús Nazareno | 247 | 17 | 9 | 0 | 3 | 0 |
 | La Carrodilla | 483 | 33 | 39 | 0 | 13 | 0 |
 | La Cieneguita | 383 | 12 | 57 | 0 | 15 | 0 |
 | La Puntilla | 414 | 331 | 48 | 0 | 6 | 0 |
+| Las Cañas | 441 | 239 | 130 | 0 | 25 | 0 |
+| Panquehua | 313 | 9 | 29 | 0 | 9 | 0 |
 | Pedro Molina | 502 | 30 | 85 | 0 | 31 | 2 |
 | Villa Hipódromo | 582 | 432 | 300 | 0 | 47 | 0 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
