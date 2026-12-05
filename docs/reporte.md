@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 18:26 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 18:36 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T18:26Z |
+| ciudades | 2026-12-05T18:35Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -17,7 +17,7 @@ Generado automáticamente el **2026-12-05 18:26 UTC** por `python -m esquina_pip
 | Población censada entre 40 y 50 millones | ✅ | 45.618.787 |
 | Más de 500 departamentos con población | ✅ | 527 |
 | Más de 4.000 tramos de ruta con TMDA > 0 | ✅ | 4409 |
-| SUBE con al menos 30 días de datos | ✅ | 365 |
+| SUBE con al menos 30 días de datos | ✅ | 335 |
 | Noticias sin duplicados por id y ámbito | ✅ | 1474 |
 | Toda noticia de barrio tiene ubicación | ✅ | 804 |
 | Edificios con altura positiva | ✅ | 33248 |
@@ -250,6 +250,9 @@ Generado automáticamente el **2026-12-05 18:26 UTC** por `python -m esquina_pip
 | Vicente Lopez y Planes | 514 | 187 | 17 | 0 | 16 | 0 |
 | Centro de Rosario | 1276 | 684 | 260 | 0 | 88 | 9 |
 | Alto Verde | 139 | 16 | 6 | 0 | 8 | 3 |
+| Altos del Valle | 166 | 46 | 9 | 0 | 3 | 0 |
+| Cabaña Leiva | 243 | 23 | 14 | 0 | 6 | 0 |
+| San Gerónimo | 292 | 94 | 19 | 0 | 11 | 3 |
 | Vuelta del Paraguayo | 209 | 86 | 28 | 0 | 13 | 0 |
 | Ampliacion Barrio Belgrano | 51 | 8 | 1 | 0 | 0 | 0 |
 | Barrio San Miguel | 203 | 7 | 0 | 0 | 2 | 0 |
