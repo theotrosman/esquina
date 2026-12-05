@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 12:14 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 12:19 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T11:59Z |
+| ciudades | 2026-12-05T12:19Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -79,13 +79,16 @@ Generado automáticamente el **2026-12-05 12:14 UTC** por `python -m esquina_pip
 | Autódromo | 84 | 4 | 2 | 0 | 4 | 0 |
 | Chauvin | 392 | 156 | 263 | 0 | 30 | 0 |
 | Divino Rostro | 249 | 220 | 231 | 0 | 22 | 0 |
+| Don Bosco | 341 | 76 | 103 | 0 | 19 | 0 |
 | El Jardín de Stella Maris | 345 | 944 | 146 | 0 | 11 | 0 |
 | General Belgrano | 149 | 5 | 2 | 0 | 10 | 0 |
 | Jardín de Peralta Ramos | 347 | 1241 | 160 | 0 | 13 | 0 |
 | José Hernández | 195 | 46 | 5 | 0 | 11 | 0 |
+| La Perla | 840 | 247 | 211 | 0 | 62 | 1 |
 | Leandro N. Alem | 620 | 345 | 134 | 0 | 21 | 0 |
 | Lomas de Stella Maris | 734 | 390 | 231 | 0 | 39 | 1 |
 | Los Troncos | 667 | 308 | 194 | 0 | 35 | 1 |
+| Nueva Pompeya | 708 | 233 | 115 | 0 | 25 | 0 |
 | Parque Palermo | 87 | 15 | 4 | 0 | 6 | 0 |
 | Pinos de Anchorena | 280 | 459 | 124 | 0 | 26 | 2 |
 | Playa Grande | 566 | 347 | 194 | 0 | 22 | 0 |
@@ -230,7 +233,7 @@ Generado automáticamente el **2026-12-05 12:14 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **645** en las últimas 24 h.
+- En el historial: **538** notas desde 2026-11-05; **301** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
