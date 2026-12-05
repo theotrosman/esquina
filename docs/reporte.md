@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 11:50 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 11:59 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T11:50Z |
+| ciudades | 2026-12-05T11:59Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -77,6 +77,7 @@ Generado automáticamente el **2026-12-05 11:50 UTC** por `python -m esquina_pip
 | Villa Progreso | 282 | 73 | 15 | 0 | 3 | 0 |
 | Villa San Carlos | 234 | 54 | 5 | 0 | 6 | 0 |
 | Autódromo | 84 | 4 | 2 | 0 | 4 | 0 |
+| Chauvin | 392 | 156 | 263 | 0 | 30 | 0 |
 | Divino Rostro | 249 | 220 | 231 | 0 | 22 | 0 |
 | El Jardín de Stella Maris | 345 | 944 | 146 | 0 | 11 | 0 |
 | General Belgrano | 149 | 5 | 2 | 0 | 10 | 0 |
@@ -89,6 +90,8 @@ Generado automáticamente el **2026-12-05 11:50 UTC** por `python -m esquina_pip
 | Pinos de Anchorena | 280 | 459 | 124 | 0 | 26 | 2 |
 | Playa Grande | 566 | 347 | 194 | 0 | 22 | 0 |
 | Primera Junta | 263 | 322 | 199 | 0 | 20 | 0 |
+| San Carlos | 213 | 442 | 218 | 0 | 22 | 0 |
+| San José | 314 | 346 | 141 | 0 | 28 | 3 |
 | Santa Celina | 211 | 122 | 14 | 0 | 9 | 0 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
