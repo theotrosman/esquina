@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 16:13 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 16:36 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T16:13Z |
+| ciudades | 2026-12-05T16:36Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -183,12 +183,15 @@ Generado automáticamente el **2026-12-05 16:13 UTC** por `python -m esquina_pip
 | El Inca | 549 | 8468 | 16 | 0 | 25 | 0 |
 | El Mogote | 24 | 360 | 0 | 0 | 2 | 0 |
 | Güemes | 635 | 6610 | 5 | 0 | 14 | 0 |
+| Lebensohn | 781 | 13079 | 17 | 0 | 29 | 0 |
 | Lote Hogar 4 | 657 | 9420 | 18 | 0 | 28 | 0 |
+| Loteo San Felipe 1 | 773 | 10348 | 17 | 0 | 21 | 0 |
 | Sánchez de Loria | 252 | 1787 | 1 | 0 | 3 | 0 |
 | UPCN Chimbas | 639 | 9779 | 17 | 0 | 27 | 0 |
 | Villa Ariza | 685 | 10939 | 18 | 0 | 29 | 0 |
 | Villa Barboza | 568 | 2212 | 18 | 0 | 12 | 0 |
 | Villa Beltrán | 490 | 7647 | 11 | 0 | 25 | 0 |
+| Villa Del Rosario | 517 | 7504 | 16 | 0 | 28 | 0 |
 | Villa Nacusi | 260 | 25 | 7 | 0 | 3 | 0 |
 | Villa Ramos | 677 | 10621 | 18 | 0 | 31 | 0 |
 | Villa Unión | 685 | 7054 | 2 | 0 | 15 | 0 |
