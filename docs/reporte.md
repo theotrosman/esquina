@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 04:13 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 04:18 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T04:13Z |
+| ciudades | 2026-12-05T04:18Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -26,6 +26,7 @@ Generado automáticamente el **2026-12-05 04:13 UTC** por `python -m esquina_pip
 
 | Barrio | Calles | Edificios 3D | Comercios OSM | Locales habilitados | Lugares | Con foto |
 |---|---|---|---|---|---|---|
+| Centro de Adrogué | 518 | 419 | 277 | 0 | 48 | 0 |
 | Centro de Quilmes | 449 | 1268 | 347 | 0 | 49 | 0 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
 | Agronomia | 696 | 18904 | 375 | 89 | 39 | 6 |
@@ -72,6 +73,8 @@ Generado automáticamente el **2026-12-05 04:13 UTC** por `python -m esquina_pip
 | Villa Real | 473 | 12431 | 387 | 68 | 30 | 0 |
 | Villa Riachuelo | 942 | 9182 | 79 | 40 | 25 | 1 |
 | Villa Santa Rita | 410 | 24676 | 450 | 246 | 28 | 0 |
+| Villa Soldati | 1651 | 8858 | 243 | 42 | 76 | 6 |
+| Villa Urquiza | 1265 | 47983 | 1221 | 334 | 79 | 7 |
 
 ## Noticias
 
