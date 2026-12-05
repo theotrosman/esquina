@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 15:15 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 15:30 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T15:15Z |
+| ciudades | 2026-12-05T15:30Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -176,7 +176,10 @@ Generado automáticamente el **2026-12-05 15:15 UTC** por `python -m esquina_pip
 | La Almudena | 81 | 3 | 1 | 0 | 1 | 0 |
 | Praderas de San Lorenzo | 177 | 9 | 6 | 0 | 2 | 0 |
 | U.N.Sa. | 822 | 346 | 20 | 0 | 44 | 0 |
+| Concepción | 841 | 16940 | 127 | 0 | 40 | 0 |
 | El Mogote | 24 | 360 | 0 | 0 | 2 | 0 |
+| Sánchez de Loria | 252 | 1787 | 1 | 0 | 3 | 0 |
+| Villa Barboza | 568 | 2212 | 18 | 0 | 12 | 0 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
 | Alberdi | 570 | 337 | 58 | 0 | 22 | 1 |
