@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 03:16 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 03:26 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T03:16Z |
+| ciudades | 2026-12-05T03:26Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -39,6 +39,11 @@ Generado automáticamente el **2026-12-05 03:16 UTC** por `python -m esquina_pip
 | Coghlan | 418 | 13399 | 271 | 48 | 23 | 3 |
 | Colegiales | 779 | 24310 | 1035 | 173 | 81 | 8 |
 | Constitucion | 674 | 12193 | 354 | 118 | 75 | 17 |
+| Flores | 1829 | 48887 | 811 | 450 | 127 | 16 |
+| Floresta | 873 | 35249 | 683 | 648 | 65 | 4 |
+| La Boca | 1413 | 10595 | 225 | 110 | 106 | 24 |
+| Liniers | 1169 | 32085 | 1080 | 202 | 94 | 7 |
+| Mataderos | 1024 | 39765 | 456 | 169 | 70 | 7 |
 | Recoleta | 2279 | 43382 | 3037 | 468 | 651 | 233 |
 | San Nicolas | 1209 | 17909 | 1258 | 432 | 255 | 69 |
 
