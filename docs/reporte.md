@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 08:40 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 08:51 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T08:40Z |
+| ciudades | 2026-12-05T08:51Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -80,6 +80,7 @@ Generado automáticamente el **2026-12-05 08:40 UTC** por `python -m esquina_pip
 | Zepa A | 158 | 121 | 2 | 0 | 0 | 0 |
 | Zepa B | 128 | 123 | 4 | 0 | 0 | 0 |
 | Centro de Córdoba | 1293 | 1536 | 915 | 0 | 134 | 0 |
+| Belgrano | 313 | 8 | 56 | 0 | 15 | 0 |
 | Bermejo | 233 | 17 | 2 | 0 | 8 | 0 |
 | Buena Nueva | 327 | 6 | 6 | 0 | 5 | 0 |
 | Capilla del Rosario | 382 | 35 | 26 | 0 | 6 | 0 |
@@ -87,6 +88,8 @@ Generado automáticamente el **2026-12-05 08:40 UTC** por `python -m esquina_pip
 | El Algarrobal | 91 | 9 | 1 | 0 | 2 | 0 |
 | Jesús Nazareno | 247 | 17 | 9 | 0 | 3 | 0 |
 | La Carrodilla | 483 | 33 | 39 | 0 | 13 | 0 |
+| La Cieneguita | 383 | 12 | 57 | 0 | 15 | 0 |
+| Pedro Molina | 502 | 30 | 85 | 0 | 31 | 2 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
 | Alberdi | 570 | 337 | 58 | 0 | 22 | 1 |
@@ -167,7 +170,7 @@ Generado automáticamente el **2026-12-05 08:40 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **538** notas desde 2026-11-05; **306** en las últimas 24 h.
+- En el historial: **538** notas desde 2026-11-05; **305** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
