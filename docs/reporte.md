@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 04:32 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 04:35 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T04:32Z |
+| ciudades | 2026-12-05T04:35Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -38,7 +38,10 @@ Generado automáticamente el **2026-12-05 04:32 UTC** por `python -m esquina_pip
 | Centro de José C. Paz | 488 | 610 | 198 | 0 | 36 | 1 |
 | Centro de San Justo | 721 | 480 | 514 | 0 | 37 | 1 |
 | Centro de Lanús | 575 | 300 | 290 | 0 | 33 | 1 |
-| Centro de Lomas de Zamora | 577 | 0 | 509 | 0 | 0 | 0 |
+| Centro de Lomas de Zamora | 577 | 329 | 509 | 0 | 38 | 4 |
+| Centro de Los Polvorines | 523 | 353 | 312 | 0 | 25 | 0 |
+| Centro de Merlo | 585 | 687 | 517 | 0 | 46 | 0 |
+| Centro de Moreno | 765 | 0 | 0 | 0 | 0 | 0 |
 | Centro de Quilmes | 449 | 1268 | 347 | 0 | 49 | 0 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
 | Agronomia | 696 | 18904 | 375 | 89 | 39 | 6 |
