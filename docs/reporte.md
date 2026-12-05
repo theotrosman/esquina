@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 10:23 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 10:31 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T10:23Z |
+| ciudades | 2026-12-05T10:31Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -63,6 +63,9 @@ Generado automáticamente el **2026-12-05 10:23 UTC** por `python -m esquina_pip
 | Villa Catella | 251 | 99 | 80 | 0 | 5 | 0 |
 | Villa Montoro | 276 | 3 | 4 | 0 | 2 | 0 |
 | Villa Nueva | 166 | 16 | 0 | 0 | 1 | 0 |
+| Villa Porteña | 282 | 23 | 6 | 0 | 4 | 0 |
+| Villa Progreso | 282 | 73 | 15 | 0 | 3 | 0 |
+| Villa San Carlos | 234 | 54 | 5 | 0 | 6 | 0 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
 | Barrio La Dorotea | 124 | 136 | 2 | 0 | 1 | 0 |
