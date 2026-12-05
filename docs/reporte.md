@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 05:34 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 05:42 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T05:34Z |
+| ciudades | 2026-12-05T05:42Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -52,7 +52,10 @@ Generado automáticamente el **2026-12-05 05:34 UTC** por `python -m esquina_pip
 | Centro de Olivos | 670 | 427 | 340 | 0 | 29 | 1 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Barrio La Dorotea | 124 | 136 | 2 | 0 | 1 | 0 |
+| Centro | 1037 | 1070 | 691 | 0 | 103 | 16 |
+| Cofico | 680 | 424 | 378 | 0 | 36 | 0 |
 | Colinas del Cerro | 693 | 140 | 10 | 0 | 35 | 1 |
+| General Bustos | 363 | 268 | 178 | 0 | 16 | 1 |
 | Iponá | 662 | 219 | 115 | 0 | 49 | 1 |
 | La France | 529 | 52 | 93 | 0 | 32 | 0 |
 | Las Magnolias | 578 | 59 | 79 | 0 | 21 | 0 |
