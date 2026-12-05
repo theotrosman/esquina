@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 17:53 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 18:04 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T17:53Z |
+| ciudades | 2026-12-05T18:04Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -135,6 +135,7 @@ Generado automáticamente el **2026-12-05 17:53 UTC** por `python -m esquina_pip
 | 9 de Julio | 520 | 179 | 33 | 0 | 26 | 0 |
 | Barrio Alta Gracia | 488 | 171 | 97 | 0 | 29 | 0 |
 | Barrio Concepción | 548 | 161 | 116 | 0 | 28 | 0 |
+| Barrio Molina Punta | 148 | 13 | 7 | 0 | 9 | 0 |
 | Barrio Parque Cadenas | 112 | 16 | 1 | 0 | 0 | 0 |
 | Barrio Pirayui | 333 | 76 | 9 | 0 | 10 | 0 |
 | Barrio Primera Junta | 703 | 104 | 174 | 0 | 31 | 0 |
@@ -145,7 +146,9 @@ Generado automáticamente el **2026-12-05 17:53 UTC** por `python -m esquina_pip
 | Barrio Villa Raquel | 579 | 90 | 114 | 0 | 21 | 0 |
 | Cacique Canindeyú | 716 | 315 | 196 | 0 | 51 | 1 |
 | Independencia | 491 | 307 | 115 | 0 | 34 | 0 |
+| La Olla | 541 | 106 | 13 | 0 | 21 | 0 |
 | Ponce | 253 | 170 | 13 | 0 | 3 | 0 |
+| San Roque Este | 323 | 84 | 8 | 0 | 16 | 0 |
 | Santa Rita Norte | 179 | 162 | 6 | 0 | 1 | 0 |
 | Barrio Bella Vista | 595 | 86 | 175 | 0 | 35 | 0 |
 | Barrio City Fathers | 564 | 318 | 216 | 0 | 41 | 0 |
@@ -311,7 +314,7 @@ Generado automáticamente el **2026-12-05 17:53 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **582** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **580** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
