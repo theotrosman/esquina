@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 03:56 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 04:00 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T03:56Z |
+| ciudades | 2026-12-05T04:00Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -63,6 +63,8 @@ Generado automáticamente el **2026-12-05 03:56 UTC** por `python -m esquina_pip
 | Velez Sarsfield | 937 | 32774 | 646 | 319 | 59 | 2 |
 | Versalles | 417 | 12157 | 206 | 45 | 31 | 1 |
 | Villa Crespo | 993 | 36391 | 1229 | 465 | 98 | 16 |
+| Villa Del Parque | 657 | 35805 | 633 | 180 | 43 | 3 |
+| Villa Devoto | 1734 | 39666 | 868 | 173 | 82 | 6 |
 
 ## Noticias
 
