@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 03:26 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 03:35 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T03:26Z |
+| ciudades | 2026-12-05T03:35Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -44,6 +44,10 @@ Generado automáticamente el **2026-12-05 03:26 UTC** por `python -m esquina_pip
 | La Boca | 1413 | 10595 | 225 | 110 | 106 | 24 |
 | Liniers | 1169 | 32085 | 1080 | 202 | 94 | 7 |
 | Mataderos | 1024 | 39765 | 456 | 169 | 70 | 7 |
+| Monserrat | 990 | 16069 | 899 | 267 | 207 | 61 |
+| Monte Castro | 655 | 33310 | 613 | 189 | 42 | 3 |
+| Nueva Pompeya | 1686 | 0 | 0 | 0 | 0 | 0 |
+| Nuñez | 1622 | 24814 | 1490 | 179 | 105 | 18 |
 | Recoleta | 2279 | 43382 | 3037 | 468 | 651 | 233 |
 | San Nicolas | 1209 | 17909 | 1258 | 432 | 255 | 69 |
 
