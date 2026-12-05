@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 09:57 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 10:04 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T09:56Z |
+| ciudades | 2026-12-05T10:04Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -53,6 +53,9 @@ Generado automáticamente el **2026-12-05 09:57 UTC** por `python -m esquina_pip
 | Barrio Aeropuerto | 162 | 164 | 2 | 0 | 3 | 0 |
 | Barrio El Carmen (Oeste) | 162 | 2 | 1 | 0 | 0 | 0 |
 | Barrio Las Malvinas | 206 | 1010 | 48 | 0 | 3 | 0 |
+| Barrio Monasterio | 414 | 51 | 20 | 0 | 5 | 0 |
+| Barrio Universitario | 270 | 470 | 37 | 0 | 31 | 3 |
+| El Retiro | 242 | 119 | 90 | 0 | 2 | 0 |
 | Las Quintas | 209 | 306 | 44 | 0 | 3 | 0 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
@@ -191,7 +194,7 @@ Generado automáticamente el **2026-12-05 09:57 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **538** notas desde 2026-11-05; **305** en las últimas 24 h.
+- En el historial: **538** notas desde 2026-11-05; **304** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
