@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 07:56 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 08:04 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T07:56Z |
+| ciudades | 2026-12-05T08:04Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -96,11 +96,14 @@ Generado automáticamente el **2026-12-05 07:56 UTC** por `python -m esquina_pip
 | Las Delicias | 489 | 401 | 48 | 0 | 14 | 0 |
 | Lomas de Fisherton | 452 | 637 | 102 | 0 | 23 | 0 |
 | Ludueña | 560 | 2092 | 60 | 0 | 27 | 0 |
+| Magnano | 393 | 180 | 19 | 0 | 15 | 1 |
+| Martin | 698 | 3266 | 745 | 0 | 127 | 27 |
 | Newbery | 525 | 583 | 28 | 0 | 9 | 0 |
 | Presidente Roque Saenz Peña | 474 | 330 | 39 | 0 | 27 | 1 |
 | Republica de la Sexta | 512 | 1276 | 114 | 0 | 71 | 6 |
 | Tio Rolo | 179 | 376 | 5 | 0 | 7 | 0 |
 | Tiro Suizo | 612 | 380 | 40 | 0 | 25 | 0 |
+| Vicente Lopez y Planes | 514 | 187 | 17 | 0 | 16 | 0 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
 | Agronomia | 696 | 18904 | 375 | 89 | 39 | 6 |
 | Almagro | 628 | 35843 | 791 | 402 | 117 | 18 |
