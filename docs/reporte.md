@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 05:19 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 05:26 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T05:19Z |
+| ciudades | 2026-12-05T05:26Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -54,11 +54,14 @@ Generado automáticamente el **2026-12-05 05:19 UTC** por `python -m esquina_pip
 | Colinas del Cerro | 693 | 140 | 10 | 0 | 35 | 1 |
 | Iponá | 662 | 219 | 115 | 0 | 49 | 1 |
 | La France | 529 | 52 | 93 | 0 | 32 | 0 |
+| Las Magnolias | 578 | 59 | 79 | 0 | 21 | 0 |
 | Los Artesanos | 451 | 45 | 10 | 0 | 11 | 1 |
 | Padre Claret | 649 | 59 | 20 | 0 | 19 | 0 |
 | San Fernando | 713 | 205 | 101 | 0 | 36 | 1 |
 | Santa Cecilia | 704 | 41 | 33 | 0 | 16 | 0 |
 | Urca | 492 | 106 | 22 | 0 | 29 | 0 |
+| Villa Unión | 255 | 392 | 0 | 0 | 8 | 0 |
+| Zepa A | 158 | 121 | 2 | 0 | 0 | 0 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
 | Agronomia | 696 | 18904 | 375 | 89 | 39 | 6 |
 | Almagro | 628 | 35843 | 791 | 402 | 117 | 18 |
