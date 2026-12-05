@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 09:37 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 09:47 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T09:37Z |
+| ciudades | 2026-12-05T09:47Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -50,6 +50,7 @@ Generado automáticamente el **2026-12-05 09:37 UTC** por `python -m esquina_pip
 | Centro de Tigre | 880 | 1711 | 414 | 0 | 59 | 0 |
 | Centro de Caseros | 545 | 234 | 190 | 0 | 49 | 1 |
 | Centro de Olivos | 670 | 427 | 340 | 0 | 29 | 1 |
+| Barrio Aeropuerto | 162 | 164 | 2 | 0 | 3 | 0 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
 | Barrio La Dorotea | 124 | 136 | 2 | 0 | 1 | 0 |
@@ -80,6 +81,7 @@ Generado automáticamente el **2026-12-05 09:37 UTC** por `python -m esquina_pip
 | Zepa A | 158 | 121 | 2 | 0 | 0 | 0 |
 | Zepa B | 128 | 123 | 4 | 0 | 0 | 0 |
 | Centro de Córdoba | 1293 | 1536 | 915 | 0 | 134 | 0 |
+| Barrio Bella Vista | 595 | 86 | 175 | 0 | 35 | 0 |
 | Barrio City Fathers | 564 | 318 | 216 | 0 | 41 | 0 |
 | Belgrano | 313 | 8 | 56 | 0 | 15 | 0 |
 | Bermejo | 233 | 17 | 2 | 0 | 8 | 0 |
@@ -105,6 +107,7 @@ Generado automáticamente el **2026-12-05 09:37 UTC** por `python -m esquina_pip
 | San José | 528 | 81 | 278 | 0 | 50 | 2 |
 | Villa Hipódromo | 582 | 432 | 300 | 0 | 47 | 0 |
 | Villa Marini | 738 | 150 | 112 | 0 | 50 | 0 |
+| Centro de Mendoza | 829 | 389 | 1399 | 0 | 158 | 7 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
 | Alberdi | 570 | 337 | 58 | 0 | 22 | 1 |
