@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 18:15 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 18:26 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T18:15Z |
+| ciudades | 2026-12-05T18:26Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -151,6 +151,7 @@ Generado automáticamente el **2026-12-05 18:15 UTC** por `python -m esquina_pip
 | Independencia | 491 | 307 | 115 | 0 | 34 | 0 |
 | La Olla | 541 | 106 | 13 | 0 | 21 | 0 |
 | Ponce | 253 | 170 | 13 | 0 | 3 | 0 |
+| Residencial Santa Rosa | 557 | 115 | 163 | 0 | 35 | 0 |
 | San Roque Este | 323 | 84 | 8 | 0 | 16 | 0 |
 | Santa Rita Norte | 179 | 162 | 6 | 0 | 1 | 0 |
 | Barrio Bella Vista | 595 | 86 | 175 | 0 | 35 | 0 |
@@ -248,6 +249,8 @@ Generado automáticamente el **2026-12-05 18:15 UTC** por `python -m esquina_pip
 | Tiro Suizo | 612 | 380 | 40 | 0 | 25 | 0 |
 | Vicente Lopez y Planes | 514 | 187 | 17 | 0 | 16 | 0 |
 | Centro de Rosario | 1276 | 684 | 260 | 0 | 88 | 9 |
+| Alto Verde | 139 | 16 | 6 | 0 | 8 | 3 |
+| Vuelta del Paraguayo | 209 | 86 | 28 | 0 | 13 | 0 |
 | Ampliacion Barrio Belgrano | 51 | 8 | 1 | 0 | 0 | 0 |
 | Barrio San Miguel | 203 | 7 | 0 | 0 | 2 | 0 |
 | Barrio Victoria | 66 | 155 | 1 | 0 | 2 | 0 |
@@ -317,7 +320,7 @@ Generado automáticamente el **2026-12-05 18:15 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **580** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **577** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
