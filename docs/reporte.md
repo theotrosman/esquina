@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 04:25 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 04:28 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T04:25Z |
+| ciudades | 2026-12-05T04:28Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -32,7 +32,10 @@ Generado automáticamente el **2026-12-05 04:25 UTC** por `python -m esquina_pip
 | Centro de Monte Grande | 413 | 186 | 478 | 0 | 28 | 0 |
 | Centro de Ezeiza | 430 | 457 | 166 | 0 | 14 | 0 |
 | Centro de Florencio Varela | 824 | 410 | 148 | 0 | 40 | 0 |
-| Centro de San Martín | 823 | 0 | 854 | 0 | 0 | 0 |
+| Centro de San Martín | 823 | 2139 | 854 | 0 | 99 | 2 |
+| Centro de Hurlingham | 523 | 26 | 89 | 0 | 26 | 0 |
+| Centro de Ituzaingó | 527 | 433 | 199 | 0 | 31 | 0 |
+| Centro de José C. Paz | 488 | 0 | 0 | 0 | 0 | 0 |
 | Centro de Quilmes | 449 | 1268 | 347 | 0 | 49 | 0 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
 | Agronomia | 696 | 18904 | 375 | 89 | 39 | 6 |
