@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 09:17 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 09:26 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T09:17Z |
+| ciudades | 2026-12-05T09:25Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -88,12 +88,15 @@ Generado automáticamente el **2026-12-05 09:17 UTC** por `python -m esquina_pip
 | El Algarrobal | 91 | 9 | 1 | 0 | 2 | 0 |
 | El Challao | 199 | 4 | 1 | 0 | 1 | 0 |
 | El Plumerillo | 296 | 34 | 2 | 0 | 7 | 0 |
+| El Trapiche | 654 | 63 | 72 | 0 | 34 | 0 |
 | El Zapallar | 440 | 13 | 39 | 0 | 15 | 0 |
 | Jesús Nazareno | 247 | 17 | 9 | 0 | 3 | 0 |
 | La Carrodilla | 483 | 33 | 39 | 0 | 13 | 0 |
 | La Cieneguita | 383 | 12 | 57 | 0 | 15 | 0 |
 | La Puntilla | 414 | 331 | 48 | 0 | 6 | 0 |
 | Las Cañas | 441 | 239 | 130 | 0 | 25 | 0 |
+| Las Tortugas | 737 | 62 | 23 | 0 | 35 | 0 |
+| Nueva Ciudad | 355 | 52 | 179 | 0 | 19 | 0 |
 | Panquehua | 313 | 9 | 29 | 0 | 9 | 0 |
 | Pedro Molina | 502 | 30 | 85 | 0 | 31 | 2 |
 | San Francisco del Monte | 405 | 52 | 45 | 0 | 18 | 0 |
