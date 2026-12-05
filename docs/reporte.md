@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 12:46 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 12:59 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T12:46Z |
+| ciudades | 2026-12-05T12:59Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -158,6 +158,9 @@ Generado automáticamente el **2026-12-05 12:46 UTC** por `python -m esquina_pip
 | Villa Hipódromo | 582 | 432 | 300 | 0 | 47 | 0 |
 | Villa Marini | 738 | 150 | 112 | 0 | 50 | 0 |
 | Centro de Mendoza | 829 | 389 | 1399 | 0 | 158 | 7 |
+| B° Castañares | 812 | 426 | 11 | 0 | 33 | 0 |
+| Bº Ciudad del Milagro | 694 | 222 | 16 | 0 | 33 | 0 |
+| Bº Juan Manuel de Rosas Norte | 330 | 66 | 9 | 0 | 9 | 0 |
 | Bº La Ciénaga | 234 | 7 | 0 | 0 | 6 | 0 |
 | Bº La Loma | 349 | 111 | 21 | 0 | 13 | 0 |
 | Bº Valle Escondido | 67 | 0 | 0 | 0 | 0 | 0 |
@@ -242,7 +245,7 @@ Generado automáticamente el **2026-12-05 12:46 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **637** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **634** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
