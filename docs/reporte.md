@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 14:10 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 14:27 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T14:10Z |
+| ciudades | 2026-12-05T14:27Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -205,9 +205,12 @@ Generado automáticamente el **2026-12-05 14:10 UTC** por `python -m esquina_pip
 | Tiro Suizo | 612 | 380 | 40 | 0 | 25 | 0 |
 | Vicente Lopez y Planes | 514 | 187 | 17 | 0 | 16 | 0 |
 | Centro de Rosario | 1276 | 684 | 260 | 0 | 88 | 9 |
+| Ampliacion Barrio Belgrano | 51 | 8 | 1 | 0 | 0 | 0 |
 | El Colmenar | 329 | 87 | 5 | 0 | 5 | 0 |
 | Las Piedritas | 182 | 75 | 6 | 0 | 3 | 0 |
 | Lomas de Tafí | 309 | 67 | 7 | 0 | 5 | 0 |
+| Pacará Pintado | 43 | 132 | 0 | 0 | 0 | 0 |
+| Villa Las Flores | 228 | 54 | 4 | 0 | 5 | 0 |
 | Villa Mariano Moreno | 223 | 65 | 21 | 0 | 5 | 0 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
 | Agronomia | 696 | 18904 | 375 | 89 | 39 | 6 |
