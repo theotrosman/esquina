@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 10:31 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 10:39 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T10:31Z |
+| ciudades | 2026-12-05T10:39Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -50,11 +50,14 @@ Generado automáticamente el **2026-12-05 10:31 UTC** por `python -m esquina_pip
 | Centro de Tigre | 880 | 1711 | 414 | 0 | 59 | 0 |
 | Centro de Caseros | 545 | 234 | 190 | 0 | 49 | 1 |
 | Centro de Olivos | 670 | 427 | 340 | 0 | 29 | 1 |
+| Barrio 5 de Mayo | 243 | 173 | 20 | 0 | 9 | 0 |
 | Barrio Aeropuerto | 162 | 164 | 2 | 0 | 3 | 0 |
 | Barrio El Carmen (Oeste) | 162 | 2 | 1 | 0 | 0 | 0 |
 | Barrio Las Malvinas | 206 | 1010 | 48 | 0 | 3 | 0 |
 | Barrio Monasterio | 414 | 51 | 20 | 0 | 5 | 0 |
+| Barrio Nautico | 181 | 230 | 6 | 0 | 6 | 1 |
 | Barrio Universitario | 270 | 470 | 37 | 0 | 31 | 3 |
+| Barrio UOM | 192 | 93 | 13 | 0 | 5 | 0 |
 | El Retiro | 242 | 119 | 90 | 0 | 2 | 0 |
 | Gambier | 274 | 216 | 161 | 0 | 10 | 1 |
 | Las Quintas | 209 | 306 | 44 | 0 | 3 | 0 |
