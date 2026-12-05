@@ -212,3 +212,188 @@ export function buscar(indice, consulta, max = 8) {
   }
   return res.slice(0, max);
 }
+
+// ---------------------------------------------------------------- edificios en formato binario
+// Del formato compacto del pipeline (enteros en deltas) a bloques listos para la placa de video:
+// arreglos planos (Float64Array, Float32Array, Uint8Array) que el worker transfiere sin copiar y
+// deck.gl dibuja sin recorrer objetos. Así llegar a un barrio nuevo no congela la pantalla.
+const BAJO = [246, 241, 231];
+const ALTO = [214, 222, 236];
+
+export function bloquesBinarios(d, n = 6) {
+  if (!d?.c?.length) return [];
+  const [ox, oy] = d.origen;
+  const k = d.escala;
+  // 1) decodificar anillos (cerrados) y ubicar cada edificio en una grilla n×n
+  const anillos = new Array(d.c.length);
+  let xmin = Infinity; let xmax = -Infinity; let ymin = Infinity; let ymax = -Infinity;
+  for (let i = 0; i < d.c.length; i++) {
+    const plano = d.c[i];
+    const m = plano.length / 2;
+    const a = new Float64Array((m + 1) * 2);
+    let x = 0;
+    let y = 0;
+    for (let j = 0; j < m; j++) {
+      x += plano[2 * j];
+      y += plano[2 * j + 1];
+      a[2 * j] = ox + x * k;
+      a[2 * j + 1] = oy + y * k;
+    }
+    a[2 * m] = a[0];
+    a[2 * m + 1] = a[1];
+    anillos[i] = a;
+    xmin = Math.min(xmin, a[0]); xmax = Math.max(xmax, a[0]); ymin = Math.min(ymin, a[1]); ymax = Math.max(ymax, a[1]);
+  }
+  const grupos = new Map();
+  for (let i = 0; i < anillos.length; i++) {
+    const a = anillos[i];
+    const gi = Math.min(n - 1, Math.floor(((a[0] - xmin) / (xmax - xmin || 1)) * n));
+    const gj = Math.min(n - 1, Math.floor(((a[1] - ymin) / (ymax - ymin || 1)) * n));
+    const clave = gi * n + gj;
+    if (!grupos.has(clave)) grupos.set(clave, []);
+    grupos.get(clave).push(i);
+  }
+  // 2) un bloque binario por celda
+  const bloques = [];
+  for (const [id, idx] of grupos) {
+    let vertices = 0;
+    for (const i of idx) vertices += anillos[i].length / 2;
+    const pos = new Float64Array(vertices * 2);
+    const alt = new Float32Array(vertices);
+    const col = new Uint8Array(vertices * 4);
+    const inicios = new Uint32Array(idx.length);
+    const alturas = new Float32Array(idx.length);
+    const smp = new Array(idx.length);
+    const bbox = [Infinity, Infinity, -Infinity, -Infinity];
+    let v = 0;
+    idx.forEach((i, p) => {
+      const a = anillos[i];
+      const h = d.h[i];
+      const t = Math.min(1, h / 50);
+      const r = BAJO[0] + (ALTO[0] - BAJO[0]) * t;
+      const g = BAJO[1] + (ALTO[1] - BAJO[1]) * t;
+      const b = BAJO[2] + (ALTO[2] - BAJO[2]) * t;
+      inicios[p] = v;
+      alturas[p] = h;
+      smp[p] = d.s ? d.s[i] : '';
+      for (let j = 0; j < a.length; j += 2) {
+        pos[2 * v] = a[j];
+        pos[2 * v + 1] = a[j + 1];
+        alt[v] = h;
+        col[4 * v] = r; col[4 * v + 1] = g; col[4 * v + 2] = b; col[4 * v + 3] = 255;
+        if (a[j] < bbox[0]) bbox[0] = a[j];
+        if (a[j + 1] < bbox[1]) bbox[1] = a[j + 1];
+        if (a[j] > bbox[2]) bbox[2] = a[j];
+        if (a[j + 1] > bbox[3]) bbox[3] = a[j + 1];
+        v++;
+      }
+    });
+    bloques.push({ id, bbox, n: idx.length, vertices, inicios, pos, alt, col, alturas, smp });
+  }
+  return bloques;
+}
+
+/** Edificio bajo un punto en bloques binarios: devuelve { h, s } del más alto que lo contiene, o null. */
+export function edificioEnBinario(lon, lat, bloques) {
+  let mejor = null;
+  for (const b of bloques || []) {
+    if (lon < b.bbox[0] || lon > b.bbox[2] || lat < b.bbox[1] || lat > b.bbox[3]) continue;
+    for (let p = 0; p < b.n; p++) {
+      const ini = b.inicios[p];
+      const fin = p + 1 < b.n ? b.inicios[p + 1] : b.vertices;
+      let adentro = false;
+      for (let i = ini, j = fin - 1; i < fin; j = i++) {
+        const xi = b.pos[2 * i]; const yi = b.pos[2 * i + 1];
+        const xj = b.pos[2 * j]; const yj = b.pos[2 * j + 1];
+        if ((yi > lat) !== (yj > lat) && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) adentro = !adentro;
+      }
+      if (adentro && (!mejor || b.alturas[p] > mejor.h)) mejor = { h: b.alturas[p], s: b.smp[p] };
+    }
+  }
+  return mejor;
+}
+
+/** Buffers de los bloques, para transferirlos del worker sin copiar. */
+export function buffersDeBloques(bloques) {
+  return (bloques || []).flatMap((b) => [b.pos.buffer, b.alt.buffer, b.col.buffer, b.inicios.buffer, b.alturas.buffer]);
+}
+
+// ---------------------------------------------------------------- viajes en formato binario
+// Miles de trayectorias como arreglos de arreglos tardan segundos en copiarse del worker a la página
+// (y congelan la pantalla). Empaquetadas en arreglos planos se transfieren sin copiar.
+const MODOS = ['peaton', 'auto', 'colectivo'];
+
+export function empaquetarViajes(viajes) {
+  const paquetes = {};
+  for (const modo of MODOS) {
+    const lista = viajes.filter((v) => v.modo === modo);
+    let vertices = 0;
+    for (const v of lista) vertices += v.camino.length;
+    const inicios = new Uint32Array(lista.length);
+    const pos = new Float64Array(vertices * 2);
+    const t = new Float32Array(vertices);
+    let k = 0;
+    lista.forEach((v, i) => {
+      inicios[i] = k;
+      for (let j = 0; j < v.camino.length; j++) {
+        pos[2 * k] = v.camino[j][0];
+        pos[2 * k + 1] = v.camino[j][1];
+        t[k] = v.tiempos[j];
+        k++;
+      }
+    });
+    paquetes[modo] = { n: lista.length, vertices, inicios, pos, t };
+  }
+  return paquetes;
+}
+
+/** Un subconjunto (1 de cada `paso`) para el modo liviano. */
+export function submuestrear(p, paso) {
+  if (paso <= 1 || !p.n) return p;
+  const viajes = [];
+  for (let i = 0; i < p.n; i += paso) {
+    const ini = p.inicios[i];
+    const fin = i + 1 < p.n ? p.inicios[i + 1] : p.vertices;
+    const camino = [];
+    const tiempos = [];
+    for (let k = ini; k < fin; k++) { camino.push([p.pos[2 * k], p.pos[2 * k + 1]]); tiempos.push(p.t[k]); }
+    viajes.push({ modo: 'x', camino, tiempos });
+  }
+  return empaquetarViajes(viajes.map((v) => ({ ...v, modo: 'peaton' }))).peaton;
+}
+
+export function buffersDeViajes(paquetes) {
+  return Object.values(paquetes || {}).flatMap((p) => [p.inicios.buffer, p.pos.buffer, p.t.buffer]);
+}
+
+/** Posición y rumbo de los agentes visibles en el instante `t`, leyendo los paquetes binarios. */
+export function agentesVisiblesBinario(paquetes, t, limites, activas = {}, topes = { peaton: 1600, auto: 600, colectivo: 160 }) {
+  const [o, s, e, n] = limites;
+  const salida = [];
+  for (const modo of ['colectivo', 'auto', 'peaton']) {
+    const clave = modo === 'peaton' ? 'peatones' : modo === 'auto' ? 'autos' : 'colectivos';
+    const p = paquetes?.[modo];
+    if (!p || activas[clave] === false) continue;
+    let cuenta = 0;
+    for (let i = 0; i < p.n; i++) {
+      const ini = p.inicios[i];
+      const fin = (i + 1 < p.n ? p.inicios[i + 1] : p.vertices) - 1;
+      if (fin <= ini || t < p.t[ini] || t >= p.t[fin]) continue;
+      let lo = ini;
+      let hi = fin;
+      while (hi - lo > 1) {
+        const m = (lo + hi) >> 1;
+        if (p.t[m] <= t) lo = m; else hi = m;
+      }
+      const f = p.t[hi] > p.t[lo] ? (t - p.t[lo]) / (p.t[hi] - p.t[lo]) : 0;
+      const ax = p.pos[2 * lo]; const ay = p.pos[2 * lo + 1];
+      const bx = p.pos[2 * hi]; const by = p.pos[2 * hi + 1];
+      const lon = ax + (bx - ax) * f;
+      const lat = ay + (by - ay) * f;
+      if (lon < o || lon > e || lat < s || lat > n) continue;
+      salida.push({ p: [lon, lat], rumbo: (Math.atan2(by - ay, (bx - ax) * Math.cos((lat * Math.PI) / 180)) * 180) / Math.PI, modo });
+      if (++cuenta >= topes[modo]) break;
+    }
+  }
+  return salida;
+}

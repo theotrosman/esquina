@@ -2,10 +2,10 @@
 /* global deck */
 
 import {
-  BASES, COLORES, LOD, capaBase, capaBaseVectorial, capaFronteras, capaTierra, capasCiudad, capasLejos, capasPais,
+  BASES, COLORES, LOD, capaBase, capaBaseVectorial, capaFronteras, capaTierra, capasCiudad, capasLejos, capasPais, iniciarCuadro,
 } from './capas.js';
 import {
-  prepararEtiquetasCalles, agentesVisibles, agruparNoticias, bloquesEdificios, edificioEn, indiceBusqueda, buscar,
+  prepararEtiquetasCalles, agentesVisiblesBinario, agruparNoticias, edificioEnBinario, indiceBusqueda, buscar, submuestrear,
 } from './preparar.js';
 
 const { Deck, FlyToInterpolator, LightingEffect, AmbientLight, DirectionalLight } = deck;
@@ -104,7 +104,9 @@ const mapa = new Deck({
   effects: [luces],
   getTooltip: tooltip,
   onClick: alClickear,
-  onViewStateChange: ({ viewState }) => { estado.vs = viewState; vigilarZona(); },
+  // El cambio automático de barrio responde solo a lo que hace el usuario, no a los vuelos programados
+  // (si no, el botón "Argentina" te volvía a meter en el barrio mientras la cámara se alejaba).
+  onViewStateChange: ({ viewState, interactionState }) => { estado.vs = viewState; if (!interactionState?.inTransition) vigilarZona(); },
 });
 window.esquina = { mapa, estado };
 
@@ -125,6 +127,7 @@ function tooltip({ object, layer }) {
 }
 
 function render() {
+  iniciarCuadro();
   const capas = [];
   // Fondo: tierra de Sudamérica sobre el océano (CSS animado) o imagen satelital; nunca huecos negros.
   if (estado.ajustes.fondo === 'satelite') capas.push(capaBase('satelite'));
@@ -136,7 +139,7 @@ function render() {
   // lugar. Donde una zona ya tiene sus edificios propios, se ocultan los de OSM para no duplicarlos.
   // Solo se ocultan los edificios de OSM donde de verdad se están dibujando los propios.
   const conEdificiosPropios = cercanas.filter((z) => z.bloquesEdificios && zoomActual >= (z === estado.ciudad ? LOD.edificios : LOD.edificiosVecinas));
-  if (zoomActual >= 11.8) capas.push(capaBaseVectorial(conEdificiosPropios.map((z) => z.cfg.zona.bbox)));
+  if (zoomActual >= 8) capas.push(capaBaseVectorial(conEdificiosPropios.map((z) => z.cfg.zona.bbox)));
   // El océano animado se frena cuando casi no se ve (ahorra repintados).
   $('#mapa').classList.toggle('quieto', zoomActual >= 11);
   if (estado.mundo && estado.ajustes.fondo !== 'satelite' && zoomActual < 11) capas.push(capaFronteras(estado.mundo));
@@ -146,7 +149,7 @@ function render() {
     if (estado.ciudad && zoomActual >= LOD.edificios - 0.6) cargarEdificios();
     // Agentes 3D: solo de la zona activa, solo cerca y solo los que están en pantalla.
     if (estado.ciudad && zoomActual >= LOD.agentes3D) {
-      estado.extra.agentes3D = agentesVisibles(estado.ciudad.porModo, estado.tiempo, vp.getBounds(), estado.activas.ciudad);
+      estado.extra.agentes3D = agentesVisiblesBinario(estado.ciudad.porModo, estado.tiempo, vp.getBounds(), estado.activas.ciudad);
       estado.extra.cuadro = (estado.extra.cuadro || 0) + 1;
     } else {
       estado.extra.agentes3D = null;
@@ -176,9 +179,9 @@ function render() {
     // Primero todo lo plano de todas las zonas y después lo 3D: así el suelo de una zona no tapa
     // los edificios de la de al lado.
     capas.push(...planas, ...volumen);
-  } else if (estado.vista !== 'pais' && estado.regiones) {
-    // Lejos: solo los contornos de los barrios (sin gente ni edificios).
-    capas.push(...capasLejos(estado.barrios, new Set(estado.regiones.ciudades.map((c) => c.id))));
+  } else if (estado.vista !== 'pais' && estado.regiones && zoomActual >= 9) {
+    // A escala ciudad: solo los contornos de los barrios (sin gente ni edificios).
+    capas.push(...capasLejos(estado.barrios, new Set(estado.regiones.ciudades.map((c) => c.id)), zoomActual));
   }
   mapa.setProps({ layers: capas });
 }
@@ -190,8 +193,8 @@ const zonasEnCamino = new Set();
 let ultimaRevision = 0;
 
 function prepararZona(d) {
-  d.porModo = { peaton: [], auto: [], colectivo: [] };
-  for (const v of d.viajes) d.porModo[v.modo].push(v);
+  // Viajes en binario por modo (peaton, auto, colectivo).
+  d.porModo = d.paquetes || { peaton: { n: 0 }, auto: { n: 0 }, colectivo: { n: 0 } };
   d.estacionesConNombre = d.estaciones.filter((x) => x.n);
   d.etiquetasCalles = prepararEtiquetasCalles(d.calles);
   d.etiquetasAvenidas = d.etiquetasCalles.filter((e) => e.av);
@@ -199,7 +202,10 @@ function prepararZona(d) {
   d.lugaresImportantes = d.lugaresTodos.filter((l) => l.imp >= 3);
   d.noticiasPuntos = agruparNoticias(d.noticias?.items || [], 'ciudad');
   d.comerciosVisibles = d.comercios;
-  if (d.edificios?.length && !d.bloquesEdificios) d.bloquesEdificios = bloquesEdificios(d.edificios);
+  if (d.bloques?.length && !d.bloquesEdificios) {
+    d.bloquesEdificios = d.bloques;
+    d.nEdificios = d.bloques.reduce((s, b) => s + b.n, 0);
+  }
   return d;
 }
 
@@ -208,8 +214,10 @@ function zonasCercanasIds(vp) {
   const [o, s, e, n] = vp.getBounds();
   const mx = (e - o) * 0.25;
   const my = (n - s) * 0.25;
-  const cx = (o + e) / 2;
-  const cy = (s + n) / 2;
+  // Distancia al punto que estás mirando (centro de la pantalla), no al centro del recuadro visible:
+  // con la cámara inclinada ese recuadro se estira hacia el horizonte.
+  const cx = vp.longitude;
+  const cy = vp.latitude;
   return estado.regiones.ciudades
     .filter(({ zona: { bbox: b } }) => b[0] <= e + mx && b[2] >= o - mx && b[1] <= n + my && b[3] >= s - my)
     .map((c) => ({ id: c.id, d: Math.hypot((c.zona.bbox[0] + c.zona.bbox[2]) / 2 - cx, (c.zona.bbox[1] + c.zona.bbox[3]) / 2 - cy) }))
@@ -218,8 +226,12 @@ function zonasCercanasIds(vp) {
 }
 
 function zonasParaDibujar(vp) {
-  const max = estado.liviano ? 2 : 4;
-  const ids = estado.regiones ? zonasCercanasIds(vp).slice(0, max) : [];
+  const max = estado.liviano ? 3 : 5;
+  const todas = estado.regiones ? zonasCercanasIds(vp) : [];
+  let ids = todas.slice(0, max);
+  // La zona activa (la del panel) siempre tiene lugar si está en pantalla.
+  const activa = estado.ciudad?.cfg.id;
+  if (activa && todas.includes(activa) && !ids.includes(activa)) ids = [activa, ...ids.slice(0, max - 1)];
   const ahora = performance.now();
   if (ahora - ultimaRevision > 400) {
     ultimaRevision = ahora;
@@ -293,10 +305,12 @@ function cargarEdificios() {
   cargandoEdificios = c.cfg.id;
   pedir('edificios', { ciudad: c.cfg.id }).then((r) => {
     if (estado.ciudad !== c) return;
-    c.edificios = r.edificios;
     c.parcelas = r.parcelas;
     c.habilitaciones = r.habilitaciones;
-    c.bloquesEdificios ||= bloquesEdificios(r.edificios);
+    if (!c.bloquesEdificios) {
+      c.bloquesEdificios = r.bloques;
+      c.nEdificios = r.bloques.reduce((s, b) => s + b.n, 0);
+    }
     c.comerciosVisibles = c.comercios.concat((r.habilitaciones || []).map((h) => ({ ...h, src: 'habilitacion' })));
     c.indice = indiceBusqueda({ calles: c.calles, lugares: c.lugaresTodos, comercios: c.comerciosVisibles, barrios: estado.barrios, estaciones: c.estaciones });
     pintarEstado();
@@ -323,7 +337,7 @@ function activarLiviano(si, motivo) {
     const todos = c.porModoCompleto || c.porModo;
     c.porModoCompleto = todos;
     c.porModo = si
-      ? { peaton: todos.peaton.filter((_, i) => i % 3 === 0), auto: todos.auto.filter((_, i) => i % 2 === 0), colectivo: todos.colectivo }
+      ? { peaton: submuestrear(todos.peaton, 3), auto: submuestrear(todos.auto, 2), colectivo: todos.colectivo }
       : todos;
   }
   const el = $('#liviano');
@@ -607,7 +621,7 @@ function pintarEstado() {
     el.innerHTML = `<h2>${c.cfg.nombre} · ${c.cfg.zona.nombre}</h2>` + cifras([
       ['Peatones simulados', fmt.format(r.peatones)],
       ['Autos simulados', fmt.format(r.autos)],
-      ['Edificios 3D', c.edificios ? fmt.format(c.edificios.length) : 'al acercarte'],
+      ['Edificios 3D', c.nEdificios ? fmt.format(c.nEdificios) : 'al acercarte'],
       ['Comercios (OSM)', fmt.format(c.comercios.length)],
     ], [
       cl ? `Ahora: ${cl.descripcion}, ${fmt1.format(cl.temperatura)} °C${r.factorClima < 1 ? ' (con lluvia sale menos gente: peatones × ' + r.factorClima + ')' : ''}.` : '',
@@ -693,7 +707,7 @@ async function cambiarVista(id, opciones = {}) {
       // La zona que deja de ser activa sigue dibujándose como vecina.
       if (estado.ciudad) zonasCargadas.set(estado.ciudad.cfg.id, estado.ciudad);
       const yaCargada = zonasCargadas.get(id);
-      if (yaCargada && yaCargada.viajes.length) {
+      if (yaCargada && yaCargada.porModo?.peaton?.n) {
         // Ya estaba dibujada como vecina con su simulación: el cambio es instantáneo.
         zonasCargadas.delete(id);
         estado.ciudad = yaCargada;
@@ -773,7 +787,7 @@ function alClickear(info) {
   if (info.layer && ['lugares', 'comercios'].includes(info.layer.id) && info.object) {
     mostrarFicha(info.layer.id, info.object);
   } else {
-    const ed = edificioEn(info.coordinate[0], info.coordinate[1], estado.ciudad?.bloquesEdificios);
+    const ed = edificioEnBinario(info.coordinate[0], info.coordinate[1], estado.ciudad?.bloquesEdificios);
     if (ed) mostrarFicha('edificio', ed, info.coordinate);
   }
   if (estado.extra.rubro) evaluar(info.coordinate[0], info.coordinate[1]);
@@ -806,7 +820,8 @@ $('#ver-fuentes').addEventListener('click', (e) => {
   try {
     aplicarAjustes();
     cargando('Cargando el mapa de Argentina…');
-    fetch('data/mundo.json').then((r) => r.json()).then((m) => { estado.mundo = m.paises; }).catch(() => {});
+    // La tierra (80 KB) se espera antes de dibujar: así nunca se ve un océano vacío al entrar.
+    const mundo = fetch('data/mundo.json').then((r) => r.json()).then((m) => { estado.mundo = m.paises; }).catch(() => {});
     let barrios;
     [estado.regiones, estado.actualizado, barrios] = await Promise.all([
       fetch('data/regiones.json').then((r) => r.json()),
@@ -823,7 +838,14 @@ $('#ver-fuentes').addEventListener('click', (e) => {
     pintarEstado();
     pintarAtribucion();
     const inicial = new URLSearchParams(location.search).get('vista');
-    if (inicial && inicial !== 'pais') cambiarVista(inicial);
+    await mundo;
+    const zonaInicial = inicial && inicial !== 'pais' && estado.regiones.ciudades.find((c) => c.id === inicial);
+    if (zonaInicial) {
+      // Con un barrio en el enlace, la cámara arranca ahí (sin volar desde el país).
+      const [o, s, e, n] = zonaInicial.zona.bbox;
+      mapa.setProps({ initialViewState: { longitude: (o + e) / 2, latitude: (s + n) / 2, zoom: zonaInicial.vista?.zoom ?? 15, pitch: 50, bearing: -20 } });
+      cambiarVista(inicial, { volar: false });
+    }
     $('#buscar').placeholder = 'Buscar barrio o partido…';
     let vista = false;
     try { vista = localStorage.getItem('esquina.guia') === 'vista'; } catch (_) { /* sin almacenamiento */ }

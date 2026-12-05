@@ -4,6 +4,7 @@
 import { simularZona } from '../motor/agentes.js';
 import { particulasRutas, viajesGravedad } from '../motor/nacional.js';
 import { crearEvaluador } from '../motor/potencial.js';
+import { bloquesBinarios, buffersDeBloques, buffersDeViajes, empaquetarViajes } from './preparar.js';
 
 const DATA = new URL('../data/', import.meta.url);
 const leer = (ruta) => fetch(new URL(ruta, DATA), { cache: 'no-cache' }).then((r) => {
@@ -154,14 +155,16 @@ const manejadores = {
     const z = await cargarZona(id, true);
     ciudad = z;
     evaluador = null;
-    return z.payload;
+    // Los viajes van empaquetados en binario (se transfieren sin copiar); se arman en cada pedido
+    // porque al transferirlos el worker pierde su copia.
+    return { ...z.payload, viajes: undefined, paquetes: empaquetarViajes(z.sim?.viajes || []) };
   },
 
   /** Zona vecina: se dibuja por cercanía. Con `simular` también trae su gente y sus autos. */
   async vecina({ ciudad: id, simular }) {
     const z = await cargarZona(id, simular);
     const ed = await manejadores.edificios({ ciudad: id });
-    return { ...z.payload, viajes: simular ? z.payload.viajes : [], edificios: ed.edificios };
+    return { ...z.payload, viajes: undefined, paquetes: empaquetarViajes(simular ? z.sim?.viajes || [] : []), bloques: ed.bloques };
   },
 
   // Pesado (edificios + parcelas + locales): se pide recién cuando el usuario se acerca.
@@ -170,7 +173,8 @@ const manejadores = {
     const [ed, parcelas, hab] = await Promise.all(
       ['edificios', 'parcelas', 'habilitaciones'].map((n) => leer(base + n + '.json').catch(() => null)),
     );
-    return { edificios: decodificarEdificios(ed), parcelas: parcelas?.parcelas || {}, habilitaciones: hab?.locales || [] };
+    // Bloques binarios: se transfieren sin copiar (ver buffersDeBloques).
+    return { bloques: bloquesBinarios(ed), parcelas: parcelas?.parcelas || {}, habilitaciones: hab?.locales || [] };
   },
 
   async rubro({ rubro: id }) {
@@ -192,7 +196,8 @@ const manejadores = {
 self.onmessage = async ({ data }) => {
   try {
     const resultado = await manejadores[data.tipo](data);
-    self.postMessage({ id: data.id, ok: true, resultado });
+    // Los edificios binarios viajan transferidos (sin copia) para no congelar la pantalla.
+    self.postMessage({ id: data.id, ok: true, resultado }, [...buffersDeBloques(resultado?.bloques), ...buffersDeViajes(resultado?.paquetes)]);
   } catch (e) {
     self.postMessage({ id: data.id, ok: false, error: String(e && e.message ? e.message : e) });
   }

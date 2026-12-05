@@ -41,6 +41,17 @@ export const COLOR_LUGAR = {
   mercado: [242, 177, 52],
 };
 
+// Presupuesto de bloques de edificios NUEVOS por cuadro. Triangular los techos corre en el hilo
+// principal; si un barrio entero aparece de golpe, la pantalla se congela. Así aparece de a poco.
+let presupuestoBloques = 3;
+let bloquesPrevios = new Set();
+let bloquesAhora = new Set();
+export function iniciarCuadro() {
+  presupuestoBloques = 3;
+  bloquesPrevios = bloquesAhora;
+  bloquesAhora = new Set();
+}
+
 // Las capas planas (suelo, manzanas, calles…) se dibujan en orden y sin escribir profundidad:
 // así no compiten entre sí en la placa de video (eso producía el parpadeo gris al moverse).
 export const PLANO = { depthWriteEnabled: false, depthCompare: 'always' };
@@ -91,12 +102,19 @@ export function capaBase(tipo) {
 }
 
 function viajes(id, data, tiempo, { color, ancho = 2, estela = 30, visible = true, opacidad = 1 }) {
+  // Datos binarios (barrios): arreglos planos armados en el worker; el objeto se arma una sola vez.
+  const binario = data && data.inicios;
   return new TripsLayer({
     id,
-    data,
-    visible,
-    getPath: (d) => d.camino,
-    getTimestamps: (d) => d.tiempos,
+    data: binario
+      ? (data.datosDeck ||= {
+        length: data.n,
+        startIndices: data.inicios,
+        attributes: { getPath: { value: data.pos, size: 2 }, getTimestamps: { value: data.t, size: 1 } },
+      })
+      : data,
+    visible: visible && (!binario || data.n > 0),
+    ...(binario ? { _pathType: 'open' } : { getPath: (d) => d.camino, getTimestamps: (d) => d.tiempos }),
     getColor: typeof color === 'function' ? color : () => color,
     opacity: opacidad,
     widthMinPixels: ancho,
@@ -132,7 +150,7 @@ export function capasPais(d, tiempo, activas, zoom) {
     new ColumnLayer({
       id: 'poblacion',
       data: d.deps.departamentos,
-      visible: activas.poblacion,
+      visible: activas.poblacion && zoom < 6, // más cerca serían discos gigantes
       diskResolution: 12,
       radius: 7000,
       extruded: true,
@@ -155,7 +173,7 @@ export function capasPais(d, tiempo, activas, zoom) {
       pickable: true,
     }));
   }
-  if (activas.noticias && d.noticiasPuntos?.length) capas.push(...capasNoticias(d.noticiasPuntos, tiempo, 'pais'));
+  if (activas.noticias && d.noticiasPuntos?.length && zoom < 6) capas.push(...capasNoticias(d.noticiasPuntos, tiempo, 'pais'));
   return capas;
 }
 
@@ -224,7 +242,12 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
     for (const b of d.bloquesEdificios) {
       if (!vista.limites || !cruza(b.bbox, vista.limites)) continue;
       if (vista.excluir?.length && enAlguna(centro(b.bbox), vista.excluir)) continue; // ya lo dibuja otra zona
-      capas.push(capaEdificios('edificios-' + b.id, b.edificios, z));
+      if (!bloquesPrevios.has(b)) {
+        if (presupuestoBloques <= 0) continue; // entra en un cuadro próximo
+        presupuestoBloques--;
+      }
+      bloquesAhora.add(b);
+      capas.push(capaEdificios('edificios-' + b.id, b, z));
     }
   }
   if (activas.arboles && e.arboles.length && z >= LOD.arboles) {
@@ -274,9 +297,19 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
   );
   if (cerca && extra.agentes3D?.length) capas.push(capaAgentes3D(extra.agentes3D, extra.cuadro));
 
+  // En los bordes superpuestos, los nombres de calles y lugares los pone una sola zona.
+  const claveEt = (vista.excluir || []).map((b) => b.join(',')).join('|');
+  if (d.claveEtiquetas !== claveEt) {
+    d.claveEtiquetas = claveEt;
+    const fuera = (p) => !claveEt || !enAlguna(p, vista.excluir);
+    d.etCalles = d.etiquetasCalles.filter((x) => fuera(x.p));
+    d.etAvenidas = d.etCalles.filter((x) => x.av);
+    d.lugTodos = d.lugaresTodos.filter((l) => fuera([l.lon, l.lat]));
+    d.lugImportantes = d.lugTodos.filter((l) => l.imp >= 3);
+  }
   // Lugares de referencia: los importantes primero, el resto al acercarse.
   if (activas.lugares && z >= LOD.lugares) {
-    const lugares = z >= LOD.etiquetasLugares ? d.lugaresTodos : d.lugaresImportantes;
+    const lugares = z >= LOD.etiquetasLugares ? d.lugTodos : d.lugImportantes;
     const conEtiqueta = z >= LOD.etiquetasLugares ? lugares : [];
     capas.push(
       new ScatterplotLayer({
@@ -317,7 +350,7 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
   if (activas.calles && z >= LOD.etiquetasAvenidas) {
     capas.push(new TextLayer({
       id: z >= LOD.etiquetasCalles ? 'calles-etiquetas' : 'avenidas-etiquetas',
-      data: z >= LOD.etiquetasCalles ? d.etiquetasCalles : d.etiquetasAvenidas,
+      data: z >= LOD.etiquetasCalles ? d.etCalles : d.etAvenidas,
       getPosition: (e) => e.p,
       getText: (e) => e.n,
       getSize: (e) => (e.av ? 13 : 11),
@@ -473,20 +506,24 @@ function cruza(a, b) {
   return a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 }
 
-function capaEdificios(id, data, z) {
+function capaEdificios(id, b, z) {
+  // Datos binarios: posiciones, alturas y colores por vértice, armados en el worker.
   return new SolidPolygonLayer({
     id,
-    data,
+    // El objeto se arma una sola vez por bloque: si cambiara en cada cuadro, deck.gl reprocesaría
+    // todos los edificios en cada cuadro.
+    data: (b.datosDeck ||= {
+      length: b.n,
+      startIndices: b.inicios,
+      attributes: {
+        getPolygon: { value: b.pos, size: 2 },
+        getElevation: { value: b.alt, size: 1 },
+        getFillColor: { value: b.col, size: 4, normalized: true },
+      },
+    }),
+    _normalize: false,
     extruded: true,
     wireframe: false,
-    getPolygon: (e) => e.c,
-    getElevation: (e) => e.h,
-    getFillColor: (e) => {
-      const k = Math.min(1, e.h / 50);
-      const a = MAQUETA.edificioBajo;
-      const b = MAQUETA.edificioAlto;
-      return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, 255];
-    },
     material: { ambient: 0.55, diffuse: 0.55, shininess: 12, specularColor: [40, 40, 40] },
     opacity: Math.min(1, (z - LOD.edificios) / 0.6 + 0.15),
   });
@@ -555,7 +592,7 @@ function capaArboles(arboles) {
 }
 
 /** Vista lejana de barrio: solo contornos y nombres de barrios, nada más (no se traba). */
-export function capasLejos(barrios, cargados) {
+export function capasLejos(barrios, cargados, zoom = 11) {
   return [
     new PathLayer({
       id: 'barrios-contorno',
@@ -567,7 +604,7 @@ export function capasLejos(barrios, cargados) {
     }),
     new TextLayer({
       id: 'barrios-nombres',
-      data: barrios,
+      data: zoom >= 10.5 ? barrios : [],
       getPosition: (b) => [b.lon, b.lat],
       getText: (b) => b.nombre,
       getSize: 12,
@@ -605,7 +642,7 @@ export function capaBaseVectorial(zonasConEdificios = []) {
   return new deck.MVTLayer({
     id: 'base-vectorial',
     data: 'https://tiles.openfreemap.org/planet',
-    minZoom: 11,
+    minZoom: 7,             // también a escala regional: agua, uso del suelo y rutas principales
     maxZoom: 14,
     zoomOffset: -1,          // tiles un nivel más bajo: 4 veces menos pedidos
     maxRequests: 12,
@@ -617,15 +654,21 @@ export function capaBaseVectorial(zonasConEdificios = []) {
     updateTriggers: { renderSubLayers: clave },
     renderSubLayers: (props) => {
       const feats = props.data || [];
+      // Los tiles llegan en coordenadas locales del tile (0 a 1); `props` trae la matriz para ubicarlos.
+      const [[tw, ts], [te, tn]] = props.tile.boundingBox;
+      const aLonLat = (c) => [tw + c[0] * (te - tw), tn - c[1] * (tn - ts)];
       // Edificios de OSM solo fuera de las zonas que ya dibujan los suyos (Tejido Urbano, etc.).
       const fueraDeZona = (f) => {
+        if (!zonasConEdificios.length) return true;
         const g = f.geometry.coordinates[0];
-        const c = Array.isArray(g?.[0]?.[0]) ? g[0][0] : g?.[0];
-        if (!c) return true;
+        const local = Array.isArray(g?.[0]?.[0]) ? g[0][0] : g?.[0];
+        if (!local) return true;
+        const c = aLonLat(local);
         return !zonasConEdificios.some((b) => c[0] >= b[0] && c[0] <= b[2] && c[1] >= b[1] && c[1] <= b[3]);
       };
       return [
         new deck.GeoJsonLayer({
+          ...props,
           id: props.id + '-plano',
           data: feats.filter((f) => PLANOS.has(f.properties.layerName)),
           filled: true,
@@ -640,6 +683,7 @@ export function capaBaseVectorial(zonasConEdificios = []) {
           parameters: PLANO,
         }),
         new deck.GeoJsonLayer({
+          ...props,
           id: props.id + '-edificios',
           data: feats.filter((f) => f.properties.layerName === 'building' && fueraDeZona(f)),
           extruded: true,
