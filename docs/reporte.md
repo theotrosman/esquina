@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 18:36 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 18:48 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T18:35Z |
+| ciudades | 2026-12-05T18:47Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -251,6 +251,9 @@ Generado automáticamente el **2026-12-05 18:36 UTC** por `python -m esquina_pip
 | Centro de Rosario | 1276 | 684 | 260 | 0 | 88 | 9 |
 | Alto Verde | 139 | 16 | 6 | 0 | 8 | 3 |
 | Altos del Valle | 166 | 46 | 9 | 0 | 3 | 0 |
+| Arenales | 336 | 42 | 9 | 0 | 6 | 2 |
+| Barranquitas | 650 | 152 | 178 | 0 | 42 | 1 |
+| Bernardino Rivadavia | 366 | 53 | 14 | 0 | 13 | 0 |
 | Cabaña Leiva | 243 | 23 | 14 | 0 | 6 | 0 |
 | San Gerónimo | 292 | 94 | 19 | 0 | 11 | 3 |
 | Vuelta del Paraguayo | 209 | 86 | 28 | 0 | 13 | 0 |
@@ -323,7 +326,7 @@ Generado automáticamente el **2026-12-05 18:36 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **577** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **576** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
