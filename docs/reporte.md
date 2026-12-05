@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 12:37 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 12:46 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T12:37Z |
+| ciudades | 2026-12-05T12:46Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -158,6 +158,9 @@ Generado automáticamente el **2026-12-05 12:37 UTC** por `python -m esquina_pip
 | Villa Hipódromo | 582 | 432 | 300 | 0 | 47 | 0 |
 | Villa Marini | 738 | 150 | 112 | 0 | 50 | 0 |
 | Centro de Mendoza | 829 | 389 | 1399 | 0 | 158 | 7 |
+| Bº La Ciénaga | 234 | 7 | 0 | 0 | 6 | 0 |
+| Bº La Loma | 349 | 111 | 21 | 0 | 13 | 0 |
+| Bº Valle Escondido | 67 | 0 | 0 | 0 | 0 | 0 |
 | La Almudena | 81 | 3 | 1 | 0 | 1 | 0 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
