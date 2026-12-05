@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 18:04 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 18:15 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T18:04Z |
+| ciudades | 2026-12-05T18:15Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -134,7 +134,9 @@ Generado automáticamente el **2026-12-05 18:04 UTC** por `python -m esquina_pip
 | 1000 Viviendas | 703 | 384 | 180 | 0 | 46 | 0 |
 | 9 de Julio | 520 | 179 | 33 | 0 | 26 | 0 |
 | Barrio Alta Gracia | 488 | 171 | 97 | 0 | 29 | 0 |
+| Barrio Bejarano | 119 | 26 | 9 | 0 | 2 | 0 |
 | Barrio Concepción | 548 | 161 | 116 | 0 | 28 | 0 |
+| Barrio Mercedita Collantes | 123 | 7 | 7 | 0 | 9 | 0 |
 | Barrio Molina Punta | 148 | 13 | 7 | 0 | 9 | 0 |
 | Barrio Parque Cadenas | 112 | 16 | 1 | 0 | 0 | 0 |
 | Barrio Pirayui | 333 | 76 | 9 | 0 | 10 | 0 |
@@ -144,6 +146,7 @@ Generado automáticamente el **2026-12-05 18:04 UTC** por `python -m esquina_pip
 | Barrio Santa Rita Sur | 228 | 157 | 6 | 0 | 2 | 0 |
 | Barrio Villa Ongay | 601 | 197 | 119 | 0 | 24 | 0 |
 | Barrio Villa Raquel | 579 | 90 | 114 | 0 | 21 | 0 |
+| Berón de Astrada | 605 | 119 | 208 | 0 | 54 | 3 |
 | Cacique Canindeyú | 716 | 315 | 196 | 0 | 51 | 1 |
 | Independencia | 491 | 307 | 115 | 0 | 34 | 0 |
 | La Olla | 541 | 106 | 13 | 0 | 21 | 0 |
