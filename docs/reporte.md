@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 08:23 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 08:31 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T08:23Z |
+| ciudades | 2026-12-05T08:31Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -80,6 +80,9 @@ Generado automáticamente el **2026-12-05 08:23 UTC** por `python -m esquina_pip
 | Zepa A | 158 | 121 | 2 | 0 | 0 | 0 |
 | Zepa B | 128 | 123 | 4 | 0 | 0 | 0 |
 | Centro de Córdoba | 1293 | 1536 | 915 | 0 | 134 | 0 |
+| Bermejo | 233 | 17 | 2 | 0 | 8 | 0 |
+| Buena Nueva | 327 | 6 | 6 | 0 | 5 | 0 |
+| Capilla del Rosario | 382 | 35 | 26 | 0 | 6 | 0 |
 | Dorrego | 626 | 292 | 201 | 0 | 31 | 0 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
