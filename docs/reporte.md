@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 15:04 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 15:15 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T15:04Z |
+| ciudades | 2026-12-05T15:15Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -176,6 +176,7 @@ Generado automáticamente el **2026-12-05 15:04 UTC** por `python -m esquina_pip
 | La Almudena | 81 | 3 | 1 | 0 | 1 | 0 |
 | Praderas de San Lorenzo | 177 | 9 | 6 | 0 | 2 | 0 |
 | U.N.Sa. | 822 | 346 | 20 | 0 | 44 | 0 |
+| El Mogote | 24 | 360 | 0 | 0 | 2 | 0 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
 | Alberdi | 570 | 337 | 58 | 0 | 22 | 1 |
@@ -211,6 +212,7 @@ Generado automáticamente el **2026-12-05 15:04 UTC** por `python -m esquina_pip
 | Bernel | 306 | 33 | 30 | 0 | 9 | 0 |
 | Ciudadela | 411 | 258 | 54 | 0 | 29 | 2 |
 | Ejercito Argentino | 285 | 38 | 12 | 0 | 6 | 1 |
+| El Bosque | 364 | 297 | 58 | 0 | 19 | 1 |
 | El Colmenar | 329 | 87 | 5 | 0 | 5 | 0 |
 | Ex Ingenio Amalia | 314 | 22 | 6 | 0 | 6 | 0 |
 | Ingenio Concepción | 222 | 106 | 13 | 0 | 10 | 0 |
@@ -218,6 +220,7 @@ Generado automáticamente el **2026-12-05 15:04 UTC** por `python -m esquina_pip
 | Lomas de Tafí | 309 | 67 | 7 | 0 | 5 | 0 |
 | Pacará Pintado | 43 | 132 | 0 | 0 | 0 | 0 |
 | Pozo de Alto | 67 | 42 | 0 | 0 | 0 | 0 |
+| Villa Alem | 336 | 55 | 50 | 0 | 25 | 0 |
 | Villa Las Flores | 228 | 54 | 4 | 0 | 5 | 0 |
 | Villa Mariano Moreno | 223 | 65 | 21 | 0 | 5 | 0 |
 | Villa Muñecas | 285 | 393 | 6 | 0 | 7 | 0 |
@@ -272,7 +275,7 @@ Generado automáticamente el **2026-12-05 15:04 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **615** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **614** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
