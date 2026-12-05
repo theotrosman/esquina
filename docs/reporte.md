@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 03:08 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 03:16 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T03:08Z |
+| ciudades | 2026-12-05T03:16Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -33,8 +33,12 @@ Generado automáticamente el **2026-12-05 03:08 UTC** por `python -m esquina_pip
 | Balvanera | 849 | 34055 | 1606 | 817 | 212 | 23 |
 | Barracas | 1419 | 27186 | 419 | 127 | 92 | 16 |
 | Belgrano | 2052 | 37580 | 3509 | 399 | 228 | 35 |
-| Boedo | 435 | 0 | 0 | 0 | 0 | 0 |
+| Boedo | 435 | 21293 | 474 | 139 | 46 | 0 |
 | Caballito | 1513 | 57371 | 1397 | 440 | 145 | 38 |
+| Chacarita | 957 | 23303 | 772 | 261 | 89 | 6 |
+| Coghlan | 418 | 13399 | 271 | 48 | 23 | 3 |
+| Colegiales | 779 | 24310 | 1035 | 173 | 81 | 8 |
+| Constitucion | 674 | 12193 | 354 | 118 | 75 | 17 |
 | Recoleta | 2279 | 43382 | 3037 | 468 | 651 | 233 |
 | San Nicolas | 1209 | 17909 | 1258 | 432 | 255 | 69 |
 
