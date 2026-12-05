@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 10:49 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 11:00 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T10:49Z |
+| ciudades | 2026-12-05T11:00Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -59,13 +59,16 @@ Generado automáticamente el **2026-12-05 10:49 UTC** por `python -m esquina_pip
 | Barrio Las Malvinas | 206 | 1010 | 48 | 0 | 3 | 0 |
 | Barrio Monasterio | 414 | 51 | 20 | 0 | 5 | 0 |
 | Barrio Nautico | 181 | 230 | 6 | 0 | 6 | 1 |
+| Barrio Santa Ana | 221 | 37 | 1 | 0 | 4 | 0 |
 | Barrio Universitario | 270 | 470 | 37 | 0 | 31 | 3 |
 | Barrio UOM | 192 | 93 | 13 | 0 | 5 | 0 |
 | El Retiro | 242 | 119 | 90 | 0 | 2 | 0 |
 | Gambier | 274 | 216 | 161 | 0 | 10 | 1 |
+| La Loma | 323 | 158 | 325 | 0 | 26 | 0 |
 | Las Quintas | 209 | 306 | 44 | 0 | 3 | 0 |
 | Rufino de Elizalde | 328 | 168 | 26 | 0 | 7 | 0 |
 | Villa Argüello | 276 | 507 | 79 | 0 | 30 | 2 |
+| Villa Castells | 258 | 20 | 15 | 0 | 6 | 1 |
 | Villa Catella | 251 | 99 | 80 | 0 | 5 | 0 |
 | Villa Montoro | 276 | 3 | 4 | 0 | 2 | 0 |
 | Villa Nueva | 166 | 16 | 0 | 0 | 1 | 0 |
