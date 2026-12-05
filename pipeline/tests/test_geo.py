@@ -37,3 +37,18 @@ class TestGeo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestBarriosYParcelas(unittest.TestCase):
+    def test_norm_smp(self):
+        from esquina_pipeline.edificios import norm_smp
+        self.assertEqual(norm_smp("087-006A-015"), "87-6A-15")
+        self.assertEqual(norm_smp("35-63-7"), norm_smp("035-063-007"))
+
+    def test_centroide_ponderado_por_area(self):
+        from esquina_pipeline.barrios import _centroide
+        # Cuadrado de 0..2 con muchos vértices en un borde: el promedio se sesga, el centroide no.
+        anillo = [[0, 0], [2, 0], [2, 2]] + [[x / 10, 2] for x in range(19, 0, -1)] + [[0, 2]]
+        cx, cy = _centroide(anillo)
+        self.assertAlmostEqual(cx, 1, places=6)
+        self.assertAlmostEqual(cy, 1, places=6)

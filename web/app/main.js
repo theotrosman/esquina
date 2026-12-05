@@ -1,8 +1,10 @@
 // Interfaz: vistas, capas, reloj de simulación, evaluación de esquinas y noticias.
 /* global deck */
 
-import { BASES, COLORES, LOD, capaBase, capasCiudad, capasPais } from './capas.js';
-import { prepararEtiquetasCalles, agentesVisibles, agruparNoticias } from './preparar.js';
+import { BASES, COLORES, LOD, capaBase, capasCiudad, capasLejos, capasPais } from './capas.js';
+import {
+  prepararEtiquetasCalles, agentesVisibles, agruparNoticias, bloquesEdificios, edificioEn, indiceBusqueda, buscar,
+} from './preparar.js';
 
 const { Deck, FlyToInterpolator, LightingEffect, AmbientLight, DirectionalLight } = deck;
 
@@ -44,9 +46,12 @@ const estado = {
   corriendo: true,
   vs: { ...VISTA_PAIS },
   filtroNoticias: null,
+  barrios: [],
+  liviano: false,
+  velocidad: 15, // segundos simulados por segundo real
   activas: {
     pais: { rutas: true, vehiculos: true, poblacion: true, noticias: true, gravedad: false },
-    ciudad: { edificios: true, peatones: true, autos: true, colectivos: true, lugares: true, noticias: true, calor: false, potencial: true, calles: true },
+    ciudad: { edificios: true, arboles: true, peatones: true, autos: true, colectivos: true, lugares: true, noticias: true, calor: false, potencial: true, calles: true },
   },
 };
 
@@ -59,7 +64,8 @@ const CAPAS_UI = {
     ['gravedad', 'Viajes entre ciudades (estimados)', COLORES.colectivo, 'Modelo de gravedad: no es una medición'],
   ],
   ciudad: [
-    ['edificios', 'Edificios 3D', [120, 128, 140], 'Aparecen al acercarte'],
+    ['edificios', 'Edificios 3D', [246, 241, 231], 'Aparecen al acercarte'],
+    ['arboles', 'Árboles (censo de arbolado)', [104, 170, 88], 'Aparecen al acercarte'],
     ['peatones', 'Peatones', COLORES.peaton, 'En 3D al acercarte mucho'],
     ['autos', 'Autos', COLORES.auto],
     ['colectivos', 'Colectivos (recorridos reales)', COLORES.colectivo],
@@ -82,11 +88,11 @@ const mapa = new Deck({
   parent: $('#mapa'),
   initialViewState: VISTA_PAIS,
   controller: { inertia: 250 },
-  useDevicePixels: Math.min(window.devicePixelRatio || 1, 1.5),
+  useDevicePixels: Math.min(window.devicePixelRatio || 1, 1.25),
   effects: [luces],
   getTooltip: tooltip,
   onClick: alClickear,
-  onViewStateChange: ({ viewState }) => { estado.vs = viewState; },
+  onViewStateChange: ({ viewState }) => { estado.vs = viewState; vigilarZona(); },
 });
 window.esquina = { mapa, estado };
 
@@ -99,6 +105,8 @@ function tooltip({ object, layer }) {
     case 'estaciones': return object.n;
     case 'lugares': return `${object.n}\n${object.tipo}`;
     case 'competencia': return object.n || 'Local existente (sin nombre en OSM)';
+    case 'comercios': return `${object.n || 'Local'}${object.src === 'habilitacion' ? ' · habilitación GCBA' : ''}`;
+    case 'barrios-nombres': return `${object.nombre}\nClic para ir`;
     case 'noticias': return `${object.n} · ${object.items.length} ${object.items.length === 1 ? 'noticia' : 'noticias'}\n${object.items.slice(0, 3).map((i) => '· ' + i.t).join('\n')}`;
     default: return null;
   }
@@ -111,7 +119,13 @@ function render() {
   } else if (estado.ciudad) {
     // El viewport real (incluye transiciones y cambios programáticos de cámara).
     const vp = mapa.getViewports?.()[0];
-    const vista = vp ? { zoom: vp.zoom } : estado.vs;
+    const vista = vp ? { zoom: vp.zoom, limites: vp.getBounds() } : estado.vs;
+    if (vp && vp.zoom < LOD.nada) {
+      // Lejos del barrio no se dibuja nada pesado: solo los contornos de los barrios.
+      mapa.setProps({ layers: capasLejos(estado.barrios, new Set(estado.regiones.ciudades.map((c) => c.id))) });
+      return;
+    }
+    if (vp && vp.zoom >= LOD.edificios - 0.6) cargarEdificios();
     // Agentes 3D: solo cerca y solo los que están dentro de la pantalla.
     if (vp && vp.zoom >= LOD.agentes3D) {
       estado.extra.agentes3D = agentesVisibles(estado.ciudad.porModo, estado.tiempo, vp.getBounds(), estado.activas.ciudad);
@@ -130,12 +144,10 @@ function cuadro(ahora) {
   const dt = Math.min(0.1, (ahora - ultimo) / 1000);
   ultimo = ahora;
   if (estado.corriendo) {
-    const vel = Number($('#velocidad').value);
     const esPais = estado.vista === 'pais';
     const ventana = esPais ? 300 : estado.ciudad?.cfg.simulacion.ventana_s || 900;
-    estado.tiempo = (estado.tiempo + dt * vel * (esPais ? 12 : 8)) % ventana;
-    const s = Math.floor(estado.tiempo);
-    $('#hora').textContent = esPais ? 'día promedio' : `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    estado.tiempo = (estado.tiempo + dt * (esPais ? 12 * estado.velocidad / 15 : estado.velocidad)) % ventana;
+    pintarReloj(ventana);
   }
   render();
   requestAnimationFrame(cuadro);
@@ -146,6 +158,205 @@ $('#play').addEventListener('click', () => {
   $('#play').textContent = estado.corriendo ? '❚❚' : '▶';
   $('#play').setAttribute('aria-label', estado.corriendo ? 'Pausar' : 'Reproducir');
 });
+
+function pintarReloj(ventana) {
+  const barra = $('#progreso');
+  if (estado.vista === 'pais') {
+    $('#hora').textContent = 'Día promedio';
+    $('#reloj-nota').textContent = 'Tránsito medido (TMDA) · animación acelerada';
+    barra.style.width = `${(100 * estado.tiempo) / ventana}%`;
+    return;
+  }
+  const [hh, mm] = (estado.ciudad?.cfg.simulacion.hora_inicio || '08:00').split(':').map(Number);
+  const total = hh * 3600 + mm * 60 + estado.tiempo;
+  const h = Math.floor(total / 3600) % 24;
+  const m = Math.floor((total % 3600) / 60);
+  const fin = hh * 60 + mm + ventana / 60;
+  $('#hora').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  $('#reloj-nota').textContent = `Hora simulada · día hábil ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}–${String(Math.floor(fin / 60)).padStart(2, '0')}:${String(fin % 60).padStart(2, '0')} · ×${estado.velocidad}`;
+  barra.style.width = `${(100 * estado.tiempo) / ventana}%`;
+}
+
+$('#velocidad').addEventListener('change', (e) => { estado.velocidad = Number(e.target.value); });
+
+// ---------- Edificios, parcelas y locales: se cargan recién al acercarse ----------
+let cargandoEdificios = null;
+function cargarEdificios() {
+  const c = estado.ciudad;
+  if (!c || c.bloquesEdificios || cargandoEdificios === c.cfg.id) return;
+  cargandoEdificios = c.cfg.id;
+  pedir('edificios', { ciudad: c.cfg.id }).then((r) => {
+    if (estado.ciudad !== c) return;
+    c.edificios = r.edificios;
+    c.parcelas = r.parcelas;
+    c.habilitaciones = r.habilitaciones;
+    c.bloquesEdificios = bloquesEdificios(r.edificios);
+    c.comerciosVisibles = c.comercios.concat((r.habilitaciones || []).map((h) => ({ ...h, src: 'habilitacion' })));
+    c.indice = indiceBusqueda({ calles: c.calles, lugares: c.lugaresTodos, comercios: c.comerciosVisibles, barrios: estado.barrios, estaciones: c.estaciones });
+    pintarEstado();
+  });
+}
+
+// ---------- Modo liviano: si la máquina no llega a 40 cuadros por segundo ----------
+function medirYAjustar() {
+  let cuadros = 0;
+  const t0 = performance.now();
+  const contar = () => {
+    cuadros++;
+    if (performance.now() - t0 < 3000) requestAnimationFrame(contar);
+    else if (!document.hidden && cuadros / 3 < 40 && cuadros > 3 && !estado.liviano) activarLiviano(true, `${Math.round(cuadros / 3)} cuadros por segundo`);
+  };
+  requestAnimationFrame(contar);
+}
+
+function activarLiviano(si, motivo) {
+  estado.liviano = si;
+  mapa.setProps({ useDevicePixels: si ? 1 : Math.min(window.devicePixelRatio || 1, 1.25) });
+  const c = estado.ciudad;
+  if (c) {
+    const todos = c.porModoCompleto || c.porModo;
+    c.porModoCompleto = todos;
+    c.porModo = si
+      ? { peaton: todos.peaton.filter((_, i) => i % 3 === 0), auto: todos.auto.filter((_, i) => i % 2 === 0), colectivo: todos.colectivo }
+      : todos;
+  }
+  const el = $('#liviano');
+  if (el) el.checked = si;
+  if (motivo) $('#reloj-nota').title = `Modo liviano activado automáticamente (${motivo})`;
+}
+
+// ---------- Buscador ----------
+function indiceActual() {
+  if (estado.vista !== 'pais' && estado.ciudad) {
+    return estado.ciudad.indice || (estado.ciudad.indice = indiceBusqueda({
+      calles: estado.ciudad.calles, lugares: estado.ciudad.lugaresTodos, comercios: estado.ciudad.comercios, barrios: estado.barrios, estaciones: estado.ciudad.estaciones,
+    }));
+  }
+  return estado.indicePais || (estado.indicePais = indiceBusqueda({ barrios: estado.barrios }));
+}
+
+function pintarResultados(res) {
+  const ul = $('#resultados');
+  ul.innerHTML = res.map((r, i) => `<li><button data-i="${i}"><span>${esc(r.n)}</span><small>${r.tipo}</small></button></li>`).join('');
+  ul.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => irA(res[Number(b.dataset.i)])));
+}
+
+// Direcciones ("Santa Fe 3200", "Corrientes 1500, Rosario"): API pública Georef (datos.gob.ar).
+let temporizadorDir = null;
+async function buscarDirecciones(texto) {
+  const params = new URLSearchParams({ direccion: texto, max: '8', campos: 'nomenclatura,ubicacion' });
+  const c = estado.vista !== 'pais' && estado.regiones.ciudades.find((x) => x.id === estado.vista);
+  if (c && !texto.includes(',')) params.set('provincia', c.id.startsWith('caba-') || c.id === 'buenos-aires' ? '02' : c.id.startsWith('amba-') ? '06' : c.grupo || '');
+  if (!params.get('provincia')) params.delete('provincia');
+  const r = await fetch('https://apis.datos.gob.ar/georef/api/direcciones?' + params).then((x) => x.json()).catch(() => null);
+  const vs = estado.vs;
+  return (r?.direcciones || []).filter((d) => d.ubicacion?.lat)
+    .map((d) => ({ tipo: 'dirección', n: d.nomenclatura, p: [d.ubicacion.lon, d.ubicacion.lat] }))
+    .sort((a, b) => Math.hypot(a.p[0] - vs.longitude, a.p[1] - vs.latitude) - Math.hypot(b.p[0] - vs.longitude, b.p[1] - vs.latitude));
+}
+
+$('#buscar').addEventListener('input', (e) => {
+  const texto = e.target.value;
+  const locales = buscar(indiceActual(), texto);
+  pintarResultados(locales);
+  clearTimeout(temporizadorDir);
+  if (/[a-záéíóúñ]{3,}.*\s\d{1,5}\b/i.test(texto)) {
+    temporizadorDir = setTimeout(async () => {
+      const dirs = await buscarDirecciones(texto);
+      if ($('#buscar').value === texto) pintarResultados(dirs.concat(locales).slice(0, 10));
+    }, 350);
+  }
+});
+$('#buscar').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') $('#resultados button')?.click();
+});
+
+async function irA(r) {
+  $('#resultados').innerHTML = '';
+  $('#buscar').value = r.n;
+  if (r.tipo === 'barrio') {
+    const disponible = estado.regiones.ciudades.find((c) => c.id === r.ref.id);
+    if (disponible) return cambiarVista(disponible.id);
+    $('#ficha').hidden = false;
+    $('#ficha').innerHTML = `<h2>${esc(r.n)}</h2><p class="nota">Este barrio todavía no tiene datos generados. Está en la cola del roadmap: se suma con <code>python -m esquina_pipeline ciudad ${esc(r.ref.id)}</code>.</p>`;
+    volar({ longitude: r.p[0], latitude: r.p[1], zoom: 13.5, pitch: 0, bearing: 0 });
+    return;
+  }
+  estado.extra.busqueda = { p: r.p };
+  if (r.tipo === 'dirección') aviso(r.n);
+  volar({ longitude: r.p[0], latitude: r.p[1], zoom: r.tipo === 'calle' ? 16.6 : 17.4, pitch: 55, bearing: estado.vs.bearing || -20 });
+  if (r.ref) mostrarFicha(r.tipo === 'lugar' ? 'lugares' : 'comercios', r.ref, r.p);
+}
+
+// ---------- Fichas ----------
+const enlacesMapa = (lon, lat) => `<p class="enlaces">
+  <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lon}" target="_blank" rel="noopener">Ver en Street View</a> ·
+  <a href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=19/${lat}/${lon}" target="_blank" rel="noopener">OpenStreetMap</a></p>`;
+
+function mostrarFicha(tipo, obj, p) {
+  abrirPestana('explorar');
+  const el = $('#ficha');
+  const [lon, lat] = p || [obj.lon, obj.lat];
+  let html = '';
+  if (tipo === 'lugares') {
+    html = `${obj.img ? `<img src="${esc(obj.img)}" alt="${esc(obj.n)}" loading="lazy" />` : ''}
+      <h2>${esc(obj.n)}</h2><p class="nota">${esc(obj.tipo)}${obj.img ? ' · foto: Wikimedia Commons' : ''}</p>
+      ${obj.wiki ? `<p class="enlaces"><a href="${esc(obj.wiki)}" target="_blank" rel="noopener">Artículo en Wikipedia</a></p>` : ''}`;
+  } else if (tipo === 'comercios') {
+    html = `<h2>${esc(obj.n || 'Local sin nombre')}</h2>
+      ${cifras([
+        ['Fuente', obj.src === 'habilitacion' ? 'Habilitación GCBA' : 'OpenStreetMap'],
+        ['Rubro', (obj.r || []).join(', ') || '—'],
+        ['Superficie', obj.sup ? `${fmt.format(obj.sup)} m²` : '—'],
+        ['Habilitado', obj.fecha || '—'],
+      ], obj.dir ? esc(obj.dir) : '')}`;
+  } else if (tipo === 'edificio') {
+    const smp = String(obj.s || '').split('-').map((x) => x.trim().toUpperCase().replace(/^0+/, '') || '0').join('-');
+    const parcela = obj.s && estado.ciudad.parcelas?.[smp];
+    const locales = (estado.ciudad.habilitaciones || []).filter((h) => h.smp === smp);
+    html = `<h2>${esc(parcela?.calle || 'Edificio')}</h2>
+      ${cifras([
+        ['Altura', `${fmt1.format(obj.h)} m`],
+        ['Pisos (aprox.)', fmt.format(Math.max(1, Math.round(obj.h / 2.9)))],
+        ['Parcela (SMP)', obj.s || '—'],
+        ['Uso relevado', parcela?.usos?.join(', ') || '—'],
+      ], parcela ? `Relevamiento de Usos del Suelo ${esc(parcela.fecha?.slice(0, 4) || '')}${parcela.nombres?.length ? ' · ' + esc(parcela.nombres.join(', ')) : ''}. Altura: Tejido Urbano GCBA.` : 'Altura: Tejido Urbano GCBA (fotogrametría).')}
+      ${locales.length ? `<h2 style="margin-top:12px">Locales habilitados acá</h2><ul class="lista">${locales.slice(0, 8).map((l) => `<li><span>${esc(l.n)}</span><span>${l.sup ? fmt.format(l.sup) + ' m²' : ''}</span></li>`).join('')}</ul>` : ''}`;
+  }
+  el.innerHTML = html + enlacesMapa(lon, lat);
+  el.hidden = false;
+}
+
+// ---------- Cambio automático de barrio al moverse ----------
+let temporizadorZona = null;
+function vigilarZona() {
+  clearTimeout(temporizadorZona);
+  temporizadorZona = setTimeout(() => {
+    const vs = estado.vs;
+    if (!estado.regiones || !vs || vs.zoom < 13.2) return;
+    const zona = estado.regiones.ciudades.find(({ zona: { bbox: b } }) => vs.longitude >= b[0] && vs.longitude <= b[2] && vs.latitude >= b[1] && vs.latitude <= b[3]);
+    if (zona && zona.id !== estado.vista && !estado.cambiando) {
+      cambiarVista(zona.id, { volar: false }).then(() => aviso(`Nuevo barrio · ${zona.zona.nombre}${zona.nombre !== 'Buenos Aires' ? ', ' + zona.nombre : ''}`));
+    }
+  }, 700);
+}
+
+let temporizadorAviso = null;
+function aviso(texto) {
+  const el = $('#aviso');
+  el.textContent = texto;
+  el.classList.add('visible');
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso = setTimeout(() => el.classList.remove('visible'), 2600);
+}
+
+// ---------- Pestañas (barra de íconos) ----------
+function abrirPestana(id) {
+  document.querySelectorAll('#rail button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === id)));
+  document.querySelectorAll('.pestana').forEach((p) => { p.hidden = p.dataset.pestana !== id; });
+  try { localStorage.setItem('esquina.pestana', id); } catch (_) { /* sin almacenamiento */ }
+}
+document.querySelectorAll('#rail button').forEach((b) => b.addEventListener('click', () => abrirPestana(b.dataset.tab)));
 
 // ---------- UI ----------
 function cargando(texto) {
@@ -159,16 +370,15 @@ function volar(vista) {
 
 function pintarVistas() {
   const nav = $('#vistas');
-  nav.innerHTML = '';
-  const opciones = [{ id: 'pais', nombre: estado.regiones.pais.nombre }]
-    .concat(estado.regiones.ciudades.map((c) => ({ id: c.id, nombre: `${c.nombre} · ${c.zona.nombre}` })));
-  for (const o of opciones) {
-    const b = document.createElement('button');
-    b.textContent = o.nombre;
-    b.setAttribute('aria-pressed', String(estado.vista === o.id));
-    b.addEventListener('click', () => cambiarVista(o.id));
-    nav.appendChild(b);
-  }
+  const ciudades = estado.regiones.ciudades.slice().sort((a, b) => a.zona.nombre.localeCompare(b.zona.nombre));
+  nav.innerHTML = `<button aria-pressed="${estado.vista === 'pais'}" id="ir-pais">${esc(estado.regiones.pais.nombre)}</button>
+    <select id="ir-barrio" aria-label="Barrio">
+      <option value="">Barrios (${ciudades.length} con datos)</option>
+      ${[...new Set(ciudades.map((c) => c.grupo || c.nombre))].sort().map((g) => `<optgroup label="${esc(g)}">${ciudades.filter((c) => (c.grupo || c.nombre) === g)
+    .map((c) => `<option value="${c.id}" ${estado.vista === c.id ? 'selected' : ''}>${esc(c.zona.nombre)}${c.nombre !== 'Buenos Aires' && !c.zona.nombre.includes(c.nombre) ? ' · ' + esc(c.nombre) : ''}</option>`).join('')}</optgroup>`).join('')}
+    </select>`;
+  $('#ir-pais').addEventListener('click', () => cambiarVista('pais'));
+  $('#ir-barrio').addEventListener('change', (e) => e.target.value && cambiarVista(e.target.value));
 }
 
 function pintarCapas() {
@@ -183,18 +393,26 @@ function pintarCapas() {
     l.querySelector('input').addEventListener('change', (e) => { estado.activas[tipo][id] = e.target.checked; });
     cont.appendChild(l);
   }
+  const aj = $('#lista-ajustes');
+  aj.innerHTML = '';
   const l = document.createElement('label');
   l.className = 'capa';
   l.innerHTML = `<input type="checkbox" ${estado.base === 'satelite' ? 'checked' : ''}/>Imagen satelital de fondo`;
   l.querySelector('input').addEventListener('change', (e) => { estado.base = e.target.checked ? 'satelite' : 'oscuro'; pintarAtribucion(); });
-  cont.appendChild(l);
+  aj.appendChild(l);
+  const lv = document.createElement('label');
+  lv.className = 'capa';
+  lv.title = 'Menos agentes y menos resolución: para computadoras sin placa de video';
+  lv.innerHTML = `<input type="checkbox" id="liviano" ${estado.liviano ? 'checked' : ''}/>Modo liviano`;
+  lv.querySelector('input').addEventListener('change', (e) => activarLiviano(e.target.checked));
+  aj.appendChild(lv);
   const c = document.createElement('label');
   c.className = 'capa';
   c.innerHTML = '<input type="checkbox"/>Vista cenital (desde arriba)';
   c.querySelector('input').addEventListener('change', (e) => {
     mapa.setProps({ initialViewState: { ...estado.vs, pitch: e.target.checked ? 0 : 50, transitionDuration: 600 } });
   });
-  cont.appendChild(c);
+  aj.appendChild(c);
   $('#leyenda').innerHTML = tipo === 'pais'
     ? `<span><i class="muestra" style="background: rgb(${COLORES.auto.join(',')})"></i>vehículos (TMDA)</span><span><i class="muestra" style="background:#fff"></i>noticias</span>`
     : ['peaton', 'auto', 'colectivo'].map((m) => `<span><i class="muestra" style="background: rgb(${COLORES[m].join(',')})"></i>${{ peaton: 'peatones', auto: 'autos', colectivo: 'colectivos' }[m]}</span>`).join('');
@@ -238,7 +456,7 @@ function pintarEstado() {
     el.innerHTML = `<h2>${c.cfg.nombre} · ${c.cfg.zona.nombre}</h2>` + cifras([
       ['Peatones simulados', fmt.format(r.peatones)],
       ['Autos simulados', fmt.format(r.autos)],
-      ['Edificios', fmt.format(c.edificios?.length || 0)],
+      ['Edificios 3D', c.edificios ? fmt.format(c.edificios.length) : 'al acercarte'],
       ['Comercios (OSM)', fmt.format(c.comercios.length)],
     ], [
       cl ? `Ahora: ${cl.descripcion}, ${fmt1.format(cl.temperatura)} °C${r.factorClima < 1 ? ' (con lluvia sale menos gente: peatones × ' + r.factorClima + ')' : ''}.` : '',
@@ -247,6 +465,19 @@ function pintarEstado() {
     ].filter(Boolean).join(' '));
   }
   pintarNoticias();
+  pintarDatos();
+}
+
+function pintarDatos() {
+  const act = estado.actualizado || {};
+  const nombres = { noticias: 'Noticias', clima: 'Clima', sube: 'SUBE', ciudades: 'OpenStreetMap (barrios)', pais: 'Censo y rutas' };
+  $('#datos').innerHTML = `<h2>Datos y actualización</h2>
+    <ul class="lista">${Object.entries(nombres).map(([k, n]) => `<li><span>${n}</span><span>${haceCuanto(act[k])}</span></li>`).join('')}</ul>
+    <p class="nota">El repositorio se actualiza solo con GitHub Actions. Cada corrida verifica los datos con controles de calidad.</p>
+    <p class="enlaces"><a href="https://github.com/theotrosman/esquina/blob/main/docs/reporte.md" target="_blank" rel="noopener">Reporte de datos con gráficos</a> ·
+    <a href="#" id="ver-fuentes-2">Fuentes y método</a></p>
+    <p class="nota">${fmt.format(estado.regiones.ciudades.length)} zonas con datos · ${fmt.format(estado.barrios.length)} barrios y partidos en el índice.</p>`;
+  $('#ver-fuentes-2').addEventListener('click', (e) => { e.preventDefault(); $('#ver-fuentes').click(); });
 }
 
 // ---------- Noticias ----------
@@ -289,12 +520,17 @@ function pintarNoticias() {
 }
 
 // ---------- Vistas ----------
-async function cambiarVista(id) {
+async function cambiarVista(id, opciones = {}) {
+  estado.cambiando = true;
   estado.vista = id;
   estado.tiempo = 0;
   estado.extra = {};
   estado.filtroNoticias = null;
+  $('#ficha').hidden = true;
+  $('#resultados').innerHTML = '';
+  $('#buscar').placeholder = id === 'pais' ? 'Buscar barrio, partido o dirección…' : 'Dirección (Santa Fe 3200), esquina (Santa Fe y Malabia), lugar…';
   pintarVistas();
+  $('#analizar-pais').hidden = id !== 'pais';
   if (id === 'pais') {
     $('#analisis').hidden = true;
     estado.base = 'satelite';
@@ -303,7 +539,7 @@ async function cambiarVista(id) {
     const cfg = estado.regiones.ciudades.find((c) => c.id === id);
     const [o, s, e, n] = cfg.zona.bbox;
     estado.base = 'oscuro';
-    volar({ longitude: (o + e) / 2, latitude: (s + n) / 2, zoom: cfg.vista?.zoom ?? 15, pitch: cfg.vista?.pitch ?? 50, bearing: -20 });
+    if (opciones.volar !== false) volar({ longitude: (o + e) / 2, latitude: (s + n) / 2, zoom: cfg.vista?.zoom ?? 15, pitch: cfg.vista?.pitch ?? 50, bearing: -20 });
     if (!estado.ciudad || estado.ciudad.cfg.id !== id) {
       cargando('Simulando peatones, autos y colectivos…');
       const datos = await pedir('ciudad', { ciudad: id });
@@ -314,8 +550,12 @@ async function cambiarVista(id) {
       datos.lugaresTodos = datos.lugares || [];
       datos.lugaresImportantes = datos.lugaresTodos.filter((l) => l.imp >= 3);
       datos.noticiasPuntos = agruparNoticias(datos.noticias?.items || [], 'ciudad');
+      datos.etiquetasAvenidas = datos.etiquetasCalles.filter((e) => e.av);
+      datos.comerciosVisibles = datos.comercios;
       estado.ciudad = datos;
+      if (estado.liviano) activarLiviano(true);
       cargando(null);
+      medirYAjustar();
     }
     pintarRubros();
     $('#analisis').hidden = false;
@@ -323,6 +563,7 @@ async function cambiarVista(id) {
   pintarCapas();
   pintarEstado();
   pintarAtribucion();
+  estado.cambiando = false;
 }
 
 function pintarRubros() {
@@ -358,8 +599,15 @@ async function evaluar(lon, lat) {
       ['Competidores a < 400 m', fmt.format(r.competidores.length)],
       ['Más cercano', cerca[0] ? fmt.format(Math.round(cerca[0].distancia)) + ' m' : '—'],
     ], `Mejor que el ${Math.round(r.indice)} % de las esquinas de la zona para este rubro. La demanda es el flujo simulado de ${modo}; la competencia son los locales reales.`)}
+    <button class="accion" id="btn-isocrona">¿Hasta dónde llego caminando? (5 · 10 · 15 min)</button>
     <h2 style="margin-top:14px">Mejores esquinas de la zona</h2>
     <ul class="lista">${r.mejores.map((m, i) => `<li><button data-i="${i}">Esquina ${i + 1}</button><span>${Math.round(m.indice)}</span></li>`).join('')}</ul>`;
+  $('#btn-isocrona').addEventListener('click', async () => {
+    const iso = await pedir('isocrona', { lon, lat, minutos: 15 });
+    estado.extra.isocrona = iso.puntos;
+    const n = (m) => iso.puntos.filter((x) => x.min <= m).length;
+    $('#btn-isocrona').textContent = `Isócrona: ${fmt.format(n(5))} / ${fmt.format(n(10))} / ${fmt.format(n(15))} nodos a 5 / 10 / 15 min`;
+  });
   $('#resultado').querySelectorAll('button[data-i]').forEach((b) => b.addEventListener('click', () => {
     const m = r.mejores[Number(b.dataset.i)];
     evaluar(m.lon, m.lat);
@@ -369,13 +617,21 @@ async function evaluar(lon, lat) {
 
 function alClickear(info) {
   if (info.layer?.id === 'noticias' && info.object) {
+    abrirPestana('noticias');
     estado.filtroNoticias = info.object;
     pintarNoticias();
     $('#noticias').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     return;
   }
-  if (estado.vista === 'pais' || !info.coordinate || !estado.extra.rubro) return;
-  evaluar(info.coordinate[0], info.coordinate[1]);
+  if (info.layer?.id === 'barrios-nombres' && info.object) return irA({ tipo: 'barrio', n: info.object.nombre, p: [info.object.lon, info.object.lat], ref: info.object });
+  if (estado.vista === 'pais' || !info.coordinate) return;
+  if (info.layer && ['lugares', 'comercios'].includes(info.layer.id) && info.object) {
+    mostrarFicha(info.layer.id, info.object);
+  } else {
+    const ed = edificioEn(info.coordinate[0], info.coordinate[1], estado.ciudad?.bloquesEdificios);
+    if (ed) mostrarFicha('edificio', ed, info.coordinate);
+  }
+  if (estado.extra.rubro) evaluar(info.coordinate[0], info.coordinate[1]);
 }
 
 // ---------- Fuentes ----------
@@ -404,10 +660,13 @@ $('#ver-fuentes').addEventListener('click', (e) => {
 (async function iniciar() {
   try {
     cargando('Cargando datos de Argentina…');
-    [estado.regiones, estado.actualizado] = await Promise.all([
+    let barrios;
+    [estado.regiones, estado.actualizado, barrios] = await Promise.all([
       fetch('data/regiones.json').then((r) => r.json()),
       fetch('data/estado.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+      fetch('data/barrios.json').then((r) => (r.ok ? r.json() : { barrios: [] })).catch(() => ({ barrios: [] })),
     ]);
+    estado.barrios = barrios.barrios;
     estado.pais = await pedir('pais');
     estado.pais.noticiasPuntos = agruparNoticias(estado.pais.noticias?.items || [], 'pais');
     cargando(null);
@@ -417,6 +676,10 @@ $('#ver-fuentes').addEventListener('click', (e) => {
     pintarAtribucion();
     const inicial = new URLSearchParams(location.search).get('vista');
     if (inicial && inicial !== 'pais') cambiarVista(inicial);
+    $('#buscar').placeholder = 'Buscar barrio o partido…';
+    let guardada = 'explorar';
+    try { guardada = localStorage.getItem('esquina.pestana') || 'explorar'; } catch (_) { /* sin almacenamiento */ }
+    abrirPestana(guardada);
     requestAnimationFrame(cuadro);
   } catch (e) {
     cargando('Error: ' + e.message);

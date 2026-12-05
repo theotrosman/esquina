@@ -18,31 +18,36 @@ Roadmap público: abrí un issue si querés tomar algún punto o proponer otro.
 - [x] Nombres de calles y lugares de referencia
 - [x] Nivel de detalle por zoom para que el mapa no se trabe
 
-## Próximo: más barrios
-- [ ] Microcentro / San Nicolás
-- [ ] Recoleta
-- [ ] Belgrano
-- [ ] Caballito
-- [ ] Villa Crespo
-- [ ] San Telmo
-- [ ] Almagro, Núñez, Flores
-- [ ] Vista "toda la Ciudad" que una los barrios y cargue cada uno al acercarse
+## v0.3: barrios, fichas y rendimiento (hecho)
+- [x] YAML para los 48 barrios de CABA (polígonos oficiales) y 16 partidos del conurbano
+- [x] Datos de Palermo, Recoleta, San Nicolás, Belgrano, Caballito y Quilmes centro
+- [x] Locales habilitados (AGC) ubicados por parcela; usos del suelo por parcela
+- [x] Fichas de edificios, locales y lugares con foto (Wikimedia) y Street View
+- [x] Buscador de calles, esquinas, lugares, locales y barrios
+- [x] Carga diferida de edificios, bloques en pantalla, etiquetas por zoom y modo liviano
+- [x] Reporte automático de datos con controles de calidad y gráficos
 
-## v0.3: más precisión en la demanda
+## Próximo: todo el AMBA
+- [ ] Generar datos de los 42 barrios porteños restantes (`ciudad caba-<barrio>`)
+- [ ] Fijar a mano la cabecera de los 8 partidos que Georef no resolvió
+- [ ] Vista "toda la Ciudad" que cargue cada barrio al acercarse
+- [ ] Buscador por altura ("Santa Fe 3200")
+
+## v0.4: más precisión en la demanda
 - [ ] Densidad por **radio censal** (geometrías de INDEC) en lugar de por departamento
 - [ ] Origen de los peatones ponderado por la población del radio y por la cantidad de pisos de los edificios (OSM `building:levels`)
 - [ ] **Molinetes de subte** por estación (BA Data) para pesar los orígenes en las estaciones
 - [ ] Perfiles horarios: mañana, mediodía, tarde y noche, con un selector de hora
 - [ ] Frecuencias reales de colectivo desde GTFS
 
-## v0.4: más ciudades y más país
+## v0.5: más ciudades y más país
 - [ ] Córdoba, Rosario, Mendoza y Mar del Plata (un YAML cada una)
 - [ ] TMDA más reciente y rutas provinciales donde haya datos abiertos
 - [ ] Colectivos de larga distancia (CNRT) en la vista país
 - [ ] Luces nocturnas **VIIRS / Black Marble** como capa de actividad
 - [ ] Tiles vectoriales para zonas más grandes
 
-## v0.5: calibración y validación
+## v0.6: calibración y validación
 - [ ] Calibrar α y β de Huff con datos de ventas o de conteos abiertos
 - [ ] Comparar el flujo simulado con conteos peatonales y vehiculares de la ciudad
 - [ ] Análisis de sensibilidad: cuánto se mueve el índice si se mueven los parámetros

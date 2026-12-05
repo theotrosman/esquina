@@ -1,80 +1,83 @@
 # Esquina
 
-**Un simulador abierto de flujo urbano y ubicación comercial.** Elegís un rubro y una esquina, y Esquina te muestra el flujo de personas, autos y colectivos de la zona, renderizado en el mapa, y el potencial de esa esquina frente a las demás.
+**Simulador abierto de flujo urbano y ubicación comercial, hecho con datos públicos argentinos.**
 
-Funciona con datos públicos reales: el **Censo 2022 de INDEC**, el **tránsito medido por Vialidad Nacional**, los **viajes SUBE**, el **relevamiento de alturas de edificios de la Ciudad**, **OpenStreetMap**, **noticias de medios argentinos**, el **clima en vivo** e **imágenes satelitales Sentinel‑2**. No necesita servidor: corre entero en el navegador.
-
-**Se actualiza solo.** Un workflow de GitHub Actions baja las fuentes, las procesa con técnicas clásicas de ciencia de datos (sin IA) y commitea los resultados al repo: noticias y clima cada 3 horas, SUBE todos los días y OpenStreetMap todas las semanas. Cada commit publica una versión nueva en Vercel.
+Elegís un barrio, buscás una esquina y Esquina te muestra, renderizado en 3D, el flujo de personas, autos y colectivos de la zona. También te muestra los edificios con su altura real, los locales habilitados, los lugares de referencia, las noticias del barrio y el potencial comercial de esa esquina frente a las demás. Corre entero en el navegador, sin servidor, y **se actualiza solo** todos los días.
 
 > En Argentina, *la esquina* es lo que define si un local anda o no. Este proyecto intenta medirlo de forma transparente.
 
-**Demo:** _(se publica en Vercel; ver [Publicar](#publicar))_
+![Palermo como maqueta: manzanas, edificios con altura real, árboles del censo de arbolado, plazas y flujo de peatones, autos y colectivos](docs/img/capturas/maqueta.jpg)
+
+| Argentina: tránsito medido en rutas, población y noticias | Edificios 3D y flujo |
+|---|---|
+| ![Vista país](docs/img/capturas/argentina.jpg) | ![Palermo 3D](docs/img/capturas/palermo-3d.jpg) |
+| **Agentes 3D a nivel calle** | **Noticias del barrio, ubicadas en el mapa** |
+| ![Agentes 3D](docs/img/capturas/agentes-3d.jpg) | ![Noticias](docs/img/capturas/noticias.jpg) |
+
+![Buscador y ficha con foto: el Jardín Botánico con su imagen de Wikimedia, enlace a Wikipedia y Street View](docs/img/capturas/ficha-y-buscador.jpg)
 
 ---
 
+## Índice
+- [Qué hace](#qué-hace)
+- [Cómo usarlo](#cómo-usarlo)
+- [Correrlo en tu compu](#correrlo-en-tu-compu)
+- [Publicarlo en Vercel](#publicarlo-en-vercel)
+- [Prueba de datos (ciencia de datos)](#prueba-de-datos-ciencia-de-datos)
+- [Fuentes](#fuentes)
+- [Cómo funciona por dentro](#cómo-funciona-por-dentro)
+- [Sumar barrios y ciudades](#sumar-barrios-y-ciudades)
+- [Siguientes pasos](#siguientes-pasos)
+
 ## Qué hace
 
-**Escala país (Argentina)**
-- Más de 14.000 vehículos animados sobre las rutas nacionales, repartidos según el **Tránsito Medio Diario Anual (TMDA)** que mide Vialidad Nacional en 4.409 tramos.
-- La población de los **527 departamentos** según el Censo 2022 (45,6 millones de personas en viviendas particulares), calculada sumando los resultados por radio censal.
-- El uso diario de **SUBE** (colectivo, tren y subte) por jurisdicción.
-- Los viajes entre ciudades estimados con un **modelo de gravedad**. Es una capa aparte y está marcada como estimación.
-- Fondo satelital Sentinel‑2 sin nubes.
+**Escala país.** Unos 9.000 vehículos animados sobre las rutas nacionales, repartidos según el tránsito que **mide** Vialidad Nacional (TMDA) en 4.409 tramos. Muestra la población de los 527 departamentos según el **Censo 2022 de INDEC**, el uso diario de **SUBE** y las noticias del día ubicadas por provincia y ciudad, todo sobre imagen satelital Sentinel‑2.
 
-**Escala calle (Buenos Aires · Palermo, el primer barrio)**
-- **Edificios en 3D** con su altura real (Tejido Urbano de la Ciudad, relevado por fotogrametría).
-- **Nombres de calles** y **lugares de referencia**: shoppings, parques, museos, lugares emblemáticos, teatros, hospitales y universidades.
-- **Peatones, autos y colectivos en 3D** cuando te acercás mucho. De lejos se ven como estelas de flujo.
-- Miles de **peatones**: salen de su casa o de una estación de subte o tren y caminan hasta comercios reales por el camino más corto.
-- **Autos** que cruzan la zona por la ruta más rápida, respetando las calles de mano única y usando las avenidas como vías rápidas.
-- **Colectivos** que siguen los 147 recorridos reales cargados en OpenStreetMap.
-- **Noticias de la zona** en el mapa: cada titular se ubica en el lugar que nombra. Si dice "Santa Fe y Scalabrini Ortiz", va a esa esquina.
-- **Clima en vivo**: si llueve, la simulación saca menos peatones a la calle.
-- **Potencial por esquina**: para cada rubro, el modelo de Huff calcula qué parte del flujo capturaría un local nuevo frente a la competencia real, y lo expresa como un índice de 0 a 100 respecto de todas las esquinas de la zona.
+**Escala barrio** (hoy Palermo, Recoleta, San Nicolás, Belgrano, Caballito y Quilmes centro):
+- **Edificios 3D** con la altura relevada por fotogrametría (Tejido Urbano de la Ciudad).
+- **Locales**: los de OpenStreetMap más los **locales habilitados por la Ciudad** (AGC), ubicados en su parcela exacta.
+- **Fichas con información.** Si tocás un edificio, ves altura, pisos, parcela, uso relevado y los locales habilitados ahí. Si tocás un lugar, ves su foto de Wikimedia y el artículo de Wikipedia. Todas las fichas tienen enlace a Street View.
+- **Buscador** de calles, **esquinas** ("Santa Fe y Malabia"), lugares, locales y barrios.
+- **Simulación de agentes**: miles de peatones, autos y colectivos (con sus recorridos reales) que se mueven por la red de calles. De cerca se ven en 3D.
+- **Potencial por esquina** para seis rubros, calculado con el modelo de Huff con el flujo simulado como demanda y la competencia real.
+- **Noticias del barrio** ubicadas en el mapa ("Corte en Santa Fe y Scalabrini Ortiz" cae en esa esquina) y **clima en vivo**: si llueve, sale menos gente a la calle.
 
-## Rendimiento: se dibuja lo que está cerca
+## Cómo usarlo
 
-El mapa decide qué dibujar según el zoom y lo que hay en pantalla:
+El panel de la izquierda tiene una barra de íconos, una pestaña por tarea:
 
-| Zoom | Qué aparece |
+| Pestaña | Para qué |
 |---|---|
-| país | rutas, vehículos, población, noticias por provincia |
-| ≥ 13,5 | lugares importantes (shoppings, emblemáticos) |
-| ≥ 13,8 | edificios 3D (aparecen con fundido) |
-| ≥ 14,6 | todos los lugares con nombre |
-| ≥ 15,4 | nombres de calles, con filtro de colisiones |
-| ≥ 16,2 | peatones, autos y colectivos como modelos 3D, solo los que están en pantalla y con tope por tipo |
+| **Explorar** | elegir país o barrio, buscar calles, esquinas, lugares (también por tipo: "shopping", "hospital", "subte") y ver fichas |
+| **Analizar** | potencial comercial de una esquina por rubro e isócrona caminando (5, 10 y 15 min) |
+| **Noticias** | pulso del día, términos destacados y notas ubicadas en el mapa |
+| **Capas** | qué se dibuja: edificios, árboles, agentes, lugares, potencial, calor, etc. |
+| **Datos** | cuándo se actualizó cada fuente, el reporte de calidad y las fuentes |
+| **Ajustes** | satélite, modo liviano y vista cenital |
 
-La simulación corre en un Web Worker, la resolución se limita a 1,5× y las capas que no se usan no se crean.
+Sumar una herramienta nueva es agregar un botón en `#rail` y un bloque `.pestana` en `web/index.html`.
 
-## Noticias sin IA
+1. **Elegí la escala**: el botón *Argentina* o el selector de *Barrios*.
+2. **Buscá** una calle, una esquina (`santa fe y scalabrini`), un lugar (`botánico`) o un barrio (`recoleta`).
+3. **Acercate**: los edificios aparecen a partir del zoom 14, los nombres de calles y lugares a partir del 16 y las personas y los autos en 3D desde el 16,6. Lejos del barrio se ven solo los contornos de los barrios, así nada se traba.
+4. **Tocá** un edificio, un local o un lugar para ver su ficha.
+5. **Elegí un rubro** y tocá una esquina: te da un índice de 0 a 100 frente a todas las esquinas del barrio y te lista las mejores.
+6. **El reloj** de abajo muestra la hora simulada (un día hábil de 08:00 a 08:15, que se repite) y la barra muestra cuánto falta de esa ventana. Con *Velocidad* elegís cuántos segundos simulados pasan por cada segundo real.
+7. Si tu compu no llega a 40 cuadros por segundo, se activa sola la casilla **Modo liviano**, que usa menos agentes y menos resolución. También la podés tildar a mano.
 
-Las noticias se procesan con técnicas clásicas y auditables (detalle en [`docs/noticias.md`](docs/noticias.md)):
+## Correrlo en tu compu
 
-1. **Deduplicación** por enlace y por titulares casi iguales (Jaccard sobre tejas de 3 palabras).
-2. **Clasificación** por léxicos: tránsito, transporte, comercio, inmobiliario, seguridad, obras, eventos, clima y economía.
-3. **Tono** léxico, en una escala de −1 a 1.
-4. **Geolocalización** con un nomenclador armado con las calles, intersecciones, lugares y estaciones reales de cada zona. Las provincias y ciudades salen del censo. Hay reglas contra homónimos: "Martín Palermo", la Plaza Italia de Santiago de Chile, "avenida Corrientes" y otros.
-5. **Términos del día** con log-odds y prior de Dirichlet: lo que se dice hoy y no se decía en los 30 días anteriores.
+Solo necesitás Python 3, que ya viene en macOS y Linux. Los datos ya procesados vienen en el repo.
 
-Todo queda absorbido en el repo: `datos/noticias/AAAA-MM.jsonl` es un historial append-only con titular, enlace, fuente, fecha, categorías, tono y lugares. Del cuerpo de las notas no se guarda nada.
-
-## Principios
-
-1. **Los datos van separados del motor.** Cada país y cada ciudad son un archivo YAML en `config/`. El motor no sabe qué ciudad está simulando.
-2. **El modelo es explicable.** Usa Huff para la elección del comercio y agentes para el flujo, sin caja negra. Las fórmulas están en [`docs/modelo.md`](docs/modelo.md).
-3. **Los resultados son honestos.** El índice compara ubicaciones entre sí: no son ventas. Lo medido (TMDA, Censo, SUBE) y lo modelado (agentes, gravedad, Huff) se muestran siempre por separado.
-4. **Es un template.** Lo clonás, cambiás un archivo y tenés tu ciudad. Ver [`docs/nueva-ciudad.md`](docs/nueva-ciudad.md).
-
-## Cómo correrlo
-
-No hace falta instalar nada para ver la demo: los datos ya procesados están en `web/data/`.
+```bash
+git clone https://github.com/theotrosman/esquina.git && cd esquina
+```
 
 ```bash
 python3 -m http.server 5173 -d web
 ```
 
-Abrí <http://localhost:5173>. Para entrar directo a la ciudad: <http://localhost:5173/?vista=buenos-aires>.
+Abrí <http://localhost:5173>, o entrá directo a un barrio: <http://localhost:5173/?vista=caba-recoleta>.
 
 ### Regenerar los datos desde las fuentes
 
@@ -86,16 +89,18 @@ python3 -m venv .venv && .venv/bin/pip install -r pipeline/requirements.txt
 cd pipeline && ../.venv/bin/python -m esquina_pipeline todo
 ```
 
-El pipeline descarga el Censo (~400 MB), el Tejido Urbano (~1 GB, en streaming), el TMDA, SUBE, OSM, las noticias y el clima. Las descargas quedan en caché en `.cache/` y el resultado se escribe como JSON compacto en `web/data/`.
-
 | Comando | Qué hace | Frecuencia automática |
 |---|---|---|
-| `vivo` | noticias y clima | cada 3 h |
+| `vivo` | noticias, clima y reporte | cada 3 h |
 | `sube` | viajes SUBE del año en curso | diaria |
-| `ciudad [id] [--sin-edificios]` | calles, colectivos, comercios, lugares y edificios | semanal (sin edificios) |
-| `pais` | censo, rutas y SUBE | manual |
-| `todo` | todo lo anterior | manual |
-| `config` | solo recompila los YAML | — |
+| `ciudad --sin-edificios --solo-existentes` | calles, colectivos, comercios y lugares de los barrios cargados | semanal |
+| `ciudad <id> [<id> ...]` | todo de un barrio, incluidos edificios, locales habilitados y usos del suelo | manual |
+| `barrios` | crea un YAML por cada barrio de CABA y partido del AMBA | manual |
+| `pais` | censo (~400 MB), rutas y SUBE | manual |
+| `reporte` | `docs/reporte.md` con controles de calidad y gráficos | con `vivo` |
+| `todo` | todo lo anterior para los barrios configurados | manual |
+
+Las descargas grandes (el censo y el Tejido Urbano, de ~1 GB) quedan en caché en `.cache/`.
 
 ### Tests
 
@@ -107,75 +112,154 @@ npm test
 .venv/bin/python -m unittest discover -s pipeline/tests
 ```
 
-Los tests del motor usan `node --test` y no tienen dependencias. Incluyen una corrida completa sobre los datos reales de Palermo.
+Hay 16 tests del motor JS (con `node --test`, sin dependencias) y 17 del pipeline: geometría, ruteo, Huff, agentes, buscador, noticias, deduplicación y geolocalización. La CI los corre en cada push, y el workflow de datos los vuelve a correr antes de commitear datos nuevos.
 
-## Estructura
+## Publicarlo en Vercel
 
-```
-config/
-  pais.yaml                 fuentes nacionales, feeds de noticias y parámetros del modelo país
-  ciudades/buenos-aires.yaml  zona, rubros, parámetros de simulación y de Huff
-pipeline/                   Python (solo stdlib + PyYAML): descarga y procesa fuentes públicas
-web/                        sitio estático; esto es lo que publica Vercel
-  motor/                    motor puro en JS, sin DOM: grafo, ruteo A*, agentes, Huff, gravedad
-  app/                      interfaz deck.gl + Web Worker que corre el motor
-  data/                     datos procesados (los regenera el workflow automático)
-datos/noticias/             historial de noticias procesadas, append-only (AAAA-MM.jsonl)
-.github/workflows/          CI y actualización automática de datos
-tests/                      tests del motor (node --test)
-docs/                       modelo, fuentes de datos, cómo sumar una ciudad
-```
+1. **Add New → Project** e importás el repo.
+2. En **Settings → Build and Deployment**, dejá el **Root Directory vacío** (la raíz del repo).
+3. No hace falta configurar nada más: `vercel.json` corre `scripts/vercel-build.mjs`, que copia `web/` a `public/`. Funciona aunque el Root Directory quede en `web/` o en `pipeline/`.
+4. Cada commit del bot de datos publica una versión nueva.
 
-## Fuentes de datos
+Para usarlo como plantilla: **Use this template** en GitHub. El repo ya está marcado como template.
 
-| Fuente | Qué aporta | Licencia |
+## Prueba de datos (ciencia de datos)
+
+Todo el procesamiento es clásico, auditable y reproducible, sin modelos de IA. Cada actualización regenera [`docs/reporte.md`](docs/reporte.md) con la fecha de cada fuente, **controles de calidad** que tienen que dar ✅ y estos gráficos:
+
+| | |
+|---|---|
+| ![Noticias por día](docs/img/noticias-por-dia.svg) | ![Categorías](docs/img/noticias-categorias.svg) |
+| ![Alturas de edificios](docs/img/alturas.svg) | ![TMDA](docs/img/tmda.svg) |
+| ![Población](docs/img/poblacion.svg) | ![SUBE](docs/img/sube.svg) |
+
+Técnicas usadas:
+
+| Problema | Técnica | Dónde |
 |---|---|---|
-| INDEC — Censo 2022, resultados por radio censal | población por departamento | CC BY 4.0 |
-| Georef (IGN/INDEC) | centroides de departamentos y ubicación censal | CC BY 4.0 |
-| Vialidad Nacional — TMDA | tránsito medido en rutas nacionales | CC BY 4.0 |
-| Ministerio de Transporte — SUBE | viajes diarios por modo y jurisdicción | CC BY 4.0 |
-| OpenStreetMap | calles, sentidos, recorridos de colectivo, estaciones, comercios y lugares | ODbL |
-| GCBA — Tejido Urbano | altura de cada construcción (edificios 3D) | CC BY 2.5 AR |
-| Medios argentinos (RSS) y Google Noticias | titulares y enlaces | se enlaza a la fuente |
-| Open-Meteo | clima actual y pronóstico de 24 h | CC BY 4.0 |
-| EOX — Sentinel‑2 cloudless 2016 | imagen satelital de fondo | CC BY 4.0 |
+| Población por departamento | suma de microdatos agregados por radio censal (Censo 2022) | `pipeline/esquina_pipeline/pais.py` |
+| Rutas desordenadas | encadenado de partes con grilla de extremos + Douglas‑Peucker | `geo.py` |
+| Ubicar locales sin coordenadas | cruce por parcela (sección‑manzana‑parcela) con el Tejido Urbano | `locales.py` |
+| Noticias duplicadas | Jaccard sobre tejas de 3 palabras | `noticias.py` |
+| Clasificar noticias | léxicos por categoría y tono léxico | `texto.py` |
+| Ubicar noticias | nomenclador con calles, intersecciones, lugares y estaciones reales + reglas contra homónimos | `noticias.py` |
+| Temas del día | log-odds con prior de Dirichlet (Monroe et al., 2008) | `texto.py` |
+| Flujo peatonal y vehicular | agentes con ruteo A* sobre grafo CSR | `web/motor/` |
+| Potencial comercial | modelo de Huff (1963) e índice percentil | `web/motor/huff.js` |
+| Viajes entre ciudades | modelo de gravedad (marcado como estimación) | `web/motor/nacional.js` |
 
-Detalle, años de cada fuente y limitaciones en [`docs/datos.md`](docs/datos.md).
+El historial de noticias completo queda en `datos/noticias/AAAA-MM.jsonl`, append-only, con titular, enlace, fuente, fecha, categorías, tono y lugares. El cuerpo de las notas no se guarda nunca. Los titulares y CUIT de las habilitaciones tampoco.
 
-## Publicar
+## Fuentes
 
-El sitio es estático, y `vercel.json` ya apunta a `web/`:
+| Fuente | Qué aporta | Año | Licencia |
+|---|---|---|---|
+| INDEC — Censo 2022 por radio censal | población | 2022 | CC BY 4.0 |
+| Georef (IGN/INDEC) | centroides y ubicación censal | actual | CC BY 4.0 |
+| Vialidad Nacional — TMDA | tránsito medido en rutas nacionales | 2017 | CC BY 4.0 |
+| Ministerio de Transporte — SUBE | viajes diarios por modo y jurisdicción | año en curso | CC BY 4.0 |
+| GCBA — Tejido Urbano | altura de cada construcción | 2021 | CC BY 2.5 AR |
+| GCBA — Habilitaciones Aprobadas (AGC) | locales habilitados con rubro, superficie y fecha | 2023–2024 | CC BY 2.5 AR |
+| GCBA — Relevamiento de Usos del Suelo | uso, pisos y nombre por parcela | 2008 | CC BY 2.5 AR |
+| GCBA — Barrios | polígonos de los 48 barrios | actual | CC BY 2.5 AR |
+| OpenStreetMap | calles, sentidos, colectivos, estaciones, comercios y lugares | semanal | ODbL |
+| Wikidata / Wikimedia Commons | fotos y artículos de lugares | actual | CC BY-SA / varias |
+| Medios (RSS) y Google Noticias | titulares y enlaces | cada 3 h | se enlaza a la fuente |
+| Open-Meteo | clima actual | cada 3 h | CC BY 4.0 |
+| EOX — Sentinel‑2 cloudless | imagen satelital | 2016 | CC BY 4.0 |
 
-1. Subí el repo a GitHub.
-2. En Vercel: **Add New → Project**, importá el repo y dejá la configuración por defecto (no tiene build).
-3. Cada push a `main` publica una versión nueva.
+Más detalle en [`docs/datos.md`](docs/datos.md), [`docs/noticias.md`](docs/noticias.md) y [`docs/modelo.md`](docs/modelo.md).
 
-Para usarlo como template: en GitHub, **Settings → Template repository**.
+## Cómo funciona por dentro
 
-## Próximo paso: más barrios
-
-Hoy se simula un solo barrio (Palermo). Lo siguiente es **cubrir más barrios de Buenos Aires** y después otras ciudades. Cada barrio es un YAML nuevo en `config/ciudades/`:
-
-```yaml
-id: recoleta
-nombre: Buenos Aires
-zona:
-  nombre: Recoleta
-  bbox: [-58.4080, -34.5960, -58.3830, -34.5800]
 ```
+config/                     un YAML por país y por barrio: el motor no sabe qué ciudad simula
+pipeline/                   Python (stdlib + PyYAML): descarga, procesa y escribe JSON compactos
+web/                        sitio estático (deck.gl desde CDN, sin build)
+  motor/                    JS puro y testeable: grafo, A*, agentes, Huff, gravedad
+  app/                      interfaz + Web Worker que corre el motor
+  data/                     datos procesados (los actualiza el bot)
+datos/noticias/             historial de noticias (append-only)
+docs/                       modelo, fuentes, reporte de datos y gráficos
+.github/workflows/          CI + actualización automática
+scripts/vercel-build.mjs    build de Vercel
+```
+
+**Rendimiento.** La simulación corre en un Web Worker. Los edificios, las parcelas y los locales, que son lo más pesado, se descargan recién cuando te acercás. Los edificios se parten en una grilla de bloques y solo se dibujan los que están en pantalla. Las etiquetas aparecen por niveles de zoom. Los agentes 3D se calculan solo para lo visible y con tope por tipo. La resolución se limita a 1,25×, y si la máquina anda lenta se activa el modo liviano.
+
+## Generar toda Argentina y los países limítrofes
+
+`scripts/generar-todo.sh` recorre `config/cola.txt` en orden de prioridad y va **subiendo los avances al repo**, con un commit cada 3 zonas:
+
+1. los 48 barrios de CABA;
+2. los partidos del conurbano;
+3. los barrios (`place=suburb`) de las 12 ciudades más grandes del país;
+4. cada ciudad y pueblo de más de 10.000 habitantes;
+5. las ciudades de Uruguay, Paraguay, Bolivia, Chile y Brasil.
+
+No usa IA ni gasta nada: es el mismo pipeline de datos. Se puede cortar y relanzar, porque retoma donde quedó. Corre en tu compu:
 
 ```bash
-cd pipeline && ../.venv/bin/python -m esquina_pipeline ciudad recoleta && ../.venv/bin/python -m esquina_pipeline vivo
+caffeinate -i nohup ./scripts/generar-todo.sh > logs/generar.log 2>&1 &
 ```
 
-Barrios en cola, por orden: **Microcentro y San Nicolás, Recoleta, Belgrano, Caballito, Villa Crespo, San Telmo, Almagro, Núñez y Flores**. Cada uno suma su simulación, sus edificios, sus lugares y su feed de noticias, y aparece solo en el selector de vistas. Si querés tomar uno, abrí un issue que diga "Barrio: <nombre>".
+Para ver el avance:
 
-Después vienen la densidad por radio censal, los molinetes de subte reales y otras ciudades (Córdoba, Rosario y Mendoza). Ver [`ROADMAP.md`](ROADMAP.md).
+```bash
+tail -f logs/generar.log
+```
+
+Variables: `LIMITE_MB` (tope del tamaño de `web/data`; por defecto 2500, por los límites de GitHub y Vercel), `POR_COMMIT` y `PAUSA` (segundos entre zonas, para no saturar Overpass). Con cientos de zonas, el workflow automático rota: cada corrida actualiza las 25 zonas con noticias más viejas y, una vez por semana, las 20 con datos de OSM más viejos.
+
+## Sumar barrios y ciudades
+
+Ya hay un YAML para cada uno de los **48 barrios de CABA** y para 16 partidos del conurbano (`config/ciudades/caba-*.yaml` y `amba-*.yaml`). Para generar los datos de uno:
+
+```bash
+cd pipeline && ../.venv/bin/python -m esquina_pipeline ciudad caba-villa-crespo
+```
+
+Después corré `vivo` para traer sus noticias y su clima, y aparece solo en el selector de barrios. Para otra ciudad o país, ver [`docs/nueva-ciudad.md`](docs/nueva-ciudad.md).
+
+## Qué más se puede hacer con el simulador
+
+Ya hecho: potencial por esquina (Huff), isócronas caminando, fichas de edificios y locales, noticias geolocalizadas y clima.
+
+Lo que permite la base actual, ordenado por impacto y esfuerzo:
+
+| Idea | Qué responde | Con qué datos |
+|---|---|---|
+| **Escenarios "¿y si…?"** | ¿qué pasa con el flujo si se peatonaliza una calle, se corta una avenida o abre una estación? | grafo de calles + re-simulación en el Worker |
+| **Ciudad de 15 minutos** | ¿cuántos servicios (farmacia, escuela, plaza, transporte, salud) hay a 15 min caminando de cada esquina? | isócronas + lugares + comercios |
+| **Comparar dos esquinas** | ¿esta o aquella, para mi rubro? | evaluador actual, lado a lado |
+| **Sol y sombra por hora** | ¿qué vereda tiene sol al mediodía (gastronomía, terrazas)? | alturas reales + sombras de deck.gl |
+| **Precio vs. flujo** | ¿dónde el alquiler es barato para el flujo que tiene? | terrenos y locales en oferta (GCBA) |
+| **Riesgo vial** | ¿dónde se cruzan mucho flujo y siniestros? | siniestros viales (datos abiertos) + flujo simulado |
+| **Ruido y emisiones estimadas** | ¿qué cuadras son más ruidosas? | flujo de autos y colectivos por tramo |
+| **Impacto de eventos** | ¿qué pasa con un recital o una feria? | noticias de eventos + aumento de agentes |
+| **Reporte de una esquina** | un PDF o JSON para compartir | API estática por zona |
+| **Accesos de transporte** | ¿desde dónde llega la gente a esta esquina en colectivo o subte? | recorridos OSM + GTFS |
+
+## Siguientes pasos
+
+Lo que sigue, en orden. Abrí un issue si querés tomar alguno.
+
+1. **Terminar de generar todas las zonas** con `scripts/generar-todo.sh` (en curso). Además hay que fijar a mano la cabecera de los 8 partidos que Georef no resolvió: Almirante Brown, Esteban Echeverría, General San Martín, José C. Paz, La Matanza, Malvinas Argentinas, Tres de Febrero y Vicente López.
+2. **Mover los datos a un almacenamiento de objetos** (por ejemplo Cloudflare R2) cuando `web/data` pase de unos GB, y dejar en el repo solo el índice.
+3. **Vista "toda la Ciudad"** que cargue cada barrio al acercarse, sin tener que elegirlo.
+4. **Buscador por altura** ("Santa Fe 3200") usando las direcciones de las habilitaciones y del relevamiento de usos del suelo.
+5. **Más locales y fotos de fachadas**: sumar las habilitaciones de años anteriores y Mapillary (fotos a nivel calle, requiere token) en las fichas.
+6. **Densidad por radio censal** para el origen de los peatones, y **molinetes de subte** reales.
+7. **Perfiles horarios** (mañana, mediodía, tarde y noche) en lugar de una sola ventana de 08:00 a 08:15.
+8. **Herramientas de la tabla de arriba**, empezando por escenarios y ciudad de 15 minutos.
+9. **Calibración** del modelo de Huff con conteos reales.
+
+Detalle en [`ROADMAP.md`](ROADMAP.md).
 
 ## Contribuir
 
-Ver [`CONTRIBUTING.md`](CONTRIBUTING.md). Lo que más suma es una ciudad nueva, una fuente de datos abierta o una calibración del modelo con datos reales.
+Ver [`CONTRIBUTING.md`](CONTRIBUTING.md). Lo que más suma es un barrio o una ciudad nueva, una fuente abierta o una calibración con datos reales.
 
 ## Licencia
 
-Código bajo [MIT](LICENSE). Cada fuente de datos mantiene su propia licencia (ver la tabla).
+Código bajo [MIT](LICENSE). Cada fuente de datos mantiene su licencia (ver la tabla).

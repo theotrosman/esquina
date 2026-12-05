@@ -4,7 +4,7 @@
 
 const {
   TileLayer, BitmapLayer, PathLayer, ScatterplotLayer, ColumnLayer, ArcLayer, HeatmapLayer,
-  TripsLayer, SolidPolygonLayer, TextLayer, SimpleMeshLayer, CollisionFilterExtension,
+  TripsLayer, SolidPolygonLayer, TextLayer, SimpleMeshLayer,
 } = deck;
 
 export const COLORES = {
@@ -15,6 +15,17 @@ export const COLORES = {
   poblacion: [79, 209, 197],
   calle: [120, 130, 145],
   noticia: [255, 255, 255],
+};
+
+// Paleta de maqueta.
+export const MAQUETA = {
+  suelo: [62, 68, 80],
+  manzana: [226, 216, 194],
+  parque: [134, 186, 108],
+  calle: [92, 98, 112],
+  edificioBajo: [246, 241, 231],
+  edificioAlto: [214, 222, 236],
+  arbol: [[86, 158, 82], [104, 170, 88], [72, 140, 76], [122, 176, 92]],
 };
 
 export const COLOR_LUGAR = {
@@ -32,11 +43,15 @@ export const COLOR_LUGAR = {
 
 // Umbrales de zoom (nivel de detalle).
 export const LOD = {
-  edificios: 13.8,
-  etiquetasCalles: 15.4,
-  lugares: 13.5,
-  etiquetasLugares: 14.6,
-  agentes3D: 16.2,
+  nada: 12.3,            // más lejos que esto, en vista barrio no se dibuja nada (solo el contorno)
+  edificios: 14.2,
+  lugares: 14.6,         // puntos de lugares importantes
+  etiquetasAvenidas: 15.6,
+  etiquetasLugares: 16.0,
+  etiquetasCalles: 16.4,
+  comercios: 16.3,
+  arboles: 15.4,
+  agentes3D: 16.6,
 };
 
 export const BASES = {
@@ -50,7 +65,6 @@ export const BASES = {
   oscuro: { url: null, atribucion: '' },
 };
 
-const colision = new CollisionFilterExtension();
 
 export function capaBase(tipo) {
   const b = BASES[tipo];
@@ -178,13 +192,20 @@ function capasNoticias(puntos, tiempo, escala) {
 // ---------------------------------------------------------------- ciudad
 export function capasCiudad(d, tiempo, activas, extra, vista) {
   const z = vista.zoom || 0;
+  const e = d.entorno || { suelo: [], manzanas: [], parques: [], arboles: [] };
+  const plano = (id, data, color) => new SolidPolygonLayer({
+    id, data, getPolygon: (x) => x.c || [[x[0], x[1]], [x[2], x[1]], [x[2], x[3]], [x[0], x[3]]], getFillColor: color, extruded: false,
+  });
   const capas = [
+    plano('suelo', e.suelo, MAQUETA.suelo),
+    plano('manzanas', e.manzanas, MAQUETA.manzana),
+    plano('parques', e.parques, MAQUETA.parque),
     new PathLayer({
       id: 'calles',
       data: d.calles,
       visible: activas.calles,
       getPath: (c) => c.c,
-      getColor: (c) => [...COLORES.calle, c.t === 'footway' ? 45 : 110],
+      getColor: (c) => (c.t === 'footway' ? [200, 190, 170, 120] : [...MAQUETA.calle, 255]),
       widthUnits: 'meters',
       getWidth: (c) => (c.t === 'primary' || c.t === 'secondary' ? 7 : c.t === 'footway' ? 1.5 : 4),
       widthMinPixels: 0.5,
@@ -192,24 +213,26 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
     }),
   ];
 
-  if (activas.edificios && d.edificios?.length && z >= LOD.edificios) {
-    capas.push(new SolidPolygonLayer({
-      id: 'edificios',
-      data: d.edificios,
-      extruded: true,
-      wireframe: false,
-      getPolygon: (e) => e.c,
-      getElevation: (e) => e.h,
-      getFillColor: (e) => {
-        const k = Math.min(1, e.h / 60);
-        return [38 + 40 * k, 44 + 44 * k, 54 + 50 * k, 235];
-      },
-      material: { ambient: 0.45, diffuse: 0.6, shininess: 24, specularColor: [60, 64, 70] },
-      // Al alejarse se desvanecen en vez de cortar de golpe.
-      opacity: Math.min(1, (z - LOD.edificios) / 0.6 + 0.15),
+  if (activas.edificios && d.bloquesEdificios && z >= LOD.edificios) {
+    for (const b of d.bloquesEdificios) {
+      if (!vista.limites || !cruza(b.bbox, vista.limites)) continue;
+      capas.push(capaEdificios('edificios-' + b.id, b.edificios, z));
+    }
+  }
+  if (activas.arboles && e.arboles.length && z >= LOD.arboles) capas.push(capaArboles(z >= 16.8 ? e.arboles : (e.arbolesMitad ||= e.arboles.filter((_, i) => i % 2 === 0))));
+  if (extra.isocrona) {
+    const colores = [[79, 209, 197], [242, 177, 52], [255, 90, 122]];
+    capas.push(new ScatterplotLayer({
+      id: 'isocrona',
+      data: extra.isocrona,
+      getPosition: (x) => x.p,
+      getRadius: 7,
+      radiusUnits: 'meters',
+      radiusMinPixels: 2,
+      getFillColor: (x) => [...colores[Math.min(2, Math.floor(x.min / 5))], 200],
+      parameters: { depthCompare: 'always' },
     }));
   }
-
   if (activas.calor) {
     capas.push(new HeatmapLayer({
       id: 'calor',
@@ -249,6 +272,7 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
   // Lugares de referencia: los importantes primero, el resto al acercarse.
   if (activas.lugares && z >= LOD.lugares) {
     const lugares = z >= LOD.etiquetasLugares ? d.lugaresTodos : d.lugaresImportantes;
+    const conEtiqueta = z >= LOD.etiquetasLugares ? lugares : [];
     capas.push(
       new ScatterplotLayer({
         id: 'lugares',
@@ -267,7 +291,7 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
       }),
       new TextLayer({
         id: 'lugares-etiquetas',
-        data: lugares,
+        data: conEtiqueta,
         getPosition: (l) => [l.lon, l.lat],
         getText: (l) => l.n,
         getSize: (l) => 11 + l.imp,
@@ -281,20 +305,16 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
         fontSettings: { sdf: true },
         billboard: true,
         parameters: { depthCompare: 'always' },
-        extensions: [colision],
-        collisionGroup: 'etiquetas',
-        getCollisionPriority: (l) => l.imp * 10,
       }),
     );
   }
 
-  if (activas.calles && z >= LOD.etiquetasCalles) {
+  if (activas.calles && z >= LOD.etiquetasAvenidas) {
     capas.push(new TextLayer({
-      id: 'calles-etiquetas',
-      data: d.etiquetasCalles,
+      id: z >= LOD.etiquetasCalles ? 'calles-etiquetas' : 'avenidas-etiquetas',
+      data: z >= LOD.etiquetasCalles ? d.etiquetasCalles : d.etiquetasAvenidas,
       getPosition: (e) => e.p,
       getText: (e) => e.n,
-      getAngle: (e) => e.a,
       getSize: (e) => (e.av ? 13 : 11),
       getColor: (e) => (e.av ? [230, 232, 235, 230] : [170, 178, 190, 220]),
       fontFamily: 'IBM Plex Sans, system-ui, sans-serif',
@@ -302,11 +322,9 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
       outlineWidth: 3,
       outlineColor: [11, 13, 16, 220],
       fontSettings: { sdf: true },
-      billboard: false,
+      billboard: true,
+      getPixelOffset: [0, -4],
       parameters: { depthCompare: 'always' },
-      extensions: [colision],
-      collisionGroup: 'calles',
-      getCollisionPriority: (e) => (e.av ? 100 : 10) + e.largo / 100,
     }));
   }
 
@@ -340,7 +358,35 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
       pickable: true,
     }));
   }
+  if (activas.lugares && z >= LOD.comercios && d.comerciosVisibles) {
+    capas.push(new ScatterplotLayer({
+      id: 'comercios',
+      data: d.comerciosVisibles,
+      getPosition: (c) => [c.lon, c.lat],
+      getRadius: 2.5,
+      radiusUnits: 'meters',
+      radiusMinPixels: 2.5,
+      getFillColor: (c) => (c.src === 'habilitacion' ? [190, 150, 255, 220] : [230, 232, 235, 200]),
+      pickable: true,
+      parameters: { depthCompare: 'always' },
+    }));
+  }
   if (activas.noticias && d.noticiasPuntos?.length) capas.push(...capasNoticias(d.noticiasPuntos, tiempo, 'ciudad'));
+  if (extra.busqueda) {
+    capas.push(new ScatterplotLayer({
+      id: 'busqueda',
+      data: [extra.busqueda],
+      getPosition: (b) => b.p,
+      getRadius: 9,
+      radiusUnits: 'meters',
+      radiusMinPixels: 6,
+      stroked: true,
+      getFillColor: [79, 209, 197, 255],
+      getLineColor: [255, 255, 255],
+      lineWidthMinPixels: 2,
+      parameters: { depthCompare: 'always' },
+    }));
+  }
   if (extra.seleccion) {
     const s = extra.seleccion;
     capas.push(new ScatterplotLayer({
@@ -407,4 +453,118 @@ function capaAgentes3D(agentes, cuadro) {
     material: { ambient: 0.55, diffuse: 0.7, shininess: 32 },
     updateTriggers: { getPosition: cuadro, getOrientation: cuadro, getScale: cuadro, getColor: cuadro },
   });
+}
+
+// ---------------------------------------------------------------- edificios por bloques
+function cruza(a, b) {
+  return a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
+}
+
+function capaEdificios(id, data, z) {
+  return new SolidPolygonLayer({
+    id,
+    data,
+    extruded: true,
+    wireframe: false,
+    getPolygon: (e) => e.c,
+    getElevation: (e) => e.h,
+    getFillColor: (e) => {
+      const k = Math.min(1, e.h / 50);
+      const a = MAQUETA.edificioBajo;
+      const b = MAQUETA.edificioAlto;
+      return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, 255];
+    },
+    material: { ambient: 0.55, diffuse: 0.55, shininess: 12, specularColor: [40, 40, 40] },
+    opacity: Math.min(1, (z - LOD.edificios) / 0.6 + 0.15),
+  });
+}
+
+// Árbol de maqueta: tronco fino + copa redonda (icosaedro subdividido una vez, casi una esfera).
+// Una sola malla instanciada para todos los árboles: miles de árboles cuestan casi lo mismo que uno.
+function mallaArbol() {
+  const pos = [];
+  const nor = [];
+  const t = (1 + Math.sqrt(5)) / 2;
+  let v = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]];
+  let caras = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+    [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+  const unit = (p) => { const l = Math.hypot(...p); return p.map((c) => c / l); };
+  v = v.map(unit);
+  const medio = new Map();
+  const m = (i, j) => {
+    const k = i < j ? i + ',' + j : j + ',' + i;
+    if (!medio.has(k)) { v.push(unit(v[i].map((c, n) => (c + v[j][n]) / 2))); medio.set(k, v.length - 1); }
+    return medio.get(k);
+  };
+  caras = caras.flatMap(([a, b, c]) => { const ab = m(a, b); const bc = m(b, c); const ca = m(c, a); return [[a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]]; });
+  const R = 0.5;
+  const CZ = 0.62;
+  for (const cara of caras) {
+    for (const i of cara) {
+      pos.push(v[i][0] * R, v[i][1] * R, CZ + v[i][2] * R * 0.85);
+      nor.push(...v[i]);
+    }
+  }
+  // Tronco: prisma de 6 lados, de 0 a la base de la copa.
+  const r = 0.06;
+  for (let k = 0; k < 6; k++) {
+    const a1 = (k / 6) * Math.PI * 2;
+    const a2 = ((k + 1) / 6) * Math.PI * 2;
+    const p1 = [Math.cos(a1) * r, Math.sin(a1) * r];
+    const p2 = [Math.cos(a2) * r, Math.sin(a2) * r];
+    const n1 = [Math.cos((a1 + a2) / 2), Math.sin((a1 + a2) / 2), 0];
+    for (const q of [[...p1, 0], [...p2, 0], [...p2, 0.3], [...p1, 0], [...p2, 0.3], [...p1, 0.3]]) { pos.push(...q); nor.push(...n1); }
+  }
+  const n = pos.length / 3;
+  return {
+    topology: 'triangle-list',
+    attributes: {
+      positions: { size: 3, value: new Float32Array(pos) },
+      normals: { size: 3, value: new Float32Array(nor) },
+      texCoords: { size: 2, value: new Float32Array(n * 2) },
+    },
+    indices: { size: 1, value: Uint32Array.from({ length: n }, (_, i) => i) },
+  };
+}
+const MALLA_ARBOL = mallaArbol();
+
+function capaArboles(arboles) {
+  return new SimpleMeshLayer({
+    id: 'arboles-' + arboles.length,
+    data: arboles,
+    mesh: MALLA_ARBOL,
+    getPosition: (a) => a.p,
+    // Escala de maqueta: 4 a 9 m, para que no compitan con los edificios.
+    getScale: (a) => { const h = Math.min(9, Math.max(4, a.h * 0.6)); return [h * 0.75, h * 0.75, h]; },
+    getColor: (a) => MAQUETA.arbol[Math.floor(Math.abs(a.p[1] * 1e6)) % 4],
+    material: { ambient: 0.6, diffuse: 0.5, shininess: 6 },
+  });
+}
+
+/** Vista lejana de barrio: solo contornos y nombres de barrios, nada más (no se traba). */
+export function capasLejos(barrios, cargados) {
+  return [
+    new PathLayer({
+      id: 'barrios-contorno',
+      data: barrios.filter((b) => b.contorno),
+      getPath: (b) => [...b.contorno, b.contorno[0]],
+      getColor: (b) => (cargados.has(b.id) ? [242, 177, 52, 200] : [120, 130, 145, 120]),
+      widthUnits: 'pixels',
+      getWidth: 1.2,
+    }),
+    new TextLayer({
+      id: 'barrios-nombres',
+      data: barrios,
+      getPosition: (b) => [b.lon, b.lat],
+      getText: (b) => b.nombre,
+      getSize: 12,
+      getColor: (b) => (cargados.has(b.id) ? [242, 177, 52, 255] : [170, 178, 190, 200]),
+      fontFamily: 'IBM Plex Sans, system-ui, sans-serif',
+      characterSet: 'auto',
+      outlineWidth: 3,
+      outlineColor: [11, 13, 16, 220],
+      fontSettings: { sdf: true },
+      pickable: true,
+    }),
+  ];
 }

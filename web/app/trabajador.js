@@ -4,6 +4,8 @@
 import { simularZona } from '../motor/agentes.js';
 import { particulasRutas, viajesGravedad } from '../motor/nacional.js';
 import { crearEvaluador } from '../motor/potencial.js';
+import { crearIndice } from '../motor/grafo.js';
+import { tiemposDesde } from '../motor/ruteo.js';
 
 const DATA = new URL('../data/', import.meta.url);
 const leer = (ruta) => fetch(new URL(ruta, DATA)).then((r) => {
@@ -26,8 +28,25 @@ export function decodificarEdificios(d) {
       anillo.push([ox + x * k, oy + y * k]);
     }
     anillo.push(anillo[0]);
-    return { h: d.h[i], c: anillo };
+    return d.s ? { h: d.h[i], c: anillo, s: d.s[i] } : { h: d.h[i], c: anillo };
   });
+}
+
+/** Manzanas, espacios verdes y árboles (formato compacto) para la maqueta. */
+function decodificarEntorno(d, bbox) {
+  if (!d) return { suelo: [bbox], manzanas: [], parques: [], arboles: [] };
+  const arboles = [];
+  const a = d.arboles;
+  if (a?.xyh) {
+    let x = 0;
+    let y = 0;
+    for (let i = 0; i < a.xyh.length; i += 3) {
+      x += a.xyh[i];
+      y += a.xyh[i + 1];
+      arboles.push({ p: [a.origen[0] + x * a.escala, a.origen[1] + y * a.escala], h: a.xyh[i + 2] });
+    }
+  }
+  return { suelo: [bbox], manzanas: decodificarEdificios(d.manzanas), parques: decodificarEdificios(d.parques), arboles };
 }
 
 let regiones = null;
@@ -57,16 +76,15 @@ const manejadores = {
   },
 
   async ciudad({ ciudad: id }) {
-    const { ciudades } = await config();
-    const cfg = ciudades.find((c) => c.id === id);
+    const cfg = await leer(id + '/config.json').catch(async () => (await config()).ciudades.find((c) => c.id === id));
     if (!cfg) throw new Error('Ciudad desconocida: ' + id);
     const base = id + '/';
     const [calles, colectivos, estaciones, comercios, contexto] = await Promise.all(
       ['calles', 'colectivos', 'estaciones', 'comercios', 'contexto'].map((n) => leer(base + n + '.json')),
     );
     // Opcionales: si faltan, la vista funciona igual.
-    const [edificios, lugares, noticias, clima] = await Promise.all(
-      ['edificios', 'lugares', 'noticias', 'clima'].map((n) => leer(base + n + '.json').catch(() => null)),
+    const [lugares, noticias, clima, entorno] = await Promise.all(
+      ['lugares', 'noticias', 'clima', 'entorno'].map((n) => leer(base + n + '.json').catch(() => null)),
     );
     // Con lluvia sale menos gente a caminar (heurística configurable en el YAML).
     const llueve = clima && (clima.precipitacion_mm > 0.2 || [61, 63, 65, 80, 81, 82, 95, 96, 99].includes(clima.codigo));
@@ -96,14 +114,23 @@ const manejadores = {
       estaciones: estaciones.estaciones,
       comercios: comercios.comercios,
       contexto: contexto.censo,
-      edificios: decodificarEdificios(edificios),
       lugares: lugares?.lugares || [],
       noticias,
       clima,
+      entorno: decodificarEntorno(entorno, cfg.zona.bbox),
       viajes: sim.viajes,
       calor,
       resumen: { ...sim.resumen, ms, factorClima },
     };
+  },
+
+  // Pesado (edificios + parcelas + locales): se pide recién cuando el usuario se acerca.
+  async edificios({ ciudad: id }) {
+    const base = id + '/';
+    const [ed, parcelas, hab] = await Promise.all(
+      ['edificios', 'parcelas', 'habilitaciones'].map((n) => leer(base + n + '.json').catch(() => null)),
+    );
+    return { edificios: decodificarEdificios(ed), parcelas: parcelas?.parcelas || {}, habilitaciones: hab?.locales || [] };
   },
 
   async rubro({ rubro: id }) {
@@ -114,6 +141,18 @@ const manejadores = {
       candidatos: evaluador.candidatos.map((c) => ({ p: [c.lon, c.lat], indice: c.indice })),
       competidores: evaluador.competidores,
     };
+  },
+
+  /** Isócrona caminando: minutos hasta cada nodo de la red peatonal, desde (lon, lat). */
+  async isocrona({ lon, lat, minutos = 15 }) {
+    if (!ciudad) throw new Error('Primero hay que simular una ciudad');
+    const g = ciudad.sim.grafos.peaton;
+    ciudad.cercano ||= crearIndice(g);
+    const origen = ciudad.cercano(lon, lat);
+    const t = tiemposDesde(g, origen, minutos * 60);
+    const puntos = [];
+    for (const [nodo, seg] of t) puntos.push({ p: [g.lon[nodo], g.lat[nodo]], min: seg / 60 });
+    return { puntos, minutos };
   },
 
   async evaluar({ lon, lat }) {

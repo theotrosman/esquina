@@ -33,6 +33,27 @@ edificios:
   altura_minima_m: 2.5
   licencia: CC BY 2.5 AR
 
+# Locales habilitados por la Ciudad (AGC). Se ubican por parcela; titulares y CUIT se descartan.
+habilitaciones:
+  url_plantilla: https://cdn.buenosaires.gob.ar/datosabiertos/datasets/agencia-gubernamental-de-control/habilitaciones-aprobadas/habilitaciones-aprobadas{anio}.csv
+  anios: [2023, 2024]
+  licencia: CC BY 2.5 AR
+
+# Uso, pisos y nombre por parcela, para las fichas de edificios.
+usos_suelo:
+  url: https://cdn.buenosaires.gob.ar/datosabiertos/datasets/secretaria-de-desarrollo-urbano/relevamiento-usos-suelo/relevamiento-usos-del-suelo-2008.csv
+  anio: 2008
+
+# Entorno de la maqueta: manzanas, espacios verdes y árboles (GCBA). Fuera de CABA se usa OSM.
+entorno:
+  manzanas: https://cdn.buenosaires.gob.ar/datosabiertos/datasets/secretaria-de-desarrollo-urbano/manzanas/manzanas_catastrales.geojson
+  espacios_verdes: https://cdn.buenosaires.gob.ar/datosabiertos/datasets/secretaria-de-desarrollo-urbano/espacios-verdes/espacio_verde_publico.geojson
+  arbolado:
+    - url: https://cdn.buenosaires.gob.ar/datosabiertos/datasets/atencion-ciudadana/arbolado-publico-lineal/arbolado-publico-lineal-2017-2018.csv
+      campo_altura: altura_arbol
+    - url: https://cdn.buenosaires.gob.ar/datosabiertos/datasets/ministerio-de-espacio-publico-e-higiene-urbana/arbolado-espacios-verdes/arbolado-en-espacios-verdes.csv
+      campo_altura: altura_tot
+
 # Noticias de la zona. Una nota se ubica acá solo si nombra la zona (alias) o un lugar de referencia;
 # las calles mencionadas refinan la ubicación (con "Calle A y Calle B" se ubica la esquina exacta).
 noticias:
@@ -62,42 +83,49 @@ rubros:
     nombre: Café
     modo: peaton
     osm: { amenity: [cafe] }
+    habilitaciones: [cafe, bar, confiteria, bebidas]
     alpha: 1.0
     beta: 2.0
   - id: farmacia
     nombre: Farmacia
     modo: peaton
     osm: { amenity: [pharmacy] }
+    habilitaciones: [farmacia]
     alpha: 1.0
     beta: 1.6
   - id: kiosco
     nombre: Kiosco / almacén
     modo: peaton
     osm: { shop: [kiosk, convenience, supermarket] }
+    habilitaciones: [kiosco, almacen, autoservicio, maxikiosco, golosinas, supermercado]
     alpha: 1.0
     beta: 2.4
   - id: gastronomia
     nombre: Restaurante / comida rápida
     modo: peaton
     osm: { amenity: [restaurant, fast_food] }
+    habilitaciones: [restaurante, rotiseria, pizzeria, parrilla, casa de comidas, elaboracion de comidas]
     alpha: 1.0
     beta: 1.8
   - id: indumentaria
     nombre: Indumentaria y calzado
     modo: peaton
     osm: { shop: [clothes, shoes] }
+    habilitaciones: [prendas de vestir, ropa, calzado, indumentaria, zapateria, marroquineria]
     alpha: 1.0
     beta: 1.4
   - id: estacion_servicio
     nombre: Estación de servicio
     modo: auto
     osm: { amenity: [fuel] }
+    habilitaciones: [estacion de servicio, combustible]
     alpha: 1.0
     beta: 1.0
 
 simulacion:
   semilla: 42
   ventana_s: 900              # ventana simulada que se repite en loop (15 min)
+  hora_inicio: "08:00"        # el reloj muestra 08:00–08:15 de un día hábil
   peatones: 9000
   autos: 2400
   salidas_por_linea_colectivo: 3

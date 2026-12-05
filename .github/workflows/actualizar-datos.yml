@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       comando:
-        description: 'vivo | sube | ciudad --sin-edificios | pais | todo'
+        description: 'vivo | sube | reporte | ciudad --sin-edificios --solo-existentes | pais | todo'
         default: vivo
         required: true
 
@@ -44,12 +44,12 @@ jobs:
         run: |
           case "$PROGRAMA" in
             '41 9 * * *')  c="sube" ;;
-            '23 10 * * 1') c="ciudad --sin-edificios" ;;
+            '23 10 * * 1') c="ciudad --sin-edificios --solo-existentes" ;;
             '')            c="${MANUAL:-vivo}" ;;
             *)             c="vivo" ;;
           esac
           case "$c" in
-            vivo|sube|pais|todo|"ciudad --sin-edificios"|ciudad) ;;
+            vivo|sube|pais|todo|reporte|"ciudad --sin-edificios --solo-existentes"|"ciudad --sin-edificios"|ciudad) ;;
             *) echo "Comando no permitido: $c"; exit 1 ;;
           esac
           echo "comando=$c" >> "$GITHUB_OUTPUT"
@@ -73,7 +73,7 @@ jobs:
         run: |
           git config user.name "esquina-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/data datos
+          git add web/data datos docs/reporte.md docs/img
           if git diff --cached --quiet; then
             echo "Sin cambios."
             exit 0

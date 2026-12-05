@@ -55,13 +55,14 @@ def desde_tejido(cfg_ed, bbox):
                 continue
             g = feat["geometry"]
             poligonos = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+            smp = feat["properties"].get("smp") or ""
             for pol in poligonos:
                 exterior = pol[0]
                 if not _dentro(exterior[0], bbox):
                     continue
                 anillo = _anillo(exterior)
                 if anillo:
-                    salida.append({"h": round(float(altura), 1), "c": anillo})
+                    salida.append({"h": round(float(altura), 1), "c": anillo, "s": smp})
     return salida
 
 
@@ -97,7 +98,7 @@ def area_m2(anillo):
 def compactar(edificios, origen, escala=1e-5, area_minima=15):
     """Formato compacto: coordenadas enteras en unidades de `escala` grados (~1 m), en deltas
     respecto del punto anterior, sin repetir el cierre del anillo. Baja ~4 veces el tamaño."""
-    alturas, anillos = [], []
+    alturas, anillos, smps = [], [], []
     for e in edificios:
         if area_m2(e["c"]) < area_minima:
             continue
@@ -111,7 +112,32 @@ def compactar(edificios, origen, escala=1e-5, area_minima=15):
         if len(plano) >= 6:
             alturas.append(e["h"])
             anillos.append(plano)
-    return {"origen": origen, "escala": escala, "h": alturas, "c": anillos}
+            smps.append(e.get("s", ""))
+    salida = {"origen": origen, "escala": escala, "h": alturas, "c": anillos}
+    if any(smps):
+        salida["s"] = smps
+    return salida
+
+
+def norm_smp(smp):
+    """'087-006A-015' y '87-6A-15' son la misma parcela: se quitan ceros a la izquierda."""
+    partes = [p.strip().upper() for p in str(smp).split("-")]
+    return "-".join(p.lstrip("0") or "0" for p in partes if p)
+
+
+def centroides_por_smp(cfg_ed, bbox):
+    """Centro de cada parcela (de la construcción más grande), para ubicar locales y usos del suelo."""
+    mejores = {}
+    for e in desde_tejido(cfg_ed, bbox):
+        if not e.get("s"):
+            continue
+        a = area_m2(e["c"])
+        k = norm_smp(e["s"])
+        if k not in mejores or a > mejores[k][0]:
+            xs = [p[0] for p in e["c"][:-1]]
+            ys = [p[1] for p in e["c"][:-1]]
+            mejores[k] = (a, round(sum(xs) / len(xs), 6), round(sum(ys) / len(ys), 6))
+    return {k: (v[1], v[2]) for k, v in mejores.items()}
 
 
 def construir(cfg, bbox, bb):

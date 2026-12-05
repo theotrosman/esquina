@@ -46,3 +46,26 @@ test('noticias agrupadas por lugar', () => {
   assert.equal(pi.items.length, 2);
   assert.ok(pi.radio > g.find((x) => x.n === 'Palermo').radio);
 });
+
+import { bloquesEdificios, buscar, edificioEn, indiceBusqueda } from '../web/app/preparar.js';
+
+test('buscador: calle, esquina y lugar', () => {
+  const calles = [
+    { n: 'Avenida Santa Fe', t: 'primary', c: [[0, 0], [0.001, 0], [0.002, 0]] },
+    { n: 'Avenida Raúl Scalabrini Ortiz', t: 'primary', c: [[0.001, -0.001], [0.001, 0], [0.001, 0.001]] },
+  ];
+  const ind = indiceBusqueda({ calles, lugares: [{ n: 'Jardín Botánico', lon: 5, lat: 5 }] });
+  const e = buscar(ind, 'santa fe y scalabrini');
+  assert.equal(e.length, 1);
+  assert.deepEqual(e[0].p, [0.001, 0]);
+  assert.equal(buscar(ind, 'av. santa')[0].tipo, 'calle');
+  assert.equal(buscar(ind, 'botanico')[0].tipo, 'lugar');
+});
+
+test('edificio bajo un punto y bloques', () => {
+  const eds = [{ h: 10, c: [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]] }, { h: 30, c: [[0.2, 0.2], [0.4, 0.2], [0.4, 0.4], [0.2, 0.4], [0.2, 0.2]] }];
+  const b = bloquesEdificios(eds, 2);
+  assert.equal(edificioEn(0.3, 0.3, b).h, 30);
+  assert.equal(edificioEn(0.8, 0.8, b).h, 10);
+  assert.equal(edificioEn(2, 2, b), null);
+});

@@ -47,7 +47,7 @@ fuentes:
 modelo_nacional:
   # Partículas animadas sobre rutas nacionales, repartidas según TMDA × largo del tramo
   # (proporcional a cuántos vehículos hay en la ruta en un instante dado).
-  particulas: 14000
+  particulas: 9000
   # Modelo de gravedad entre departamentos (viajes estimados, NO medidos).
   gravedad:
     departamentos_top: 70

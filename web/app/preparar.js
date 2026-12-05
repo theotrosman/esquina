@@ -97,3 +97,118 @@ export function agruparNoticias(items, escala) {
   const base = escala === 'pais' ? [14000, 9000] : [18, 9];
   return [...grupos.values()].map((g) => ({ ...g, radio: base[0] + base[1] * Math.sqrt(g.items.length) }));
 }
+
+// ---------------------------------------------------------------- edificios por bloques
+/** Parte los edificios en una grilla n×n: solo se dibujan los bloques que están en pantalla. */
+export function bloquesEdificios(edificios, n = 6) {
+  if (!edificios.length) return [];
+  let [o, s, e, no] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const ed of edificios) {
+    const p = ed.c[0];
+    o = Math.min(o, p[0]); e = Math.max(e, p[0]); s = Math.min(s, p[1]); no = Math.max(no, p[1]);
+  }
+  const bloques = new Map();
+  for (const ed of edificios) {
+    const p = ed.c[0];
+    const i = Math.min(n - 1, Math.floor(((p[0] - o) / (e - o || 1)) * n));
+    const j = Math.min(n - 1, Math.floor(((p[1] - s) / (no - s || 1)) * n));
+    const k = i * n + j;
+    let b = bloques.get(k);
+    if (!b) bloques.set(k, (b = { id: k, edificios: [], bbox: [Infinity, Infinity, -Infinity, -Infinity] }));
+    b.edificios.push(ed);
+    for (const q of ed.c) {
+      b.bbox[0] = Math.min(b.bbox[0], q[0]); b.bbox[1] = Math.min(b.bbox[1], q[1]);
+      b.bbox[2] = Math.max(b.bbox[2], q[0]); b.bbox[3] = Math.max(b.bbox[3], q[1]);
+    }
+  }
+  return [...bloques.values()];
+}
+
+function dentro(p, anillo) {
+  let adentro = false;
+  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+    const [xi, yi] = anillo[i];
+    const [xj, yj] = anillo[j];
+    if ((yi > p[1]) !== (yj > p[1]) && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) adentro = !adentro;
+  }
+  return adentro;
+}
+
+/** Edificio bajo un punto (el más alto si hay varios volúmenes). */
+export function edificioEn(lon, lat, bloques) {
+  let mejor = null;
+  for (const b of bloques || []) {
+    if (lon < b.bbox[0] || lon > b.bbox[2] || lat < b.bbox[1] || lat > b.bbox[3]) continue;
+    for (const ed of b.edificios) if (dentro([lon, lat], ed.c) && (!mejor || ed.h > mejor.h)) mejor = ed;
+  }
+  return mejor;
+}
+
+// ---------------------------------------------------------------- buscador
+export const normalizar = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  .replace(/\b(avenida|av|calle|pasaje|pje|boulevard|bv)\b\.?/g, ' ').replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** Índice de búsqueda: calles (punto medio), esquinas (nodos compartidos), lugares, locales y barrios. */
+export function indiceBusqueda({ calles = [], lugares = [], comercios = [], barrios = [], estaciones = [] }) {
+  const items = [];
+  const porNombre = new Map();
+  const nodos = new Map();
+  for (const c of calles) {
+    if (!c.n) continue;
+    const k = normalizar(c.n);
+    if (!porNombre.has(k)) porNombre.set(k, { n: c.n, pts: [] });
+    porNombre.get(k).pts.push(...c.c);
+    for (const p of c.c) {
+      const kp = p[0] + ',' + p[1];
+      if (!nodos.has(kp)) nodos.set(kp, new Set());
+      nodos.get(kp).add(k);
+    }
+  }
+  for (const [k, v] of porNombre) {
+    const m = v.pts[Math.floor(v.pts.length / 2)];
+    items.push({ tipo: 'calle', n: v.n, k, p: m });
+  }
+  const cruces = new Map();
+  for (const [kp, nombres] of nodos) {
+    if (nombres.size < 2) continue;
+    const ns = [...nombres].sort();
+    for (let i = 0; i < ns.length; i++) {
+      for (let j = i + 1; j < ns.length; j++) {
+        const clave = ns[i] + '|' + ns[j];
+        if (!cruces.has(clave)) {
+          const [lon, lat] = kp.split(',').map(Number);
+          cruces.set(clave, { tipo: 'esquina', n: `${porNombre.get(ns[i]).n} y ${porNombre.get(ns[j]).n}`, k: ns[i] + ' y ' + ns[j], a: ns[i], b: ns[j], p: [lon, lat] });
+        }
+      }
+    }
+  }
+  items.push(...cruces.values());
+  const SINONIMOS = {
+    shopping: 'shopping centro comercial mall', emblematico: 'emblematico monumento atraccion turismo', museo: 'museo galeria arte',
+    historico: 'historico monumento', parque: 'parque plaza verde', cultura: 'teatro cine cultura', educacion: 'universidad facultad',
+    salud: 'hospital clinica salud', culto: 'iglesia templo', mercado: 'mercado feria', subte: 'subte estacion', tren: 'tren estacion',
+  };
+  for (const l of lugares) items.push({ tipo: 'lugar', n: l.n, k: normalizar(l.n + ' ' + (SINONIMOS[l.tipo] || '')), p: [l.lon, l.lat], ref: l });
+  for (const e of estaciones) if (e.n) items.push({ tipo: 'estación', n: e.n, k: normalizar(e.n + ' ' + SINONIMOS[e.tipo]), p: [e.lon, e.lat] });
+  for (const c of comercios) if (c.n) items.push({ tipo: 'local', n: c.n, k: normalizar(c.n), p: [c.lon, c.lat], ref: c });
+  for (const b of barrios) items.push({ tipo: 'barrio', n: b.nombre, k: normalizar(b.nombre), p: [b.lon, b.lat], ref: b });
+  return items;
+}
+
+/** "santa fe y scalabrini" busca la esquina; si no, coincidencia por palabras (prefijos). */
+export function buscar(indice, consulta, max = 8) {
+  const q = normalizar(consulta);
+  if (q.length < 2) return [];
+  const partes = q.split(/ y | e /).map((x) => x.trim()).filter(Boolean);
+  const coincide = (texto, termino) => termino.split(' ').every((t) => texto.split(' ').some((w) => w.startsWith(t)));
+  let res;
+  if (partes.length === 2) {
+    res = indice.filter((it) => it.tipo === 'esquina'
+      && ((coincide(it.a, partes[0]) && coincide(it.b, partes[1])) || (coincide(it.a, partes[1]) && coincide(it.b, partes[0]))));
+  } else {
+    const orden = { barrio: 0, lugar: 1, 'estación': 1, calle: 2, local: 3, esquina: 4 };
+    res = indice.filter((it) => it.tipo !== 'esquina' && coincide(it.k, q))
+      .sort((x, y) => orden[x.tipo] - orden[y.tipo] || x.n.length - y.n.length);
+  }
+  return res.slice(0, max);
+}

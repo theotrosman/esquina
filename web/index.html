@@ -16,32 +16,63 @@
 <body>
   <div id="mapa"></div>
 
+  <nav id="rail" aria-label="Secciones">
+    <button data-tab="explorar" title="Explorar" aria-label="Explorar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 4.9 12l4.1 4.1 1.4-1.4-4.1-4.1A7 7 0 0 0 11 4zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg><span>Explorar</span></button>
+    <button data-tab="analizar" title="Analizar" aria-label="Analizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h3v10H4zm6 0V4h3v16h-3zm6 0v-7h3v7h-3z"/></svg><span>Analizar</span></button>
+    <button data-tab="noticias" title="Noticias" aria-label="Noticias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5zm2 2v10h9V7H6zm1 1h7v2H7V8zm0 3h7v1.5H7V11zm0 2.5h5V15H7v-1.5zM18 8h2v9a2 2 0 0 1-2 2V8z"/></svg><span>Noticias</span></button>
+    <button data-tab="capas" title="Capas" aria-label="Capas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5zm-7.8 8.4L2 12.5l10 5 10-5-2.2-1.1L12 15.3l-7.8-3.9zm0 4.5L2 17l10 5 10-5-2.2-1.1L12 19.8l-7.8-3.9z"/></svg><span>Capas</span></button>
+    <button data-tab="datos" title="Datos" aria-label="Datos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7.6 3 4 4.3 4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6c0-1.7-3.6-3-8-3zm6 15c-.4.4-2.7 1-6 1s-5.6-.6-6-1v-2.3c1.5.8 3.7 1.3 6 1.3s4.5-.5 6-1.3V18zm0-5c-.4.4-2.7 1-6 1s-5.6-.6-6-1v-2.3c1.5.8 3.7 1.3 6 1.3s4.5-.5 6-1.3V13zm-6-4c-3.3 0-5.6-.6-6-1 .4-.4 2.7-1 6-1s5.6.6 6 1c-.4.4-2.7 1-6 1z"/></svg><span>Datos</span></button>
+    <button data-tab="ajustes" title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4L10.7 6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.3 2.5h4l.3-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" transform="translate(-1 0)"/></svg><span>Ajustes</span></button>
+  </nav>
   <aside id="panel">
     <header>
       <h1>Esquina</h1>
       <p class="bajada">Simulador abierto de flujo urbano y ubicación comercial</p>
     </header>
 
-    <nav id="vistas" aria-label="Escala"></nav>
+    <div class="pestana" data-pestana="explorar">
+      <nav id="vistas" aria-label="Escala"></nav>
+      <div class="buscador">
+        <input id="buscar" type="search" autocomplete="off" placeholder="Buscar…" aria-label="Buscar dirección, calle, esquina, lugar o barrio" />
+        <ul id="resultados"></ul>
+      </div>
+      <section id="ficha" class="bloque ficha" hidden></section>
+      <section id="estado" class="bloque"></section>
+    </div>
 
-    <section id="estado" class="bloque"></section>
+    <div class="pestana" data-pestana="analizar" hidden>
+      <section id="analisis" class="bloque" hidden>
+        <h2>Evaluar una esquina</h2>
+        <label class="campo">Rubro
+          <select id="rubro"></select>
+        </label>
+        <p class="ayuda" id="ayuda-click">Tocá una esquina del mapa: te da su potencial (0 a 100) frente a todas las del barrio y te deja calcular hasta dónde se llega caminando.</p>
+        <div id="resultado"></div>
+      </section>
+      <p class="nota" id="analizar-pais">Elegí un barrio en <b>Explorar</b> para analizar esquinas.</p>
+    </div>
 
-    <section id="analisis" class="bloque" hidden>
-      <h2>Evaluar una esquina</h2>
-      <label class="campo">Rubro
-        <select id="rubro"></select>
-      </label>
-      <p class="ayuda" id="ayuda-click">Hacé clic sobre el mapa para elegir una esquina.</p>
-      <div id="resultado"></div>
-    </section>
+    <div class="pestana" data-pestana="noticias" hidden>
+      <section id="noticias" class="bloque" hidden></section>
+    </div>
 
-    <section id="noticias" class="bloque" hidden></section>
+    <div class="pestana" data-pestana="capas" hidden>
+      <section id="capas" class="bloque">
+        <h2>Qué se ve en el mapa</h2>
+        <div id="lista-capas"></div>
+      </section>
+    </div>
 
-    <section id="capas" class="bloque">
-      <h2>Capas</h2>
-      <div id="lista-capas"></div>
-    </section>
+    <div class="pestana" data-pestana="datos" hidden>
+      <section class="bloque" id="datos"></section>
+    </div>
 
+    <div class="pestana" data-pestana="ajustes" hidden>
+      <section class="bloque">
+        <h2>Ajustes</h2>
+        <div id="lista-ajustes"></div>
+      </section>
+    </div>
 
     <footer>
       <p>Los resultados comparan ubicaciones entre sí. No son pronósticos de ventas.</p>
@@ -51,12 +82,25 @@
 
   <div id="reloj">
     <button id="play" aria-label="Pausar">❚❚</button>
-    <span id="hora">00:00</span>
-    <input id="velocidad" type="range" min="0.25" max="6" step="0.25" value="1.5" aria-label="Velocidad" />
+    <div class="reloj-texto">
+      <strong id="hora">--:--</strong>
+      <span id="reloj-nota"></span>
+      <div class="progreso"><i id="progreso"></i></div>
+    </div>
+    <label class="velocidad">Velocidad
+      <select id="velocidad" aria-label="Velocidad de la simulación">
+        <option value="1">×1 (tiempo real)</option>
+        <option value="5">×5</option>
+        <option value="15" selected>×15</option>
+        <option value="30">×30</option>
+        <option value="60">×60</option>
+      </select>
+    </label>
     <span id="leyenda"></span>
   </div>
 
   <div id="cargando" hidden><span></span></div>
+  <div id="aviso" role="status" aria-live="polite"></div>
 
   <dialog id="fuentes">
     <form method="dialog"><button class="cerrar" aria-label="Cerrar">×</button></form>

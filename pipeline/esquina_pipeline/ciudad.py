@@ -4,6 +4,8 @@ import json
 import os
 
 from . import edificios as mod_edificios
+from . import locales as mod_locales
+from . import entorno as mod_entorno
 from . import fuentes, geo
 from .fuentes import log
 from .pais import guardar
@@ -15,8 +17,11 @@ def _bbox_overpass(bbox):
 
 
 def _verificar(respuesta):
-    if "remark" in respuesta and not respuesta.get("elements"):
-        raise RuntimeError("Overpass: " + respuesta["remark"])
+    # Si Overpass cortó la consulta (timeout, memoria) devuelve un "remark" y resultados parciales:
+    # mejor fallar y reintentar que guardar datos incompletos.
+    if "remark" in respuesta and ("timed out" in respuesta["remark"] or "error" in respuesta["remark"].lower()
+                                  or not respuesta.get("elements")):
+        raise RuntimeError("Overpass incompleto: " + respuesta["remark"][:120])
     return respuesta.get("elements", [])
 
 
@@ -146,8 +151,10 @@ def lugares(cfg, bb):
                        "mercado": 2}.get(tipo, 1)
         if tags.get("wikidata") or tags.get("wikipedia"):
             importancia += 1
-        salida.append({"n": tags["name"], "tipo": tipo, "imp": importancia,
-                       "lon": round(lon, 6), "lat": round(lat, 6)})
+        lugar = {"n": tags["name"], "tipo": tipo, "imp": importancia, "lon": round(lon, 6), "lat": round(lat, 6)}
+        if tags.get("wikidata"):
+            lugar["wd"] = tags["wikidata"]
+        salida.append(lugar)
     salida.sort(key=lambda x: -x["imp"])
     log("lugares de referencia:", len(salida))
     return salida
@@ -183,8 +190,16 @@ def construir(cfg, salida_dir, salida_pais, con_edificios=True):
     guardar(os.path.join(salida_dir, "colectivos.json"), {"lineas": colectivos(cfg, bb)})
     guardar(os.path.join(salida_dir, "estaciones.json"), {"estaciones": estaciones(cfg, bb)})
     guardar(os.path.join(salida_dir, "comercios.json"), {"comercios": comercios(cfg, bb)})
-    guardar(os.path.join(salida_dir, "lugares.json"), {"lugares": lugares(cfg, bb)})
-    guardar(os.path.join(salida_dir, "contexto.json"), {"censo": contexto_censal(cfg, bbox, salida_pais)})
+    guardar(os.path.join(salida_dir, "lugares.json"), {"lugares": mod_locales.imagenes_wikidata(lugares(cfg, bb))})
+    guardar(os.path.join(salida_dir, "contexto.json"), {"censo": contexto_censal(cfg, bbox, salida_pais)
+                                                        if cfg.get("pais", "argentina") == "argentina" else None})
+    import datetime
+    guardar(os.path.join(salida_dir, "meta.json"), {"actualizado": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ")})
+    ruta_ent = os.path.join(salida_dir, "entorno.json")
+    if con_edificios or not os.path.exists(ruta_ent):
+        mod_entorno.construir(cfg, bbox, bb, salida_dir, guardar)
     ruta_ed = os.path.join(salida_dir, "edificios.json")
     if con_edificios or not os.path.exists(ruta_ed):
         guardar(ruta_ed, mod_edificios.construir(cfg, bbox, bb))
+        # Locales habilitados y usos del suelo dependen del Tejido Urbano (pesado): van con los edificios.
+        mod_locales.construir(cfg, bbox, salida_dir, guardar)

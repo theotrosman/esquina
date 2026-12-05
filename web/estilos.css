@@ -20,7 +20,7 @@ html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--tex
 a { color: var(--texto); }
 
 #panel {
-  position: fixed; top: 16px; left: 16px; bottom: 16px; width: 340px;
+  position: fixed; top: 16px; left: 88px; bottom: 16px; width: 330px;
   display: flex; flex-direction: column; gap: 14px;
   padding: 18px; overflow-y: auto;
   background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio);
@@ -70,13 +70,18 @@ footer { margin-top: auto; color: var(--tenue); font-size: 12px; }
 footer p { margin: 4px 0; }
 
 #reloj {
-  position: fixed; left: 372px; bottom: 16px;
+  position: fixed; left: 434px; bottom: 16px;
   display: flex; align-items: center; gap: 12px; padding: 8px 12px;
   background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio);
 }
 #reloj button { all: unset; cursor: pointer; width: 20px; text-align: center; color: var(--texto); }
-#hora { font: 500 14px var(--mono); min-width: 52px; }
-#velocidad { width: 90px; accent-color: var(--acento); }
+.reloj-texto { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: baseline; min-width: 250px; }
+#hora { font: 600 20px var(--mono); }
+#reloj-nota { color: var(--suave); font-size: 12px; }
+.progreso { grid-column: 1 / -1; height: 3px; background: var(--borde); border-radius: 2px; margin-top: 5px; overflow: hidden; }
+.progreso i { display: block; height: 100%; width: 0; background: var(--acento); }
+.velocidad { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--tenue); }
+.velocidad select { padding: 3px 6px; }
 #leyenda { display: flex; gap: 12px; color: var(--suave); font-size: 12px; }
 #leyenda span { display: flex; align-items: center; gap: 5px; }
 
@@ -125,3 +130,55 @@ dialog code { font-family: var(--mono); color: var(--texto); }
 .noticias a:hover { text-decoration: underline; text-decoration-color: var(--tenue); }
 .noticias .meta { display: block; margin-top: 2px; color: var(--tenue); font-size: 12px; }
 .limpiar { all: unset; cursor: pointer; float: right; color: var(--suave); text-transform: none; letter-spacing: 0; text-decoration: underline; }
+
+#vistas select { flex: 1.4; min-width: 140px; }
+.buscador { position: relative; }
+.buscador input {
+  width: 100%; font: inherit; color: var(--texto); background: var(--fondo);
+  border: 1px solid var(--borde); border-radius: var(--radio); padding: 8px 10px;
+}
+.buscador input:focus { outline: none; border-color: var(--acento); }
+#resultados { list-style: none; margin: 4px 0 0; padding: 0; }
+#resultados:empty { display: none; }
+#resultados button {
+  all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: flex; justify-content: space-between; gap: 8px;
+  padding: 6px 8px; border-radius: 4px;
+}
+#resultados button:hover, #resultados button:focus-visible { background: var(--borde); }
+#resultados small { color: var(--tenue); }
+.ficha img { width: 100%; max-height: 200px; object-fit: cover; border-radius: var(--radio); margin-bottom: 8px; display: block; }
+.ficha h2 { color: var(--texto); text-transform: none; letter-spacing: 0; font-size: 15px; }
+.enlaces { font-size: 12px; margin: 8px 0 0; }
+.enlaces a { color: var(--suave); }
+@media (max-width: 760px) { .reloj-texto { min-width: 0; } .velocidad { display: none; } }
+.accion { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--acento); color: var(--acento); border-radius: var(--radio); text-align: center; font-size: 13px; }
+.accion:hover { background: rgba(242, 177, 52, 0.08); }
+
+#rail {
+  position: fixed; top: 16px; left: 16px; bottom: 16px; width: 64px; z-index: 2;
+  display: flex; flex-direction: column; gap: 4px; padding: 8px 6px;
+  background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio);
+}
+#rail button {
+  all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 8px 2px; border-radius: 6px; color: var(--suave); font-size: 10.5px;
+}
+#rail button svg { width: 22px; height: 22px; fill: currentColor; }
+#rail button:hover { color: var(--texto); background: rgba(255, 255, 255, 0.04); }
+#rail button[aria-current='true'] { color: var(--acento); background: rgba(242, 177, 52, 0.1); }
+#rail button:focus-visible { outline: 2px solid var(--acento); }
+.pestana { display: flex; flex-direction: column; gap: 14px; }
+.pestana[hidden] { display: none; }
+@media (max-width: 760px) {
+  #rail { top: auto; bottom: calc(46vh + 14px); left: 8px; right: 8px; width: auto; flex-direction: row; justify-content: space-around; padding: 4px; }
+  #rail button { padding: 4px 2px; }
+}
+
+#aviso {
+  position: fixed; top: 20px; left: 50%; transform: translate(-50%, -8px); z-index: 5;
+  padding: 7px 14px; background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio);
+  color: var(--texto); font-size: 13px; letter-spacing: 0.01em; opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+#aviso.visible { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { #aviso { transition: none; } }

@@ -7,6 +7,9 @@
     python -m esquina_pipeline vivo                 # noticias + clima (cada 3 horas)
     python -m esquina_pipeline todo                 # todo lo anterior
     python -m esquina_pipeline config               # solo recompila los YAML
+    python -m esquina_pipeline barrios              # crea un YAML por barrio de CABA y partido del AMBA
+    python -m esquina_pipeline cola                 # arma config/cola.txt: CABA, AMBA, Argentina, limítrofes
+    python -m esquina_pipeline reporte              # prueba de datos: docs/reporte.md + gráficos SVG
 
 Los resultados van a web/data/<id>/ y la configuración compilada a web/data/regiones.json.
 """
@@ -18,7 +21,7 @@ import sys
 
 import yaml
 
-from . import ciudad, clima, noticias, pais
+from . import barrios, ciudad, clima, noticias, pais, reporte
 from .fuentes import RAIZ, log
 
 CONFIG = os.path.join(RAIZ, "config")
@@ -41,12 +44,17 @@ def configs_ciudades():
 def escribir_regiones():
     """Compila todos los YAML a un único JSON que lee la web (el navegador no parsea YAML)."""
     p = config_pais()
-    regiones = {
-        "generado": datetime.date.today().isoformat(),
-        "pais": p,
-        "ciudades": [c for c in configs_ciudades()
-                     if os.path.exists(os.path.join(DATA, c["id"], "calles.json"))],
-    }
+    ciudades = []
+    for c in configs_ciudades():
+        dir_c = os.path.join(DATA, c["id"])
+        if not os.path.exists(os.path.join(dir_c, "calles.json")):
+            continue
+        # La config completa va al lado de los datos; en el índice solo lo necesario para listar y volar.
+        pais.guardar(os.path.join(dir_c, "config.json"), c)
+        ciudades.append({"id": c["id"], "nombre": c["nombre"], "zona": c["zona"], "vista": c.get("vista"),
+                         "grupo": c.get("grupo") or ("Ciudad de Buenos Aires" if c["id"].startswith("caba-") or c["id"] == "buenos-aires"
+                                                     else "Conurbano" if c["id"].startswith("amba-") else c["nombre"])})
+    regiones = {"generado": datetime.date.today().isoformat(), "pais": p, "ciudades": ciudades}
     pais.guardar(os.path.join(DATA, "regiones.json"), regiones)
 
 
@@ -56,10 +64,18 @@ def actualizar_vivo(p, salida_pais):
         pais.guardar(os.path.join(salida_pais, "noticias.json"), noticias.actualizar_pais(p, salida_pais))
     except Exception as e:  # noqa: BLE001
         log("noticias del país falló:", e)
-    for cfg in configs_ciudades():
+    # Con cientos de zonas, cada corrida actualiza las N con noticias más viejas (rotación).
+    def antiguedad(cfg):
+        d = os.path.join(DATA, cfg["id"], "noticias.json")
+        try:
+            with open(d, encoding="utf-8") as f:
+                return json.load(f).get("actualizado", "")
+        except (OSError, ValueError):
+            return ""
+    con_datos = [c for c in configs_ciudades() if os.path.exists(os.path.join(DATA, c["id"], "calles.json"))]
+    maximo = int(os.environ.get("ESQUINA_MAX_VIVO", "25"))
+    for cfg in sorted(con_datos, key=antiguedad)[:maximo]:
         dir_c = os.path.join(DATA, cfg["id"])
-        if not os.path.exists(os.path.join(dir_c, "calles.json")):
-            continue
         try:
             pais.guardar(os.path.join(dir_c, "noticias.json"), noticias.actualizar_ciudad(cfg, dir_c))
         except Exception as e:  # noqa: BLE001
@@ -70,6 +86,26 @@ def actualizar_vivo(p, salida_pais):
                          clima.actual((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2))
         except Exception as e:  # noqa: BLE001
             log("clima de", cfg["id"], "falló:", e)
+
+
+def armar_cola():
+    """Orden de generación: CABA → conurbano → resto de Argentina → países limítrofes (por población)."""
+    caba = sorted(c["id"] for c in configs_ciudades() if c["id"].startswith("caba-") or c["id"] == "buenos-aires")
+    amba = sorted(c["id"] for c in configs_ciudades() if c["id"].startswith("amba-"))
+    cola = caba + amba
+    for iso, minimo in (("AR", 10000), ("UY", 20000), ("PY", 30000), ("BO", 50000), ("CL", 50000), ("BR", 200000)):
+        try:
+            cola += barrios.generar_pais_entero(CONFIG, DATA, iso, minimo, ciudades_con_barrios=12 if iso == "AR" else 2)
+        except Exception as e:  # noqa: BLE001
+            log("no se pudo armar la cola de", iso, e)
+    vistos, final = set(), []
+    for c in cola:
+        if c not in vistos:
+            vistos.add(c)
+            final.append(c)
+    with open(os.path.join(CONFIG, "cola.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(final) + "\n")
+    log("cola: %d zonas en config/cola.txt" % len(final))
 
 
 def escribir_estado(cmd):
@@ -93,7 +129,7 @@ def main(argv):
     cmd = argv[0]
     p = config_pais()
     salida_pais = os.path.join(DATA, p["id"])
-    if cmd not in ("pais", "sube", "ciudad", "vivo", "todo", "config"):
+    if cmd not in ("pais", "sube", "ciudad", "vivo", "todo", "config", "barrios", "reporte", "cola"):
         print("Comando desconocido:", cmd)
         return 1
     if cmd in ("pais", "todo"):
@@ -105,14 +141,26 @@ def main(argv):
         banderas = [a for a in argv[1:] if a.startswith("--")]
         ids = [a for a in argv[1:] if not a.startswith("--")] if cmd == "ciudad" else []
         ids = ids or [c["id"] for c in configs_ciudades()]
+        if "--solo-existentes" in banderas:
+            ids = [i for i in ids if os.path.exists(os.path.join(DATA, i, "calles.json"))]
+            # Rotación: las N con datos de OSM más viejos.
+            ids.sort(key=lambda i: os.path.getmtime(os.path.join(DATA, i, "meta.json"))
+                     if os.path.exists(os.path.join(DATA, i, "meta.json")) else 0)
+            ids = ids[:int(os.environ.get("ESQUINA_MAX_CIUDADES", "20"))]
         for cid in ids:
             cfg = leer_yaml(os.path.join(CONFIG, "ciudades", cid + ".yaml"))
             log("== ciudad:", cfg["nombre"], "·", cfg["zona"]["nombre"])
             ciudad.construir(cfg, os.path.join(DATA, cid), salida_pais,
                              con_edificios="--sin-edificios" not in banderas)
+    if cmd in ("barrios", "cola"):
+        pais.guardar(os.path.join(DATA, "barrios.json"), {"barrios": barrios.generar(CONFIG)})
+    if cmd == "cola":
+        armar_cola()
     if cmd in ("vivo", "todo"):
         log("== noticias y clima")
         actualizar_vivo(p, salida_pais)
+    if cmd in ("reporte", "vivo", "todo"):
+        reporte.generar(DATA, RAIZ)
     escribir_regiones()
     escribir_estado(cmd)
     return 0
