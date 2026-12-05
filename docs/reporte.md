@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 03:03 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 03:08 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T03:03Z |
+| ciudades | 2026-12-05T03:08Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -29,7 +29,11 @@ Generado automáticamente el **2026-12-05 03:03 UTC** por `python -m esquina_pip
 | Centro de Quilmes | 449 | 1268 | 347 | 0 | 49 | 0 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
 | Agronomia | 696 | 18904 | 375 | 89 | 39 | 6 |
+| Almagro | 628 | 35843 | 791 | 402 | 117 | 18 |
+| Balvanera | 849 | 34055 | 1606 | 817 | 212 | 23 |
+| Barracas | 1419 | 27186 | 419 | 127 | 92 | 16 |
 | Belgrano | 2052 | 37580 | 3509 | 399 | 228 | 35 |
+| Boedo | 435 | 0 | 0 | 0 | 0 | 0 |
 | Caballito | 1513 | 57371 | 1397 | 440 | 145 | 38 |
 | Recoleta | 2279 | 43382 | 3037 | 468 | 651 | 233 |
 | San Nicolas | 1209 | 17909 | 1258 | 432 | 255 | 69 |
