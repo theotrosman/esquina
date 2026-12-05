@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "rm -rf public && cp -R web public && echo \"publicado: $(ls public)\"",
+  "buildCommand": "node scripts/vercel-build.mjs",
   "outputDirectory": "public",
   "headers": [
     {
@@ -32,5 +32,5 @@
       ]
     }
   ],
-  "installCommand": "echo 'sin dependencias'"
+  "installCommand": "echo sin dependencias"
 }
