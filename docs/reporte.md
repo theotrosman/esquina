@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 06:19 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 06:49 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T06:19Z |
+| ciudades | 2026-12-05T06:49Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -57,6 +57,7 @@ Generado automáticamente el **2026-12-05 06:19 UTC** por `python -m esquina_pip
 | Centro | 1037 | 1070 | 691 | 0 | 103 | 16 |
 | Cerro de las Rosas | 500 | 98 | 41 | 0 | 29 | 1 |
 | Cofico | 680 | 424 | 378 | 0 | 36 | 0 |
+| Colina Los Pinos | 276 | 158 | 4 | 0 | 1 | 0 |
 | Colinas del Cerro | 693 | 140 | 10 | 0 | 35 | 1 |
 | General Bustos | 363 | 268 | 178 | 0 | 16 | 1 |
 | Güemes | 844 | 1132 | 509 | 0 | 96 | 13 |
@@ -70,6 +71,7 @@ Generado automáticamente el **2026-12-05 06:19 UTC** por `python -m esquina_pip
 | Padre Claret | 649 | 59 | 20 | 0 | 19 | 0 |
 | Quinta Santa Ana | 565 | 1052 | 272 | 0 | 47 | 3 |
 | San Fernando | 713 | 205 | 101 | 0 | 36 | 1 |
+| San Lucas | 225 | 137 | 0 | 0 | 3 | 0 |
 | Santa Cecilia | 704 | 41 | 33 | 0 | 16 | 0 |
 | Urca | 492 | 106 | 22 | 0 | 29 | 0 |
 | Villa Cabrera | 585 | 53 | 90 | 0 | 25 | 0 |
@@ -77,6 +79,7 @@ Generado automáticamente el **2026-12-05 06:19 UTC** por `python -m esquina_pip
 | Villa Unión | 255 | 392 | 0 | 0 | 8 | 0 |
 | Zepa A | 158 | 121 | 2 | 0 | 0 | 0 |
 | Zepa B | 128 | 123 | 4 | 0 | 0 | 0 |
+| Centro de Córdoba | 1293 | 1536 | 915 | 0 | 134 | 0 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
 | Agronomia | 696 | 18904 | 375 | 89 | 39 | 6 |
 | Almagro | 628 | 35843 | 791 | 402 | 117 | 18 |
