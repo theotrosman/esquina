@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 14:48 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 15:04 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T14:48Z |
+| ciudades | 2026-12-05T15:04Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -206,8 +206,11 @@ Generado automáticamente el **2026-12-05 14:48 UTC** por `python -m esquina_pip
 | Vicente Lopez y Planes | 514 | 187 | 17 | 0 | 16 | 0 |
 | Centro de Rosario | 1276 | 684 | 260 | 0 | 88 | 9 |
 | Ampliacion Barrio Belgrano | 51 | 8 | 1 | 0 | 0 | 0 |
+| Barrio San Miguel | 203 | 7 | 0 | 0 | 2 | 0 |
 | Barrio Victoria | 66 | 155 | 1 | 0 | 2 | 0 |
 | Bernel | 306 | 33 | 30 | 0 | 9 | 0 |
+| Ciudadela | 411 | 258 | 54 | 0 | 29 | 2 |
+| Ejercito Argentino | 285 | 38 | 12 | 0 | 6 | 1 |
 | El Colmenar | 329 | 87 | 5 | 0 | 5 | 0 |
 | Ex Ingenio Amalia | 314 | 22 | 6 | 0 | 6 | 0 |
 | Ingenio Concepción | 222 | 106 | 13 | 0 | 10 | 0 |
@@ -269,7 +272,7 @@ Generado automáticamente el **2026-12-05 14:48 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **617** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **615** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
