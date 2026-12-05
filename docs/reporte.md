@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 09:26 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 09:37 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T09:25Z |
+| ciudades | 2026-12-05T09:37Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -80,6 +80,7 @@ Generado automáticamente el **2026-12-05 09:26 UTC** por `python -m esquina_pip
 | Zepa A | 158 | 121 | 2 | 0 | 0 | 0 |
 | Zepa B | 128 | 123 | 4 | 0 | 0 | 0 |
 | Centro de Córdoba | 1293 | 1536 | 915 | 0 | 134 | 0 |
+| Barrio City Fathers | 564 | 318 | 216 | 0 | 41 | 0 |
 | Belgrano | 313 | 8 | 56 | 0 | 15 | 0 |
 | Bermejo | 233 | 17 | 2 | 0 | 8 | 0 |
 | Buena Nueva | 327 | 6 | 6 | 0 | 5 | 0 |
@@ -96,12 +97,14 @@ Generado automáticamente el **2026-12-05 09:26 UTC** por `python -m esquina_pip
 | La Puntilla | 414 | 331 | 48 | 0 | 6 | 0 |
 | Las Cañas | 441 | 239 | 130 | 0 | 25 | 0 |
 | Las Tortugas | 737 | 62 | 23 | 0 | 35 | 0 |
+| Luzuriaga | 556 | 41 | 19 | 0 | 13 | 0 |
 | Nueva Ciudad | 355 | 52 | 179 | 0 | 19 | 0 |
 | Panquehua | 313 | 9 | 29 | 0 | 9 | 0 |
 | Pedro Molina | 502 | 30 | 85 | 0 | 31 | 2 |
 | San Francisco del Monte | 405 | 52 | 45 | 0 | 18 | 0 |
 | San José | 528 | 81 | 278 | 0 | 50 | 2 |
 | Villa Hipódromo | 582 | 432 | 300 | 0 | 47 | 0 |
+| Villa Marini | 738 | 150 | 112 | 0 | 50 | 0 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
 | Alberdi | 570 | 337 | 58 | 0 | 22 | 1 |
