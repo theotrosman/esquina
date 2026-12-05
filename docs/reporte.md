@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 04:03 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 04:10 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T04:03Z |
+| ciudades | 2026-12-05T04:10Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -66,6 +66,11 @@ Generado automáticamente el **2026-12-05 04:03 UTC** por `python -m esquina_pip
 | Villa Del Parque | 657 | 35805 | 633 | 180 | 43 | 3 |
 | Villa Devoto | 1734 | 39666 | 868 | 173 | 82 | 6 |
 | Villa Gral. Mitre | 431 | 23653 | 444 | 149 | 32 | 3 |
+| Villa Lugano | 1744 | 26548 | 206 | 101 | 74 | 0 |
+| Villa Luro | 900 | 32641 | 490 | 173 | 61 | 3 |
+| Villa Pueyrredon | 1098 | 33994 | 578 | 187 | 52 | 0 |
+| Villa Real | 473 | 12431 | 387 | 68 | 30 | 0 |
+| Villa Riachuelo | 942 | 0 | 0 | 0 | 0 | 0 |
 
 ## Noticias
 
