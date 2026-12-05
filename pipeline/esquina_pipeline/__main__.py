@@ -77,7 +77,7 @@ def actualizar_vivo(p, salida_pais):
     for cfg in sorted(con_datos, key=antiguedad)[:maximo]:
         dir_c = os.path.join(DATA, cfg["id"])
         try:
-            pais.guardar(os.path.join(dir_c, "noticias.json"), noticias.actualizar_ciudad(cfg, dir_c))
+            pais.guardar(os.path.join(dir_c, "noticias.json"), noticias.actualizar_ciudad(cfg, dir_c, p))
         except Exception as e:  # noqa: BLE001
             log("noticias de", cfg["id"], "falló:", e)
         try:
@@ -129,9 +129,11 @@ def main(argv):
     cmd = argv[0]
     p = config_pais()
     salida_pais = os.path.join(DATA, p["id"])
-    if cmd not in ("pais", "sube", "ciudad", "vivo", "todo", "config", "barrios", "reporte", "cola"):
+    if cmd not in ("pais", "sube", "ciudad", "vivo", "todo", "config", "barrios", "reporte", "cola", "mundo"):
         print("Comando desconocido:", cmd)
         return 1
+    if cmd in ("pais", "todo", "mundo"):
+        pais.mundo(os.path.join(DATA, "mundo.json"))
     if cmd in ("pais", "todo"):
         log("== país:", p["nombre"])
         pais.construir(p, salida_pais)

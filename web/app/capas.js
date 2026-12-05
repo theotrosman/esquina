@@ -41,6 +41,10 @@ export const COLOR_LUGAR = {
   mercado: [242, 177, 52],
 };
 
+// Las capas planas (suelo, manzanas, calles…) se dibujan en orden y sin escribir profundidad:
+// así no compiten entre sí en la placa de video (eso producía el parpadeo gris al moverse).
+export const PLANO = { depthWriteEnabled: false, depthCompare: 'always' };
+
 // Umbrales de zoom (nivel de detalle).
 export const LOD = {
   nada: 12.3,            // más lejos que esto, en vista barrio no se dibuja nada (solo el contorno)
@@ -52,6 +56,8 @@ export const LOD = {
   comercios: 16.3,
   arboles: 15.4,
   agentes3D: 16.6,
+  agentes: 13.6,      // más lejos no se dibuja gente ni autos: solo terreno
+  potencial: 15,
 };
 
 export const BASES = {
@@ -107,7 +113,7 @@ export function capasPais(d, tiempo, activas, zoom) {
   const capas = [
     new PathLayer({
       id: 'rutas',
-      data: d.tramos,
+      data: d.troncales,
       visible: activas.rutas,
       getPath: (t) => t.c,
       getColor: (t) => [...COLORES.auto, Math.min(200, 40 + Math.log10(t.v) * 35)],
@@ -120,7 +126,7 @@ export function capasPais(d, tiempo, activas, zoom) {
       color: (v) => COLORES[v.modo],
       ancho: zoom > 7 ? 3 : 2,
       estela: 14,
-      visible: activas.vehiculos,
+      visible: activas.vehiculos && zoom >= 4.5,
     }),
     new ColumnLayer({
       id: 'poblacion',
@@ -194,7 +200,7 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
   const z = vista.zoom || 0;
   const e = d.entorno || { suelo: [], manzanas: [], parques: [], arboles: [] };
   const plano = (id, data, color) => new SolidPolygonLayer({
-    id, data, getPolygon: (x) => x.c || [[x[0], x[1]], [x[2], x[1]], [x[2], x[3]], [x[0], x[3]]], getFillColor: color, extruded: false,
+    id, data, getPolygon: (x) => x.c || [[x[0], x[1]], [x[2], x[1]], [x[2], x[3]], [x[0], x[3]]], getFillColor: color, extruded: false, parameters: PLANO,
   });
   const capas = [
     plano('suelo', e.suelo, MAQUETA.suelo),
@@ -210,6 +216,7 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
       getWidth: (c) => (c.t === 'primary' || c.t === 'secondary' ? 7 : c.t === 'footway' ? 1.5 : 4),
       widthMinPixels: 0.5,
       _pathType: 'open',
+      parameters: PLANO,
     }),
   ];
 
@@ -230,9 +237,10 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
       intensity: 1,
       threshold: 0.04,
       colorRange: [[16, 40, 48], [26, 90, 98], [47, 150, 150], [79, 209, 197], [190, 240, 230], [255, 255, 255]],
+      parameters: PLANO,
     }));
   }
-  if (extra.candidatos && activas.potencial) {
+  if (extra.candidatos && activas.potencial && z >= LOD.potencial) {
     capas.push(new ScatterplotLayer({
       id: 'potencial',
       data: extra.candidatos,
@@ -240,8 +248,9 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
       getRadius: (c) => 4 + c.indice / 12,
       radiusUnits: 'meters',
       radiusMinPixels: 2,
-      radiusMaxPixels: 7,
-      opacity: z >= LOD.agentes3D ? 0.45 : 1,
+      radiusMaxPixels: 5,
+      opacity: 0.55,
+      parameters: PLANO,
       getFillColor: (c) => [242, 177, 52, 30 + c.indice * 2],
       updateTriggers: { getFillColor: [extra.rubro] },
     }));
@@ -249,7 +258,7 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
 
   // Estelas: siempre; de cerca se afinan porque aparecen los modelos 3D.
   const cerca = z >= LOD.agentes3D;
-  capas.push(
+  if (z >= LOD.agentes) capas.push(
     viajes('autos', d.porModo.auto, tiempo, { color: COLORES.auto, ancho: cerca ? 1.5 : 3, estela: cerca ? 12 : 25, visible: activas.autos, opacidad: cerca ? 0.5 : 1 }),
     viajes('colectivos', d.porModo.colectivo, tiempo, { color: COLORES.colectivo, ancho: cerca ? 2 : 5, estela: cerca ? 15 : 35, visible: activas.colectivos, opacidad: cerca ? 0.5 : 1 }),
     viajes('peatones', d.porModo.peaton, tiempo, { color: COLORES.peaton, ancho: cerca ? 1 : 1.6, estela: cerca ? 20 : 60, visible: activas.peatones, opacidad: cerca ? 0.5 : 1 }),
@@ -578,10 +587,13 @@ export function capaBaseVectorial(zonaConEdificios) {
   return new deck.MVTLayer({
     id: 'base-vectorial',
     data: 'https://tiles.openfreemap.org/planet',
-    minZoom: 12,
+    minZoom: 11,
     maxZoom: 14,
+    zoomOffset: -1,          // tiles un nivel más bajo: 4 veces menos pedidos
+    maxRequests: 12,
+    refinementStrategy: 'best-available', // mientras carga un tile se ve el de arriba: nunca hay huecos
     binary: false,
-    maxCacheSize: 120,
+    maxCacheSize: 80,
     loadOptions: { mvt: { layers: ['water', 'park', 'landcover', 'landuse', 'transportation', 'building'] } },
     zonaConEdificios,
     updateTriggers: { renderSubLayers: zonaConEdificios },
@@ -606,7 +618,7 @@ export function capaBaseVectorial(zonaConEdificios) {
           lineWidthUnits: 'meters',
           getLineWidth: (f) => (f.properties.layerName === 'transportation' ? ANCHO_VIA[f.properties.class] || 3 : 0),
           lineWidthMinPixels: 0,
-          parameters: { depthCompare: 'always' },
+          parameters: PLANO,
         }),
         new deck.GeoJsonLayer({
           id: props.id + '-edificios',
@@ -625,5 +637,29 @@ export function capaBaseVectorial(zonaConEdificios) {
         }),
       ];
     },
+  });
+}
+
+// ---------------------------------------------------------------- tierra (vista país, sin satélite)
+export function capaTierra(paises) {
+  return new SolidPolygonLayer({
+    id: 'tierra',
+    data: paises,
+    getPolygon: (p) => p.c,
+    getFillColor: (p) => (p.ar ? [232, 223, 202] : [214, 206, 188]),
+    extruded: false,
+    parameters: PLANO,
+  });
+}
+
+export function capaFronteras(paises) {
+  return new PathLayer({
+    id: 'fronteras',
+    data: paises,
+    getPath: (p) => p.c,
+    getColor: [150, 140, 120, 200],
+    widthUnits: 'pixels',
+    getWidth: (p) => (p.ar ? 1.6 : 0.8),
+    parameters: PLANO,
   });
 }

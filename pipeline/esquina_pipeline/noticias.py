@@ -65,11 +65,16 @@ def leer_rss(url, nombre):
     return items
 
 
-def feeds_de(cfg_noticias):
+def feeds_de(cfg_noticias, medios=None):
+    """Feeds de la zona + los medios de su país + búsquedas de Google Noticias en su idioma y región."""
+    medios = medios or {}
     lista = list(cfg_noticias.get("feeds", []))
+    for f in medios.get("feeds", []):
+        if f["url"] not in {x["url"] for x in lista}:
+            lista.append(f)
+    g = medios.get("google") or {"hl": "es-419", "gl": "AR", "ceid": "AR:es-419"}
     for q in cfg_noticias.get("consultas_google_news", []):
-        url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
-            {"q": q, "hl": "es-419", "gl": "AR", "ceid": "AR:es-419"})
+        url = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q, **g})
         lista.append({"nombre": "Google Noticias: " + q, "url": url})
     return lista
 
@@ -321,7 +326,7 @@ def _publicable(fila):
 def actualizar_pais(cfg_pais, dir_pais):
     cfg_n = cfg_pais.get("noticias", {})
     nom = nomenclador_pais(cfg_pais, dir_pais)
-    crudas = recolectar(feeds_de(cfg_n))
+    crudas = recolectar(feeds_de(cfg_n, ((cfg_pais.get("medios") or {}).get("argentina") or {})))
     procesadas = procesar(crudas, None, max_dias=7)
     for p in procesadas:
         p["lugares"] = geolocalizar_pais(p["_norm"], nom)
@@ -340,10 +345,11 @@ def actualizar_pais(cfg_pais, dir_pais):
     }
 
 
-def actualizar_ciudad(cfg, dir_ciudad):
+def actualizar_ciudad(cfg, dir_ciudad, cfg_pais=None):
     cfg_n = cfg.get("noticias", {})
     nom = nomenclador_ciudad(cfg, dir_ciudad)
-    crudas = recolectar(feeds_de(cfg_n))
+    medios = ((cfg_pais or {}).get("medios") or {}).get(cfg.get("pais", "argentina"), {})
+    crudas = recolectar(feeds_de(cfg_n, medios))
     procesadas = procesar(crudas, nom, max_dias=cfg_n.get("ventana_dias", 30))
     relevantes = [p for p in procesadas if p["lugares"]]
     nuevas = absorber(relevantes, cfg["id"])

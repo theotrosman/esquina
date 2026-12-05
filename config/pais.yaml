@@ -47,7 +47,7 @@ fuentes:
 modelo_nacional:
   # Partículas animadas sobre rutas nacionales, repartidas según TMDA × largo del tramo
   # (proporcional a cuántos vehículos hay en la ruta en un instante dado).
-  particulas: 2500
+  particulas: 1500
   # Vista país liviana: solo se dibujan las rutas con al menos este tránsito diario.
   tmda_minimo_troncal: 6000
   # Modelo de gravedad entre departamentos (viajes estimados, NO medidos).
@@ -77,3 +77,36 @@ noticias:
     mar del plata: General Pueyrredón
     gran rosario: Rosario
   max_publicadas: 400
+
+# Medios por país (para las zonas de cada país, además de Google Noticias en su idioma y región).
+# Agregar un país = sumar una entrada acá. Los feeds caídos se saltean solos.
+medios:
+  argentina:
+    google: { hl: es-419, gl: AR, ceid: "AR:es-419" }
+    feeds:
+      - { nombre: Clarín Ciudades, url: "https://www.clarin.com/rss/ciudades/" }
+      - { nombre: La Capital (Rosario), url: "https://www.lacapital.com.ar/rss/home.xml" }
+      - { nombre: El Día (La Plata), url: "https://www.eldia.com/rss/ultimas-noticias.xml" }
+  uruguay:
+    google: { hl: es-419, gl: UY, ceid: "UY:es-419" }
+    feeds:
+      - { nombre: El País (UY), url: "https://www.elpais.com.uy/rss/" }
+      - { nombre: Montevideo Portal, url: "https://www.montevideo.com.uy/anxml.aspx?59" }
+  chile:
+    google: { hl: es-419, gl: CL, ceid: "CL:es-419" }
+    feeds:
+      - { nombre: La Tercera, url: "https://www.latercera.com/arc/outboundfeeds/rss/?outputType=xml" }
+      - { nombre: Cooperativa, url: "https://www.cooperativa.cl/noticias/site/tax/port/all/rss_3___1.xml" }
+  paraguay:
+    google: { hl: es-419, gl: PY, ceid: "PY:es-419" }
+    feeds:
+      - { nombre: ABC Color, url: "https://www.abc.com.py/arc/outboundfeeds/rss/?outputType=xml" }
+  bolivia:
+    google: { hl: es-419, gl: BO, ceid: "BO:es-419" }
+    feeds:
+      - { nombre: Opinión, url: "https://www.opinion.com.bo/rss" }
+  brasil:
+    google: { hl: pt-BR, gl: BR, ceid: "BR:pt-419" }
+    feeds:
+      - { nombre: G1, url: "https://g1.globo.com/rss/g1/" }
+      - { nombre: Folha, url: "https://feeds.folha.uol.com.br/emcimadahora/rss091.xml" }

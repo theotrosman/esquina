@@ -6,7 +6,7 @@ import { particulasRutas, viajesGravedad } from '../motor/nacional.js';
 import { crearEvaluador } from '../motor/potencial.js';
 
 const DATA = new URL('../data/', import.meta.url);
-const leer = (ruta) => fetch(new URL(ruta, DATA)).then((r) => {
+const leer = (ruta) => fetch(new URL(ruta, DATA), { cache: 'no-cache' }).then((r) => {
   if (!r.ok) throw new Error('No se pudo leer ' + ruta);
   return r.json();
 });
@@ -66,11 +66,13 @@ const manejadores = {
       leer(pais.id + '/noticias.json').catch(() => null),
     ]);
     const m = pais.modelo_nacional;
-    const viajes = particulasRutas(rutas.tramos, { particulas: m.particulas, ventana: 300, velocidad: 400 });
+    // Vista país liviana: solo las rutas troncales (las de más tránsito), y pocas partículas.
+    const troncales = rutas.tramos.filter((t) => t.v >= (m.tmda_minimo_troncal ?? 6000));
+    const viajes = particulasRutas(troncales, { particulas: m.particulas, ventana: 300, velocidad: 400 });
     const gravedad = viajesGravedad(deps.departamentos, { top: m.gravedad.departamentos_top, beta: m.gravedad.beta, pares: m.gravedad.pares_mostrados })
       .map((p) => ({ o: [p.o.lon, p.o.lat], d: [p.d.lon, p.d.lat], on: p.o.nombre, dn: p.d.nombre, relativo: p.relativo }));
     const tmdaTotal = rutas.tramos.reduce((s, t) => s + t.v, 0);
-    return { deps, tramos: rutas.tramos, viajes, gravedad, sube, noticias, tmdaTotal };
+    return { deps, tramos: rutas.tramos, troncales, viajes, gravedad, sube, noticias, tmdaTotal };
   },
 
   async ciudad({ ciudad: id }) {

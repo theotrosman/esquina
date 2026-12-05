@@ -136,3 +136,24 @@ def construir(cfg, salida_dir):
         guardar(os.path.join(salida_dir, "sube.json"), sube(cfg["fuentes"]["sube"]))
     except Exception as e:  # noqa: BLE001 — SUBE es complementario
         log("SUBE no disponible:", e)
+
+
+URL_PAISES = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson"
+
+
+def mundo(salida):
+    """Contornos de los países de Sudamérica (Natural Earth, dominio público) para dibujar la tierra
+    en la vista país sin depender de imágenes satelitales. Simplificados para que pesen poco."""
+    d = fuentes.descargar_json(URL_PAISES, timeout=300)
+    paises = []
+    for f in d["features"]:
+        p = f["properties"]
+        if p.get("CONTINENT") != "South America" and p.get("ISO_A3") not in ("FLK",):
+            continue
+        g = f["geometry"]
+        pols = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+        for pol in pols:
+            anillo = geo.redondear(geo.simplificar(pol[0], 0.02), 3)
+            if len(anillo) >= 4:
+                paises.append({"n": p.get("NAME_ES") or p.get("NAME"), "ar": p.get("ISO_A3") == "ARG", "c": anillo})
+    guardar(salida, {"paises": paises})

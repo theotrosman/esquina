@@ -1,0 +1,39 @@
+# Plantilla mínima de una zona. Copiala a config/ciudades/<id>.yaml y cambiá lo marcado.
+# Todo lo que no pongas sale con valores por defecto razonables (calles, comercios y edificios de OSM).
+id: mi-ciudad-centro            # ← igual al nombre del archivo
+nombre: Mi Ciudad               # ← ciudad
+pais: argentina                 # ← clave de `medios` en config/pais.yaml (para las noticias)
+grupo: Mi Provincia             # ← cómo se agrupa en el selector
+
+zona:
+  nombre: Centro                # ← barrio o zona
+  bbox: [-58.40, -34.61, -58.37, -34.59]   # ← [oeste, sur, este, norte]; 2 a 3 km de lado
+
+osm:
+  servidores:
+    - https://maps.mail.ru/osm/tools/overpass/api/interpreter
+    - https://overpass-api.de/api/interpreter
+  tipos_calle: [motorway, trunk, primary, secondary, tertiary, unclassified, residential, living_street, pedestrian, footway]
+
+edificios: { fuente: osm }
+
+noticias:
+  alias: [Centro, Mi Ciudad]
+  consultas_google_news: ["Centro Mi Ciudad"]
+
+rubros:
+  - { id: cafe, nombre: Café, modo: peaton, osm: { amenity: [cafe] }, alpha: 1.0, beta: 2.0 }
+  - { id: farmacia, nombre: Farmacia, modo: peaton, osm: { amenity: [pharmacy] }, alpha: 1.0, beta: 1.6 }
+
+simulacion:
+  semilla: 42
+  ventana_s: 900
+  hora_inicio: "08:00"
+  peatones: 6000
+  autos: 1800
+  salidas_por_linea_colectivo: 3
+  distancia_max_peaton_m: 1400
+  peso_estaciones: 0.3
+  velocidad_mps: { peaton: 1.35, auto: 7.0, avenida: 11.0, colectivo: 5.5 }
+
+huff: { circuidad: 1.3, radio_exposicion_m: 120 }

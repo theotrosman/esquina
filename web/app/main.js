@@ -1,7 +1,9 @@
 // Interfaz: vistas, capas, reloj de simulación, evaluación de esquinas y noticias.
 /* global deck */
 
-import { BASES, COLORES, LOD, capaBase, capaBaseVectorial, capasCiudad, capasLejos, capasPais } from './capas.js';
+import {
+  BASES, COLORES, LOD, capaBase, capaBaseVectorial, capaFronteras, capaTierra, capasCiudad, capasLejos, capasPais,
+} from './capas.js';
 import {
   prepararEtiquetasCalles, agentesVisibles, agruparNoticias, bloquesEdificios, edificioEn, indiceBusqueda, buscar,
 } from './preparar.js';
@@ -32,13 +34,23 @@ const fmt1 = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 });
 const fmtFecha = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const VISTA_PAIS = { longitude: -64, latitude: -38, zoom: 3.6, pitch: 35, bearing: 0 };
+const VISTA_PAIS = { longitude: -63, latitude: -38, zoom: 3.7, pitch: 0, bearing: 0 };
+
+// Ajustes del usuario: se guardan en el navegador y NO cambian al moverse entre barrios.
+const AJUSTES_DEFECTO = { tema: 'auto', fondo: 'maqueta', calidad: 'auto', cenital: false };
+function leerAjustes() {
+  try { return { ...AJUSTES_DEFECTO, ...JSON.parse(localStorage.getItem('esquina.ajustes') || '{}') }; } catch (_) { return { ...AJUSTES_DEFECTO }; }
+}
+function guardarAjustes() {
+  try { localStorage.setItem('esquina.ajustes', JSON.stringify(estado.ajustes)); } catch (_) { /* sin almacenamiento */ }
+}
 
 const estado = {
+  ajustes: leerAjustes(),
+  mundo: null,
   regiones: null,
   actualizado: null,
   vista: 'pais',
-  base: 'satelite',
   pais: null,
   ciudad: null,
   extra: {},
@@ -71,7 +83,7 @@ const CAPAS_UI = {
     ['colectivos', 'Colectivos (recorridos reales)', COLORES.colectivo],
     ['lugares', 'Lugares de referencia', [242, 177, 52], 'Shoppings, parques, museos, emblemáticos'],
     ['noticias', 'Noticias de la zona', COLORES.noticia],
-    ['potencial', 'Potencial por esquina', [242, 177, 52]],
+    ['potencial', 'Potencial por esquina (en Analizar)', [242, 177, 52]],
     ['calor', 'Calor de flujo', [190, 240, 230]],
     ['calles', 'Calles y nombres', COLORES.calle],
   ],
@@ -113,13 +125,17 @@ function tooltip({ object, layer }) {
 }
 
 function render() {
-  const capas = [capaBase(estado.base)].filter(Boolean);
+  const capas = [];
+  // Fondo: tierra de Sudamérica sobre el océano (CSS animado) o imagen satelital; nunca huecos negros.
+  if (estado.ajustes.fondo === 'satelite') capas.push(capaBase('satelite'));
+  else if (estado.mundo) capas.push(capaTierra(estado.mundo));
   // Base continua por tiles: calles, agua, parques y edificios alrededor de la cámara, en cualquier lugar.
   const zoomActual = mapa.getViewports?.()[0]?.zoom ?? estado.vs.zoom;
   if (zoomActual >= 11.8) {
     const c = estado.vista !== 'pais' ? estado.ciudad : null;
     capas.push(capaBaseVectorial(c?.bloquesEdificios ? c.cfg.zona.bbox : null));
   }
+  if (estado.mundo && estado.ajustes.fondo !== 'satelite' && zoomActual < 11) capas.push(capaFronteras(estado.mundo));
   if (estado.vista === 'pais' && estado.pais) {
     capas.push(...capasPais(estado.pais, estado.tiempo, estado.activas.pais, estado.vs.zoom));
   } else if (estado.ciudad) {
@@ -139,7 +155,9 @@ function render() {
     } else {
       estado.extra.agentes3D = null;
     }
-    capas.push(...capasCiudad(estado.ciudad, estado.tiempo, estado.activas.ciudad, estado.extra, vista));
+    // El mapa de potencial solo se muestra mientras estás en Analizar (si no, ensucia la vista).
+    const activas = { ...estado.activas.ciudad, potencial: estado.activas.ciudad.potencial && estado.pestana === 'analizar' };
+    capas.push(...capasCiudad(estado.ciudad, estado.tiempo, activas, estado.extra, vista));
   }
   mapa.setProps({ layers: capas });
 }
@@ -210,7 +228,7 @@ function medirYAjustar() {
   const contar = () => {
     cuadros++;
     if (performance.now() - t0 < 3000) requestAnimationFrame(contar);
-    else if (!document.hidden && cuadros / 3 < 40 && cuadros > 3 && !estado.liviano) activarLiviano(true, `${Math.round(cuadros / 3)} cuadros por segundo`);
+    else if (estado.ajustes.calidad === 'auto' && !document.hidden && cuadros / 3 < 40 && cuadros > 3 && !estado.liviano) activarLiviano(true, `${Math.round(cuadros / 3)} cuadros por segundo`);
   };
   requestAnimationFrame(contar);
 }
@@ -384,11 +402,12 @@ function aviso(texto) {
 
 // ---------- Pestañas (barra de íconos) ----------
 function abrirPestana(id) {
+  estado.pestana = id;
   document.querySelectorAll('#rail button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === id)));
   document.querySelectorAll('.pestana').forEach((p) => { p.hidden = p.dataset.pestana !== id; });
   try { localStorage.setItem('esquina.pestana', id); } catch (_) { /* sin almacenamiento */ }
 }
-document.querySelectorAll('#rail button').forEach((b) => b.addEventListener('click', () => abrirPestana(b.dataset.tab)));
+document.querySelectorAll('#rail button[data-tab]').forEach((b) => b.addEventListener('click', () => abrirPestana(b.dataset.tab)));
 
 // ---------- UI ----------
 function cargando(texto) {
@@ -402,10 +421,17 @@ function volar(vista) {
 
 function pintarVistas() {
   const nav = $('#vistas');
+  // Si ya está armado con las mismas zonas, solo se actualiza la selección (no se rearma: no salta).
+  const sel = $('#ir-barrio');
+  if (sel && Number(sel.dataset.n) === estado.regiones.ciudades.length) {
+    sel.value = estado.vista === 'pais' ? '' : estado.vista;
+    $('#ir-pais').setAttribute('aria-pressed', String(estado.vista === 'pais'));
+    return;
+  }
   const ciudades = estado.regiones.ciudades.slice().sort((a, b) => a.zona.nombre.localeCompare(b.zona.nombre));
   nav.innerHTML = `<button aria-pressed="${estado.vista === 'pais'}" id="ir-pais">${esc(estado.regiones.pais.nombre)}</button>
-    <select id="ir-barrio" aria-label="Barrio">
-      <option value="">Barrios (${ciudades.length} con datos)</option>
+    <select id="ir-barrio" aria-label="Elegir barrio o ciudad" data-n="${ciudades.length}">
+      <option value="">Elegir barrio o ciudad (${ciudades.length})</option>
       ${[...new Set(ciudades.map((c) => c.grupo || c.nombre))].sort().map((g) => `<optgroup label="${esc(g)}">${ciudades.filter((c) => (c.grupo || c.nombre) === g)
     .map((c) => `<option value="${c.id}" ${estado.vista === c.id ? 'selected' : ''}>${esc(c.zona.nombre)}${c.nombre !== 'Buenos Aires' && !c.zona.nombre.includes(c.nombre) ? ' · ' + esc(c.nombre) : ''}</option>`).join('')}</optgroup>`).join('')}
     </select>`;
@@ -425,36 +451,47 @@ function pintarCapas() {
     l.querySelector('input').addEventListener('change', (e) => { estado.activas[tipo][id] = e.target.checked; });
     cont.appendChild(l);
   }
-  const aj = $('#lista-ajustes');
-  aj.innerHTML = '';
-  const l = document.createElement('label');
-  l.className = 'capa';
-  l.innerHTML = `<input type="checkbox" ${estado.base === 'satelite' ? 'checked' : ''}/>Imagen satelital de fondo`;
-  l.querySelector('input').addEventListener('change', (e) => { estado.base = e.target.checked ? 'satelite' : 'oscuro'; pintarAtribucion(); });
-  aj.appendChild(l);
-  const lv = document.createElement('label');
-  lv.className = 'capa';
-  lv.title = 'Menos agentes y menos resolución: para computadoras sin placa de video';
-  lv.innerHTML = `<input type="checkbox" id="liviano" ${estado.liviano ? 'checked' : ''}/>Modo liviano`;
-  lv.querySelector('input').addEventListener('change', (e) => activarLiviano(e.target.checked));
-  aj.appendChild(lv);
-  const c = document.createElement('label');
-  c.className = 'capa';
-  c.innerHTML = '<input type="checkbox"/>Vista cenital (desde arriba)';
-  c.querySelector('input').addEventListener('change', (e) => {
-    mapa.setProps({ initialViewState: { ...estado.vs, pitch: e.target.checked ? 0 : 50, transitionDuration: 600 } });
-  });
-  aj.appendChild(c);
+  pintarAjustes();
   $('#leyenda').innerHTML = tipo === 'pais'
     ? `<span><i class="muestra" style="background: rgb(${COLORES.auto.join(',')})"></i>vehículos (TMDA)</span><span><i class="muestra" style="background:#fff"></i>noticias</span>`
     : ['peaton', 'auto', 'colectivo'].map((m) => `<span><i class="muestra" style="background: rgb(${COLORES[m].join(',')})"></i>${{ peaton: 'peatones', auto: 'autos', colectivo: 'colectivos' }[m]}</span>`).join('');
+}
+
+function pintarAjustes() {
+  const aj = $('#lista-ajustes');
+  const opciones = (clave, pares) => `<select data-ajuste="${clave}">${pares.map(([v, t]) => `<option value="${v}" ${estado.ajustes[clave] === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+  aj.innerHTML = `
+    <label class="ajuste"><span>Tema</span>${opciones('tema', [['auto', 'Automático'], ['claro', 'Claro'], ['oscuro', 'Oscuro']])}</label>
+    <label class="ajuste"><span>Fondo del mapa</span>${opciones('fondo', [['maqueta', 'Maqueta'], ['satelite', 'Satélite']])}</label>
+    <label class="ajuste"><span>Calidad</span>${opciones('calidad', [['auto', 'Automática'], ['alta', 'Alta'], ['liviana', 'Liviana']])}</label>
+    <label class="capa"><input type="checkbox" data-ajuste="cenital" ${estado.ajustes.cenital ? 'checked' : ''}/>Vista cenital (desde arriba)</label>
+    <p class="nota">Los ajustes se guardan en este navegador. Con calidad automática, si la compu va lenta se usan menos agentes y menos resolución.</p>
+    <button class="primario" id="ver-guia" type="button">Ver la guía de uso</button>`;
+  aj.querySelectorAll('[data-ajuste]').forEach((el) => el.addEventListener('change', () => {
+    const k = el.dataset.ajuste;
+    estado.ajustes[k] = el.type === 'checkbox' ? el.checked : el.value;
+    guardarAjustes();
+    aplicarAjustes(k);
+  }));
+  $('#ver-guia').addEventListener('click', () => $('#bienvenida').showModal());
+}
+
+function aplicarAjustes(clave) {
+  document.documentElement.dataset.theme = estado.ajustes.tema;
+  if (!clave || clave === 'calidad') {
+    if (estado.ajustes.calidad === 'liviana') activarLiviano(true);
+    else if (estado.ajustes.calidad === 'alta') activarLiviano(false);
+  }
+  if (clave === 'cenital') mapa.setProps({ initialViewState: { ...estado.vs, pitch: estado.ajustes.cenital ? 0 : 50, transitionDuration: 600 } });
+  pintarAtribucion();
 }
 
 function pintarAtribucion() {
   const fuentes = estado.vista === 'pais'
     ? 'INDEC Censo 2022 · Vialidad Nacional TMDA · SUBE · Georef · titulares de medios (enlaces a la fuente)'
     : 'Datos: © colaboradores de OpenStreetMap (ODbL) · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © OpenMapTiles · GCBA Tejido Urbano · INDEC Censo 2022 · Open-Meteo';
-  $('#atribucion').innerHTML = [BASES[estado.base].atribucion, fuentes].filter(Boolean).join(' · ');
+  const fondo = estado.ajustes.fondo === 'satelite' ? BASES.satelite.atribucion : 'Tierra: Natural Earth';
+  $('#atribucion').innerHTML = [fondo, fuentes].filter(Boolean).join(' · ');
 }
 
 function cifras(pares, nota) {
@@ -565,12 +602,10 @@ async function cambiarVista(id, opciones = {}) {
   $('#analizar-pais').hidden = id !== 'pais';
   if (id === 'pais') {
     $('#analisis').hidden = true;
-    estado.base = 'satelite';
     volar(VISTA_PAIS);
   } else {
     const cfg = estado.regiones.ciudades.find((c) => c.id === id);
     const [o, s, e, n] = cfg.zona.bbox;
-    estado.base = 'oscuro';
     if (opciones.volar !== false) volar({ longitude: (o + e) / 2, latitude: (s + n) / 2, zoom: cfg.vista?.zoom ?? 15, pitch: cfg.vista?.pitch ?? 50, bearing: -20 });
     if (!estado.ciudad || estado.ciudad.cfg.id !== id) {
       cargando('Simulando peatones, autos y colectivos…');
@@ -585,7 +620,7 @@ async function cambiarVista(id, opciones = {}) {
       datos.etiquetasAvenidas = datos.etiquetasCalles.filter((e) => e.av);
       datos.comerciosVisibles = datos.comercios;
       estado.ciudad = datos;
-      if (estado.liviano) activarLiviano(true);
+      if (estado.liviano || estado.ajustes.calidad === 'liviana') activarLiviano(true);
       cargando(null);
       medirYAjustar();
     }
@@ -684,7 +719,9 @@ $('#ver-fuentes').addEventListener('click', (e) => {
 // ---------- Inicio ----------
 (async function iniciar() {
   try {
-    cargando('Cargando datos de Argentina…');
+    aplicarAjustes();
+    cargando('Cargando el mapa de Argentina…');
+    fetch('data/mundo.json').then((r) => r.json()).then((m) => { estado.mundo = m.paises; }).catch(() => {});
     let barrios;
     [estado.regiones, estado.actualizado, barrios] = await Promise.all([
       fetch('data/regiones.json').then((r) => r.json()),
@@ -692,6 +729,7 @@ $('#ver-fuentes').addEventListener('click', (e) => {
       fetch('data/barrios.json').then((r) => (r.ok ? r.json() : { barrios: [] })).catch(() => ({ barrios: [] })),
     ]);
     estado.barrios = barrios.barrios;
+    cargando('Calculando el tránsito de las rutas…');
     estado.pais = await pedir('pais');
     estado.pais.noticiasPuntos = agruparNoticias(estado.pais.noticias?.items || [], 'pais');
     cargando(null);
@@ -702,6 +740,13 @@ $('#ver-fuentes').addEventListener('click', (e) => {
     const inicial = new URLSearchParams(location.search).get('vista');
     if (inicial && inicial !== 'pais') cambiarVista(inicial);
     $('#buscar').placeholder = 'Buscar barrio o partido…';
+    let vista = false;
+    try { vista = localStorage.getItem('esquina.guia') === 'vista'; } catch (_) { /* sin almacenamiento */ }
+    if (!vista) {
+      $('#bienvenida').showModal();
+      try { localStorage.setItem('esquina.guia', 'vista'); } catch (_) { /* sin almacenamiento */ }
+    }
+    $('#btn-ayuda').addEventListener('click', () => $('#bienvenida').showModal());
     let guardada = 'explorar';
     try { guardada = localStorage.getItem('esquina.pestana') || 'explorar'; } catch (_) { /* sin almacenamiento */ }
     abrirPestana(guardada);

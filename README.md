@@ -18,6 +18,8 @@ Elegís un barrio, buscás una esquina y Esquina te muestra, renderizado en 3D, 
 
 ---
 
+**Usalo como plantilla para tu ciudad:** [docs/usar-como-template.md](docs/usar-como-template.md) · **Lo que falta:** [docs/MEJORAS-PENDIENTES.md](docs/MEJORAS-PENDIENTES.md)
+
 ## Índice
 - [Qué hace](#qué-hace)
 - [Cómo usarlo](#cómo-usarlo)
@@ -53,7 +55,8 @@ El panel de la izquierda tiene una barra de íconos, una pestaña por tarea:
 | **Noticias** | pulso del día, términos destacados y notas ubicadas en el mapa |
 | **Capas** | qué se dibuja: edificios, árboles, agentes, lugares, potencial, calor, etc. |
 | **Datos** | cuándo se actualizó cada fuente, el reporte de calidad y las fuentes |
-| **Ajustes** | satélite, modo liviano y vista cenital |
+| **Ajustes** | tema claro u oscuro, fondo (maqueta o satélite), calidad y vista cenital; se guardan en el navegador |
+| **Ayuda** | la guía de uso (también aparece sola en la primera visita) |
 
 Sumar una herramienta nueva es agregar un botón en `#rail` y un bloque `.pestana` en `web/index.html`.
 
@@ -67,7 +70,7 @@ Sumar una herramienta nueva es agregar un botón en `#rail` y un bloque `.pestan
 
 ## Correrlo en tu compu
 
-Solo necesitás Python 3, que ya viene en macOS y Linux. Los datos ya procesados vienen en el repo.
+Solo necesitás Python 3, que ya viene en macOS y Linux. Los datos ya procesados vienen en el repo. Atajos: `make servir`, `make test`, `make ciudad ID=<id>` y `make generar-todo` (`make` sin argumentos lista todo).
 
 ```bash
 git clone https://github.com/theotrosman/esquina.git && cd esquina
@@ -184,6 +187,8 @@ docs/                       modelo, fuentes, reporte de datos y gráficos
 .github/workflows/          CI + actualización automática
 scripts/vercel-build.mjs    build de Vercel
 ```
+
+**Mapa continuo.** Las calles, el agua, los parques y los edificios de cualquier lugar salen de tiles vectoriales de OpenStreetMap (OpenFreeMap, sin clave). Se cargan solos alrededor de la cámara y los lejanos se descartan. Sobre eso, cada zona generada suma su detalle: Tejido Urbano, árboles del censo, locales, noticias y agentes. Lejos del suelo se ve la tierra de Sudamérica (Natural Earth) sobre un océano animado: nunca quedan huecos negros.
 
 **Rendimiento.** La simulación corre en un Web Worker. Los edificios, las parcelas y los locales, que son lo más pesado, se descargan recién cuando te acercás. Los edificios se parten en una grilla de bloques y solo se dibujan los que están en pantalla. Las etiquetas aparecen por niveles de zoom. Los agentes 3D se calculan solo para lo visible y con tope por tipo. La resolución se limita a 1,25×, y si la máquina anda lenta se activa el modo liviano.
 
