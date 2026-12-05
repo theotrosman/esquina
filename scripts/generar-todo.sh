@@ -8,7 +8,7 @@
 #   caffeinate -i nohup ./scripts/generar-todo.sh > logs/generar.log 2>&1 &   # en segundo plano (macOS)
 set -u
 cd "$(dirname "$0")/.."
-PY=.venv/bin/python; [ -x "$PY" ] || PY=python3
+PY="$PWD/.venv/bin/python"; [ -x "$PY" ] || PY=python3
 LIMITE_MB=${LIMITE_MB:-2500}    # tope de tamaño de web/data (GitHub y Vercel tienen límites)
 POR_COMMIT=${POR_COMMIT:-3}     # zonas por commit
 PAUSA=${PAUSA:-15}              # segundos entre zonas, para no saturar Overpass

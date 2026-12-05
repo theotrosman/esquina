@@ -152,3 +152,15 @@ test('datos reales de Buenos Aires (si están generados): la simulación corre e
   assert.ok(sim.resumen.peatones > cfg.simulacion.peatones * 0.8, JSON.stringify(sim.resumen));
   assert.ok(ms < 15000, `tardó ${ms} ms`);
 });
+
+import { desplazarDerecha } from '../web/motor/agentes.js';
+test('peatones por la vereda: el camino se corre a la derecha de la marcha', () => {
+  // Caminando hacia el este, la derecha es el sur: la latitud baja ~5 m.
+  const [a, b] = desplazarDerecha([[0, 0], [0.001, 0]], [5]);
+  assert.ok(Math.abs(a[1] * 110540 + 5) < 0.01 && Math.abs(b[1] * 110540 + 5) < 0.01);
+  // Ida y vuelta por la misma cuadra van por veredas opuestas.
+  const [v] = desplazarDerecha([[0.001, 0], [0, 0]], [5]);
+  assert.ok(v[1] > 0);
+  // Sin ancho (senda peatonal) no se mueve.
+  assert.deepEqual(desplazarDerecha([[0, 0], [0.001, 0]], [0]), [[0, 0], [0.001, 0]]);
+});

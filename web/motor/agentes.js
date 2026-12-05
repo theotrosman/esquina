@@ -10,6 +10,48 @@ function caminoACoords(grafo, camino) {
   return camino.map((i) => [grafo.lon[i], grafo.lat[i]]);
 }
 
+function anchoArista(grafo, u, v) {
+  for (let e = grafo.inicio[u]; e < grafo.inicio[u + 1]; e++) if (grafo.destino[e] === v) return grafo.ancho[e];
+  return 0;
+}
+
+/**
+ * Corre la trayectoria hacia la derecha del sentido de marcha: peatones a la vereda (cruzando en las
+ * esquinas), autos y colectivos a su carril. `anchos[k]` es el desplazamiento (m) del tramo k → k+1.
+ * Une los tramos con inglete (miter) acotado, así no hay saltos ni puntos extra.
+ */
+export function desplazarDerecha(coords, anchos) {
+  const n = coords.length;
+  if (n < 2) return coords;
+  const kx = 111320 * Math.cos((coords[0][1] * Math.PI) / 180);
+  const ky = 110540;
+  const normales = [];
+  for (let k = 0; k < n - 1; k++) {
+    const dx = (coords[k + 1][0] - coords[k][0]) * kx;
+    const dy = (coords[k + 1][1] - coords[k][1]) * ky;
+    const l = Math.hypot(dx, dy) || 1;
+    normales.push([dy / l, -dx / l]); // derecha de la marcha
+  }
+  return coords.map((p, i) => {
+    const a = normales[Math.max(0, i - 1)];
+    const b = normales[Math.min(n - 2, i)];
+    const w = Math.max(anchos[Math.max(0, i - 1)], anchos[Math.min(n - 2, i)]);
+    if (!w) return p;
+    let mx = a[0] + b[0];
+    let my = a[1] + b[1];
+    const lm = Math.hypot(mx, my);
+    if (lm < 1e-6) { mx = b[0]; my = b[1]; } else { mx /= lm; my /= lm; }
+    const coseno = Math.max(0.5, mx * b[0] + my * b[1]); // acota el inglete en giros cerrados
+    return [p[0] + (mx * w) / coseno / kx, p[1] + (my * w) / coseno / ky];
+  });
+}
+
+function trayectoria(grafo, camino, extra = 0, fijo = null) {
+  const anchos = [];
+  for (let k = 0; k < camino.length - 1; k++) anchos.push(fijo ?? anchoArista(grafo, camino[k], camino[k + 1]) + extra);
+  return desplazarDerecha(caminoACoords(grafo, camino), anchos);
+}
+
 function tiemposCamino(grafo, camino, t0) {
   // Usa el costo real de cada arista (respeta avenidas más rápidas).
   const t = [t0];
@@ -87,7 +129,7 @@ export function simularZona({ calles, colectivos = [], estaciones = [], comercio
     if (!camino) { fallidos++; continue; }
     for (const i of camino) flujo.peaton[i] += 1;
     const t0 = azar() * ventana;
-    viajes.push({ modo: 'peaton', camino: caminoACoords(peaton, camino), tiempos: tiemposCamino(peaton, camino, t0) });
+    viajes.push({ modo: 'peaton', camino: trayectoria(peaton, camino, 1), tiempos: tiemposCamino(peaton, camino, t0) });
   }
 
   // --- Autos (tránsito pasante + viajes locales) -------------------------
@@ -118,16 +160,17 @@ export function simularZona({ calles, colectivos = [], estaciones = [], comercio
     if (!camino) { fallidos++; continue; }
     for (const i of camino) flujo.auto[i] += 1;
     const t0 = azar() * ventana;
-    viajes.push({ modo: 'auto', camino: caminoACoords(auto, camino), tiempos: tiemposCamino(auto, camino, t0) });
+    viajes.push({ modo: 'auto', camino: trayectoria(auto, camino, 0, 2.2), tiempos: tiemposCamino(auto, camino, t0) });
   }
 
   // --- Colectivos: recorridos reales de OSM, salidas equiespaciadas -----
   for (const linea of colectivos) {
     const n = sim.salidas_por_linea_colectivo;
     const fase = azar() * (ventana / n);
+    const carril = desplazarDerecha(linea.c, new Array(Math.max(0, linea.c.length - 1)).fill(3));
     for (let k = 0; k < n; k++) {
       const t0 = fase + (k * ventana) / n;
-      viajes.push({ modo: 'colectivo', linea: linea.ref, camino: linea.c, tiempos: tiemposRecorrido(linea.c, vel.colectivo, t0) });
+      viajes.push({ modo: 'colectivo', linea: linea.ref, camino: carril, tiempos: tiemposRecorrido(linea.c, vel.colectivo, t0) });
     }
   }
 

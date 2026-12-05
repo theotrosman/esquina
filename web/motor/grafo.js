@@ -7,6 +7,8 @@ const SOLO_PEATON = new Set(['footway', 'pedestrian', 'path', 'steps', 'living_s
 const SOLO_AUTO = new Set(['motorway', 'trunk']);
 const AVENIDAS = new Set(['motorway', 'trunk', 'primary', 'secondary']);
 const RESIDENCIALES = new Set(['residential', 'living_street', 'unclassified', 'tertiary']);
+// Distancia del eje de la calle a la vereda (m). Las sendas peatonales ya son la vereda: 0.
+const SEMIANCHO = { motorway: 14, trunk: 13, primary: 11, secondary: 9, tertiary: 7, unclassified: 5.5, residential: 5.5, living_street: 3, footway: 0, pedestrian: 0, path: 0, steps: 0 };
 
 /**
  * @param {Array} calles
@@ -21,6 +23,7 @@ export function construirGrafo(calles, { modo, velocidades }) {
   const hacia = [];
   const largo = [];
   const costo = [];
+  const ancho = [];
 
   const nodo = (c) => {
     const k = c[0] + ',' + c[1];
@@ -52,8 +55,9 @@ export function construirGrafo(calles, { modo, velocidades }) {
         pesoResidencial[a] += d / 2;
         pesoResidencial[b] += d / 2;
       }
-      if (sentido >= 0) { desde.push(a); hacia.push(b); largo.push(d); costo.push(d / vel); }
-      if (sentido <= 0) { desde.push(b); hacia.push(a); largo.push(d); costo.push(d / vel); }
+      const w = SEMIANCHO[calle.t] ?? 5;
+      if (sentido >= 0) { desde.push(a); hacia.push(b); largo.push(d); costo.push(d / vel); ancho.push(w); }
+      if (sentido <= 0) { desde.push(b); hacia.push(a); largo.push(d); costo.push(d / vel); ancho.push(w); }
     }
   }
 
@@ -66,11 +70,13 @@ export function construirGrafo(calles, { modo, velocidades }) {
   const destino = new Int32Array(m);
   const largoE = new Float32Array(m);
   const costoE = new Float32Array(m);
+  const anchoE = new Float32Array(m);
   for (let e = 0; e < m; e++) {
     const p = pos[desde[e]]++;
     destino[p] = hacia[e];
     largoE[p] = largo[e];
     costoE[p] = costo[e];
+    anchoE[p] = ancho[e];
   }
 
   // Grado sin dirección para detectar esquinas (intersecciones de 3 o más tramos).
@@ -90,6 +96,7 @@ export function construirGrafo(calles, { modo, velocidades }) {
     destino,
     largo: largoE,
     costo: costoE,
+    ancho: anchoE,
     grado,
     pesoResidencial: Float64Array.from(pesoResidencial),
     velMax: velMax || 1,
