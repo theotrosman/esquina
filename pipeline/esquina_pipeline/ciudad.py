@@ -1,0 +1,140 @@
+"""Datos a escala ciudad: calles, recorridos de colectivo, estaciones y comercios (OpenStreetMap)
+más el contexto censal del departamento/comuna que contiene la zona (INDEC vía Georef)."""
+import json
+import os
+
+from . import fuentes, geo
+from .fuentes import log
+from .pais import guardar
+
+
+def _bbox_overpass(bbox):
+    oeste, sur, este, norte = bbox
+    return "%f,%f,%f,%f" % (sur, oeste, norte, este)
+
+
+def _verificar(respuesta):
+    if "remark" in respuesta and not respuesta.get("elements"):
+        raise RuntimeError("Overpass: " + respuesta["remark"])
+    return respuesta.get("elements", [])
+
+
+def calles(cfg, bb):
+    tipos = "|".join(cfg["osm"]["tipos_calle"])
+    q = '[out:json][timeout:180];way["highway"~"^(%s)$"](%s);out geom;' % (tipos, bb)
+    salida = []
+    for e in _verificar(fuentes.overpass(q, cfg["osm"]["servidores"])):
+        tags = e.get("tags", {})
+        coords = [[p["lon"], p["lat"]] for p in e.get("geometry", [])]
+        if len(coords) < 2:
+            continue
+        sentido = tags.get("oneway", "no")
+        salida.append({
+            "t": tags.get("highway"),
+            "n": tags.get("name", ""),
+            "o": 1 if sentido in ("yes", "1", "true") else (-1 if sentido == "-1" else 0),
+            "c": geo.redondear(coords, 6),
+        })
+    log("calles:", len(salida))
+    return salida
+
+
+def colectivos(cfg, bb):
+    q = '[out:json][timeout:180];relation["route"="bus"](%s);out geom(%s);' % (bb, bb)
+    lineas = []
+    for e in _verificar(fuentes.overpass(q, cfg["osm"]["servidores"])):
+        tags = e.get("tags", {})
+        tramos = []
+        for m in e.get("members", []):
+            if m.get("type") != "way" or m.get("role", "") not in ("", "forward", "backward"):
+                continue
+            # Con out geom(bbox) los puntos fuera de la zona vienen como null: se corta ahí.
+            corrida = []
+            for p in m.get("geometry") or []:
+                if p is None:
+                    if len(corrida) >= 2:
+                        tramos.append(corrida)
+                    corrida = []
+                else:
+                    corrida.append([p["lon"], p["lat"]])
+            if len(corrida) >= 2:
+                tramos.append(corrida)
+        partes = [p for p in geo.unir_tramos(tramos) if len(p) >= 2]
+        if not partes:
+            continue
+        principal = max(partes, key=len)
+        lineas.append({
+            "ref": tags.get("ref", "?"),
+            "n": tags.get("name", ""),
+            "c": geo.redondear(principal, 6),
+        })
+    log("recorridos de colectivo:", len(lineas))
+    return lineas
+
+
+def estaciones(cfg, bb):
+    q = ('[out:json][timeout:120];(node["railway"="station"](%s);node["station"="subway"](%s);'
+         'node["railway"="subway_entrance"](%s););out;') % (bb, bb, bb)
+    salida, vistos = [], set()
+    for e in _verificar(fuentes.overpass(q, cfg["osm"]["servidores"])):
+        tags = e.get("tags", {})
+        nombre = tags.get("name", "")
+        tipo = "subte" if (tags.get("station") == "subway" or tags.get("railway") == "subway_entrance"
+                           or tags.get("subway") == "yes") else "tren"
+        clave = (nombre, round(e["lon"], 3), round(e["lat"], 3))
+        if clave in vistos:
+            continue
+        vistos.add(clave)
+        salida.append({"n": nombre, "tipo": tipo, "lon": round(e["lon"], 6), "lat": round(e["lat"], 6)})
+    log("estaciones / accesos:", len(salida))
+    return salida
+
+
+def comercios(cfg, bb):
+    q = ('[out:json][timeout:180];(nwr["shop"](%s);nwr["amenity"~"^(cafe|restaurant|fast_food|bar|pub|'
+         'ice_cream|pharmacy|fuel|bank|marketplace|food_court)$"](%s););out center;') % (bb, bb)
+    pois = []
+    for e in _verificar(fuentes.overpass(q, cfg["osm"]["servidores"])):
+        tags = e.get("tags", {})
+        lon = e.get("lon", e.get("center", {}).get("lon"))
+        lat = e.get("lat", e.get("center", {}).get("lat"))
+        if lon is None:
+            continue
+        rubros = [r["id"] for r in cfg["rubros"]
+                  if any(tags.get(k) in valores for k, valores in r["osm"].items())]
+        pois.append({"n": tags.get("name", ""), "lon": round(lon, 6), "lat": round(lat, 6), "r": rubros})
+    log("comercios:", len(pois), "· con rubro evaluable:", sum(1 for p in pois if p["r"]))
+    return pois
+
+
+def contexto_censal(cfg, bbox, salida_pais):
+    """Departamento/comuna que contiene el centro de la zona y su población (Censo 2022)."""
+    lon = (bbox[0] + bbox[2]) / 2
+    lat = (bbox[1] + bbox[3]) / 2
+    try:
+        ubic = fuentes.descargar_json(
+            "https://apis.datos.gob.ar/georef/api/ubicacion?lat=%f&lon=%f" % (lat, lon))["ubicacion"]
+    except Exception as e:  # noqa: BLE001 — fuera de Argentina no hay Georef
+        log("sin contexto censal:", e)
+        return None
+    dep = ubic.get("departamento") or {}
+    contexto = {"departamento": dep.get("nombre"), "id": dep.get("id"),
+                "provincia": (ubic.get("provincia") or {}).get("nombre")}
+    ruta = os.path.join(salida_pais, "departamentos.json")
+    if os.path.exists(ruta):
+        with open(ruta, encoding="utf-8") as f:
+            for d in json.load(f)["departamentos"]:
+                if d["id"] == dep.get("id"):
+                    contexto["poblacion"] = d["poblacion"]
+                    contexto["radios"] = d["radios"]
+    return contexto
+
+
+def construir(cfg, salida_dir, salida_pais):
+    bbox = cfg["zona"]["bbox"]
+    bb = _bbox_overpass(bbox)
+    guardar(os.path.join(salida_dir, "calles.json"), {"calles": calles(cfg, bb)})
+    guardar(os.path.join(salida_dir, "colectivos.json"), {"lineas": colectivos(cfg, bb)})
+    guardar(os.path.join(salida_dir, "estaciones.json"), {"estaciones": estaciones(cfg, bb)})
+    guardar(os.path.join(salida_dir, "comercios.json"), {"comercios": comercios(cfg, bb)})
+    guardar(os.path.join(salida_dir, "contexto.json"), {"censo": contexto_censal(cfg, bbox, salida_pais)})

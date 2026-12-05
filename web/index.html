@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Esquina — simulador abierto de flujo urbano</title>
+  <meta name="description" content="Simulá el flujo de personas, autos y colectivos de Argentina con datos públicos (INDEC, Vialidad, SUBE, OpenStreetMap) y compará el potencial comercial de cada esquina." />
+  <meta property="og:title" content="Esquina — simulador abierto de flujo urbano" />
+  <meta property="og:description" content="Flujo de personas, autos y colectivos con datos públicos. Modelo de Huff y simulación de agentes, todo explicable y open source." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="estilos.css" />
+  <script src="https://unpkg.com/deck.gl@9.1.14/dist.min.js"></script>
+</head>
+<body>
+  <div id="mapa"></div>
+
+  <aside id="panel">
+    <header>
+      <h1>Esquina</h1>
+      <p class="bajada">Simulador abierto de flujo urbano y ubicación comercial</p>
+    </header>
+
+    <nav id="vistas" aria-label="Escala"></nav>
+
+    <section id="estado" class="bloque"></section>
+
+    <section id="analisis" class="bloque" hidden>
+      <h2>Evaluar una esquina</h2>
+      <label class="campo">Rubro
+        <select id="rubro"></select>
+      </label>
+      <p class="ayuda" id="ayuda-click">Hacé clic sobre el mapa para elegir una esquina.</p>
+      <div id="resultado"></div>
+    </section>
+
+    <section id="capas" class="bloque">
+      <h2>Capas</h2>
+      <div id="lista-capas"></div>
+    </section>
+
+
+    <footer>
+      <p>Los resultados comparan ubicaciones entre sí. No son pronósticos de ventas.</p>
+      <p><a href="#" id="ver-fuentes">Fuentes y método</a> · <a href="https://github.com/theotrosman/esquina" target="_blank" rel="noopener">Código</a></p>
+    </footer>
+  </aside>
+
+  <div id="reloj">
+    <button id="play" aria-label="Pausar">❚❚</button>
+    <span id="hora">00:00</span>
+    <input id="velocidad" type="range" min="0.25" max="6" step="0.25" value="1.5" aria-label="Velocidad" />
+    <span id="leyenda"></span>
+  </div>
+
+  <div id="cargando" hidden><span></span></div>
+
+  <dialog id="fuentes">
+    <form method="dialog"><button class="cerrar" aria-label="Cerrar">×</button></form>
+    <div id="fuentes-cuerpo"></div>
+  </dialog>
+
+  <div id="atribucion"></div>
+
+  <script type="module" src="app/main.js"></script>
+</body>
+</html>

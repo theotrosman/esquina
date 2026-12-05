@@ -1,0 +1,55 @@
+# Configuración del país. El motor no conoce Argentina: todo lo específico vive acá.
+# Para otro país, copiá este archivo y cambiá las fuentes (ver docs/nueva-ciudad.md).
+
+id: argentina
+nombre: Argentina
+
+vista:
+  centro: [-64.0, -38.0]   # [lon, lat]
+  zoom: 3.6
+
+fuentes:
+  censo:
+    nombre: "INDEC — Censo Nacional de Población, Hogares y Viviendas 2022 (resultados por radio censal)"
+    portal: https://datos.gob.ar/dataset/censo-nacional-de-poblacion-hogares-y-viviendas-20221
+    ckan_api: https://datos.gob.ar/api/3/action/package_show?id=censo-nacional-de-poblacion-hogares-y-viviendas-20221
+    # Variable que cubre a toda la población en viviendas particulares (edad en grandes grupos).
+    variable_poblacion: PERSONA_EDADGRU
+    licencia: CC BY 4.0
+
+  departamentos:
+    nombre: "Georef (IGN / INDEC) — centroides de departamentos y comunas"
+    url: https://apis.datos.gob.ar/georef/api/departamentos?campos=id,nombre,provincia.nombre,centroide&max=1000
+    licencia: CC BY 4.0
+
+  tmda:
+    nombre: "Vialidad Nacional — Tránsito Medio Diario Anual (TMDA) en rutas nacionales, 2017"
+    portal: https://datos.gob.ar/dataset/transporte-tmda
+    url: "https://ide.transporte.gob.ar/geoserver/observ/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=observ:_3.4.1.4.1.tmda_17_18_view&maxFeatures=5000&outputFormat=application%2Fjson"
+    campo_valor: tmda17
+    campo_ruta: cod_ruta
+    tolerancia_simplificacion_grados: 0.002
+    licencia: CC BY 4.0
+
+  sube:
+    nombre: "Ministerio de Transporte — SUBE, cantidad de transacciones (usos) por día"
+    portal: https://datos.gob.ar/dataset/transporte-sube---cantidad-transacciones-usos-por-fecha
+    url_plantilla: https://archivos-datos.transporte.gob.ar/upload/Dat_Ab_Usos/dat-ab-usos-{anio}.csv
+    anio: 2025
+    licencia: CC BY 4.0
+
+  satelite:
+    nombre: "Sentinel-2 cloudless 2016 — EOX IT Services (contiene datos modificados de Copernicus Sentinel)"
+    tiles: https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg
+    zoom_max: 14
+    licencia: CC BY 4.0
+
+modelo_nacional:
+  # Partículas animadas sobre rutas nacionales, repartidas según TMDA × largo del tramo
+  # (proporcional a cuántos vehículos hay en la ruta en un instante dado).
+  particulas: 14000
+  # Modelo de gravedad entre departamentos (viajes estimados, NO medidos).
+  gravedad:
+    departamentos_top: 70
+    beta: 2.0
+    pares_mostrados: 140

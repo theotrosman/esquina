@@ -1,0 +1,84 @@
+# Configuración de una ciudad. Para sumar tu ciudad: copiá este archivo,
+# cambiá nombre y zona, y corré `python -m esquina_pipeline ciudad <id>`.
+
+id: buenos-aires
+nombre: Buenos Aires
+pais: argentina
+
+# Zona que se simula con agentes calle por calle. [oeste, sur, este, norte] en grados.
+# Mantenela chica (unos 2–3 km de lado): la simulación corre en el navegador.
+zona:
+  nombre: Palermo
+  bbox: [-58.4420, -34.5960, -58.4140, -34.5770]
+
+vista:
+  zoom: 15.2
+  pitch: 45
+
+# Fuente de calles, paradas y comercios.
+osm:
+  servidores:
+    - https://maps.mail.ru/osm/tools/overpass/api/interpreter
+    - https://overpass-api.de/api/interpreter
+    - https://overpass.kumi.systems/api/interpreter
+  tipos_calle: [motorway, trunk, primary, secondary, tertiary, unclassified, residential, living_street, pedestrian, footway]
+  licencia: ODbL — © colaboradores de OpenStreetMap
+
+# Rubros que se pueden evaluar. `osm` define cómo se detecta la competencia existente.
+# alpha: peso del atractivo del local. beta: cuánto penaliza la distancia (Huff).
+rubros:
+  - id: cafe
+    nombre: Café
+    modo: peaton
+    osm: { amenity: [cafe] }
+    alpha: 1.0
+    beta: 2.0
+  - id: farmacia
+    nombre: Farmacia
+    modo: peaton
+    osm: { amenity: [pharmacy] }
+    alpha: 1.0
+    beta: 1.6
+  - id: kiosco
+    nombre: Kiosco / almacén
+    modo: peaton
+    osm: { shop: [kiosk, convenience, supermarket] }
+    alpha: 1.0
+    beta: 2.4
+  - id: gastronomia
+    nombre: Restaurante / comida rápida
+    modo: peaton
+    osm: { amenity: [restaurant, fast_food] }
+    alpha: 1.0
+    beta: 1.8
+  - id: indumentaria
+    nombre: Indumentaria y calzado
+    modo: peaton
+    osm: { shop: [clothes, shoes] }
+    alpha: 1.0
+    beta: 1.4
+  - id: estacion_servicio
+    nombre: Estación de servicio
+    modo: auto
+    osm: { amenity: [fuel] }
+    alpha: 1.0
+    beta: 1.0
+
+simulacion:
+  semilla: 42
+  ventana_s: 900              # ventana simulada que se repite en loop (15 min)
+  peatones: 9000
+  autos: 2400
+  salidas_por_linea_colectivo: 3
+  distancia_max_peaton_m: 1400
+  # Proporción de peatones que salen de una estación de subte/tren (el resto sale de su casa).
+  peso_estaciones: 0.3
+  velocidad_mps:
+    peaton: 1.35
+    auto: 7.0
+    avenida: 11.0
+    colectivo: 5.5
+
+huff:
+  circuidad: 1.3              # distancia por calle ≈ distancia recta × circuidad
+  radio_exposicion_m: 120     # flujo que "ve" la vidriera
