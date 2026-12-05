@@ -555,3 +555,75 @@ export function capasLejos(barrios, cargados) {
     }),
   ];
 }
+
+// ---------------------------------------------------------------- base vectorial continua
+// Tiles vectoriales de OpenStreetMap (OpenFreeMap, sin clave): se cargan solos los cuadraditos
+// alrededor de la cámara y se descartan los lejanos. Así las calles, el agua, los parques y los
+// edificios (con su altura de OSM) aparecen en cualquier lugar mientras te movés.
+const ANCHO_VIA = { motorway: 12, trunk: 11, primary: 10, secondary: 8, tertiary: 6, minor: 4.5, service: 3, track: 2, path: 1.5, rail: 2 };
+const PLANOS = new Set(['water', 'park', 'landcover', 'landuse', 'transportation']);
+
+function colorPlano(f) {
+  const p = f.properties;
+  switch (p.layerName) {
+    case 'water': return [92, 140, 190, 255];
+    case 'park': return [...MAQUETA.parque, 255];
+    case 'landcover': return p.class === 'grass' || p.class === 'wood' || p.class === 'farmland' ? [...MAQUETA.parque, 200] : [0, 0, 0, 0];
+    case 'landuse': return p.class === 'residential' || p.class === 'commercial' || p.class === 'retail' ? [...MAQUETA.manzana, 255] : [0, 0, 0, 0];
+    default: return [0, 0, 0, 0];
+  }
+}
+
+export function capaBaseVectorial(zonaConEdificios) {
+  return new deck.MVTLayer({
+    id: 'base-vectorial',
+    data: 'https://tiles.openfreemap.org/planet',
+    minZoom: 12,
+    maxZoom: 14,
+    binary: false,
+    maxCacheSize: 120,
+    loadOptions: { mvt: { layers: ['water', 'park', 'landcover', 'landuse', 'transportation', 'building'] } },
+    zonaConEdificios,
+    updateTriggers: { renderSubLayers: zonaConEdificios },
+    renderSubLayers: (props) => {
+      const feats = props.data || [];
+      const b = zonaConEdificios;
+      const fueraDeZona = (f) => {
+        if (!b) return true;
+        const c = f.geometry.coordinates[0]?.[0] || f.geometry.coordinates[0]?.[0]?.[0];
+        return !c || c[0] < b[0] || c[0] > b[2] || c[1] < b[1] || c[1] > b[3];
+      };
+      return [
+        new deck.GeoJsonLayer({
+          id: props.id + '-plano',
+          data: feats.filter((f) => PLANOS.has(f.properties.layerName)),
+          filled: true,
+          stroked: true,
+          pointType: 'circle',
+          getPointRadius: 0,
+          getFillColor: colorPlano,
+          getLineColor: (f) => (f.properties.layerName === 'transportation' ? (f.properties.class === 'path' ? [210, 200, 180, 200] : [...MAQUETA.calle, 255]) : [0, 0, 0, 0]),
+          lineWidthUnits: 'meters',
+          getLineWidth: (f) => (f.properties.layerName === 'transportation' ? ANCHO_VIA[f.properties.class] || 3 : 0),
+          lineWidthMinPixels: 0,
+          parameters: { depthCompare: 'always' },
+        }),
+        new deck.GeoJsonLayer({
+          id: props.id + '-edificios',
+          data: feats.filter((f) => f.properties.layerName === 'building' && fueraDeZona(f)),
+          extruded: true,
+          filled: true,
+          stroked: false,
+          getElevation: (f) => f.properties.render_height || 6,
+          getFillColor: (f) => {
+            const k = Math.min(1, (f.properties.render_height || 6) / 50);
+            const a = MAQUETA.edificioBajo;
+            const c = MAQUETA.edificioAlto;
+            return [a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k, a[2] + (c[2] - a[2]) * k, 255];
+          },
+          material: { ambient: 0.55, diffuse: 0.55, shininess: 12, specularColor: [40, 40, 40] },
+        }),
+      ];
+    },
+  });
+}

@@ -1,7 +1,7 @@
 // Interfaz: vistas, capas, reloj de simulación, evaluación de esquinas y noticias.
 /* global deck */
 
-import { BASES, COLORES, LOD, capaBase, capasCiudad, capasLejos, capasPais } from './capas.js';
+import { BASES, COLORES, LOD, capaBase, capaBaseVectorial, capasCiudad, capasLejos, capasPais } from './capas.js';
 import {
   prepararEtiquetasCalles, agentesVisibles, agruparNoticias, bloquesEdificios, edificioEn, indiceBusqueda, buscar,
 } from './preparar.js';
@@ -114,6 +114,12 @@ function tooltip({ object, layer }) {
 
 function render() {
   const capas = [capaBase(estado.base)].filter(Boolean);
+  // Base continua por tiles: calles, agua, parques y edificios alrededor de la cámara, en cualquier lugar.
+  const zoomActual = mapa.getViewports?.()[0]?.zoom ?? estado.vs.zoom;
+  if (zoomActual >= 11.8) {
+    const c = estado.vista !== 'pais' ? estado.ciudad : null;
+    capas.push(capaBaseVectorial(c?.bloquesEdificios ? c.cfg.zona.bbox : null));
+  }
   if (estado.vista === 'pais' && estado.pais) {
     capas.push(...capasPais(estado.pais, estado.tiempo, estado.activas.pais, estado.vs.zoom));
   } else if (estado.ciudad) {
@@ -122,7 +128,7 @@ function render() {
     const vista = vp ? { zoom: vp.zoom, limites: vp.getBounds() } : estado.vs;
     if (vp && vp.zoom < LOD.nada) {
       // Lejos del barrio no se dibuja nada pesado: solo los contornos de los barrios.
-      mapa.setProps({ layers: capasLejos(estado.barrios, new Set(estado.regiones.ciudades.map((c) => c.id))) });
+      mapa.setProps({ layers: capas.concat(capasLejos(estado.barrios, new Set(estado.regiones.ciudades.map((c) => c.id)))) });
       return;
     }
     if (vp && vp.zoom >= LOD.edificios - 0.6) cargarEdificios();
@@ -329,16 +335,42 @@ function mostrarFicha(tipo, obj, p) {
 
 // ---------- Cambio automático de barrio al moverse ----------
 let temporizadorZona = null;
+let ultimoBarrioAvisado = null;
+
+function dentroPoligono(lon, lat, anillo) {
+  let adentro = false;
+  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+    const [xi, yi] = anillo[i];
+    const [xj, yj] = anillo[j];
+    if ((yi > lat) !== (yj > lat) && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) adentro = !adentro;
+  }
+  return adentro;
+}
+
+/** Zona bajo el centro de la cámara: primero por polígono oficial de barrio, si no por el recuadro de cada zona. */
+function zonaBajo(lon, lat) {
+  const conDatos = new Map(estado.regiones.ciudades.map((c) => [c.id, c]));
+  const barrio = estado.barrios.find((b) => b.contorno && dentroPoligono(lon, lat, b.contorno));
+  if (barrio) return { id: barrio.id, nombre: barrio.nombre, zona: conDatos.get(barrio.id) };
+  const z = estado.regiones.ciudades.find(({ zona: { bbox: q } }) => lon >= q[0] && lon <= q[2] && lat >= q[1] && lat <= q[3]);
+  return z ? { id: z.id, nombre: z.zona.nombre, zona: z } : null;
+}
+
 function vigilarZona() {
   clearTimeout(temporizadorZona);
   temporizadorZona = setTimeout(() => {
     const vs = estado.vs;
-    if (!estado.regiones || !vs || vs.zoom < 13.2) return;
-    const zona = estado.regiones.ciudades.find(({ zona: { bbox: b } }) => vs.longitude >= b[0] && vs.longitude <= b[2] && vs.latitude >= b[1] && vs.latitude <= b[3]);
-    if (zona && zona.id !== estado.vista && !estado.cambiando) {
-      cambiarVista(zona.id, { volar: false }).then(() => aviso(`Nuevo barrio · ${zona.zona.nombre}${zona.nombre !== 'Buenos Aires' ? ', ' + zona.nombre : ''}`));
+    if (!estado.regiones || !vs || vs.zoom < 12 || estado.cambiando) return;
+    const z = zonaBajo(vs.longitude, vs.latitude);
+    if (!z || z.id === estado.vista) return;
+    if (z.zona) {
+      ultimoBarrioAvisado = z.id;
+      cambiarVista(z.id, { volar: false }).then(() => aviso(`Nuevo barrio · ${z.zona.zona.nombre}${z.zona.nombre !== 'Buenos Aires' ? ', ' + z.zona.nombre : ''}`));
+    } else if (ultimoBarrioAvisado !== z.id) {
+      ultimoBarrioAvisado = z.id;
+      aviso(`${z.nombre} · todavía sin datos, está en la cola de generación`);
     }
-  }, 700);
+  }, 500);
 }
 
 let temporizadorAviso = null;
@@ -421,7 +453,7 @@ function pintarCapas() {
 function pintarAtribucion() {
   const fuentes = estado.vista === 'pais'
     ? 'INDEC Censo 2022 · Vialidad Nacional TMDA · SUBE · Georef · titulares de medios (enlaces a la fuente)'
-    : 'Datos: © colaboradores de OpenStreetMap (ODbL) · GCBA Tejido Urbano · INDEC Censo 2022 · Open-Meteo';
+    : 'Datos: © colaboradores de OpenStreetMap (ODbL) · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © OpenMapTiles · GCBA Tejido Urbano · INDEC Censo 2022 · Open-Meteo';
   $('#atribucion').innerHTML = [BASES[estado.base].atribucion, fuentes].filter(Boolean).join(' · ');
 }
 
@@ -673,6 +705,16 @@ $('#ver-fuentes').addEventListener('click', (e) => {
     let guardada = 'explorar';
     try { guardada = localStorage.getItem('esquina.pestana') || 'explorar'; } catch (_) { /* sin almacenamiento */ }
     abrirPestana(guardada);
+    // Los barrios nuevos que va generando el pipeline aparecen sin recargar la página.
+    setInterval(async () => {
+      const r = await fetch('data/regiones.json', { cache: 'no-store' }).then((x) => x.json()).catch(() => null);
+      if (r && r.ciudades.length !== estado.regiones.ciudades.length) {
+        const nuevos = r.ciudades.length - estado.regiones.ciudades.length;
+        estado.regiones.ciudades = r.ciudades;
+        pintarVistas();
+        if (nuevos > 0) aviso(`${nuevos} ${nuevos === 1 ? 'zona nueva disponible' : 'zonas nuevas disponibles'}`);
+      }
+    }, 5 * 60 * 1000);
     requestAnimationFrame(cuadro);
   } catch (e) {
     cargando('Error: ' + e.message);
