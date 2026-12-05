@@ -599,15 +599,8 @@ async function evaluar(lon, lat) {
       ['Competidores a < 400 m', fmt.format(r.competidores.length)],
       ['Más cercano', cerca[0] ? fmt.format(Math.round(cerca[0].distancia)) + ' m' : '—'],
     ], `Mejor que el ${Math.round(r.indice)} % de las esquinas de la zona para este rubro. La demanda es el flujo simulado de ${modo}; la competencia son los locales reales.`)}
-    <button class="accion" id="btn-isocrona">¿Hasta dónde llego caminando? (5 · 10 · 15 min)</button>
     <h2 style="margin-top:14px">Mejores esquinas de la zona</h2>
     <ul class="lista">${r.mejores.map((m, i) => `<li><button data-i="${i}">Esquina ${i + 1}</button><span>${Math.round(m.indice)}</span></li>`).join('')}</ul>`;
-  $('#btn-isocrona').addEventListener('click', async () => {
-    const iso = await pedir('isocrona', { lon, lat, minutos: 15 });
-    estado.extra.isocrona = iso.puntos;
-    const n = (m) => iso.puntos.filter((x) => x.min <= m).length;
-    $('#btn-isocrona').textContent = `Isócrona: ${fmt.format(n(5))} / ${fmt.format(n(10))} / ${fmt.format(n(15))} nodos a 5 / 10 / 15 min`;
-  });
   $('#resultado').querySelectorAll('button[data-i]').forEach((b) => b.addEventListener('click', () => {
     const m = r.mejores[Number(b.dataset.i)];
     evaluar(m.lon, m.lat);

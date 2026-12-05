@@ -49,7 +49,7 @@ El panel de la izquierda tiene una barra de íconos, una pestaña por tarea:
 | Pestaña | Para qué |
 |---|---|
 | **Explorar** | elegir país o barrio, buscar calles, esquinas, lugares (también por tipo: "shopping", "hospital", "subte") y ver fichas |
-| **Analizar** | potencial comercial de una esquina por rubro e isócrona caminando (5, 10 y 15 min) |
+| **Analizar** | potencial comercial de una esquina por rubro y mejores esquinas del barrio |
 | **Noticias** | pulso del día, términos destacados y notas ubicadas en el mapa |
 | **Capas** | qué se dibuja: edificios, árboles, agentes, lugares, potencial, calor, etc. |
 | **Datos** | cuándo se actualizó cada fuente, el reporte de calidad y las fuentes |
@@ -223,14 +223,14 @@ Después corré `vivo` para traer sus noticias y su clima, y aparece solo en el 
 
 ## Qué más se puede hacer con el simulador
 
-Ya hecho: potencial por esquina (Huff), isócronas caminando, fichas de edificios y locales, noticias geolocalizadas y clima.
+Ya hecho: potencial por esquina (Huff), fichas de edificios y locales, buscador de direcciones, noticias geolocalizadas y clima.
 
 Lo que permite la base actual, ordenado por impacto y esfuerzo:
 
 | Idea | Qué responde | Con qué datos |
 |---|---|---|
 | **Escenarios "¿y si…?"** | ¿qué pasa con el flujo si se peatonaliza una calle, se corta una avenida o abre una estación? | grafo de calles + re-simulación en el Worker |
-| **Ciudad de 15 minutos** | ¿cuántos servicios (farmacia, escuela, plaza, transporte, salud) hay a 15 min caminando de cada esquina? | isócronas + lugares + comercios |
+| **Ciudad de 15 minutos** | ¿cuántos servicios (farmacia, escuela, plaza, transporte, salud) hay a 15 min caminando de cada esquina? | ruteo peatonal + lugares + comercios |
 | **Comparar dos esquinas** | ¿esta o aquella, para mi rubro? | evaluador actual, lado a lado |
 | **Sol y sombra por hora** | ¿qué vereda tiene sol al mediodía (gastronomía, terrazas)? | alturas reales + sombras de deck.gl |
 | **Precio vs. flujo** | ¿dónde el alquiler es barato para el flujo que tiene? | terrenos y locales en oferta (GCBA) |

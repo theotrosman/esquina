@@ -4,8 +4,6 @@
 import { simularZona } from '../motor/agentes.js';
 import { particulasRutas, viajesGravedad } from '../motor/nacional.js';
 import { crearEvaluador } from '../motor/potencial.js';
-import { crearIndice } from '../motor/grafo.js';
-import { tiemposDesde } from '../motor/ruteo.js';
 
 const DATA = new URL('../data/', import.meta.url);
 const leer = (ruta) => fetch(new URL(ruta, DATA)).then((r) => {
@@ -141,18 +139,6 @@ const manejadores = {
       candidatos: evaluador.candidatos.map((c) => ({ p: [c.lon, c.lat], indice: c.indice })),
       competidores: evaluador.competidores,
     };
-  },
-
-  /** Isócrona caminando: minutos hasta cada nodo de la red peatonal, desde (lon, lat). */
-  async isocrona({ lon, lat, minutos = 15 }) {
-    if (!ciudad) throw new Error('Primero hay que simular una ciudad');
-    const g = ciudad.sim.grafos.peaton;
-    ciudad.cercano ||= crearIndice(g);
-    const origen = ciudad.cercano(lon, lat);
-    const t = tiemposDesde(g, origen, minutos * 60);
-    const puntos = [];
-    for (const [nodo, seg] of t) puntos.push({ p: [g.lon[nodo], g.lat[nodo]], min: seg / 60 });
-    return { puntos, minutos };
   },
 
   async evaluar({ lon, lat }) {

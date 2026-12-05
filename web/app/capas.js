@@ -220,19 +220,6 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
     }
   }
   if (activas.arboles && e.arboles.length && z >= LOD.arboles) capas.push(capaArboles(z >= 16.8 ? e.arboles : (e.arbolesMitad ||= e.arboles.filter((_, i) => i % 2 === 0))));
-  if (extra.isocrona) {
-    const colores = [[79, 209, 197], [242, 177, 52], [255, 90, 122]];
-    capas.push(new ScatterplotLayer({
-      id: 'isocrona',
-      data: extra.isocrona,
-      getPosition: (x) => x.p,
-      getRadius: 7,
-      radiusUnits: 'meters',
-      radiusMinPixels: 2,
-      getFillColor: (x) => [...colores[Math.min(2, Math.floor(x.min / 5))], 200],
-      parameters: { depthCompare: 'always' },
-    }));
-  }
   if (activas.calor) {
     capas.push(new HeatmapLayer({
       id: 'calor',

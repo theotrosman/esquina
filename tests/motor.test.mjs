@@ -138,8 +138,7 @@ test('nacional: partículas proporcionales a TMDA × largo y gravedad ordenada',
 const DATA = new URL('../web/data/', import.meta.url);
 test('datos reales de Buenos Aires (si están generados): la simulación corre en tiempo razonable', { skip: !existsSync(new URL('buenos-aires/calles.json', DATA)) }, () => {
   const leer = (p) => JSON.parse(readFileSync(new URL(p, DATA)));
-  const regiones = leer('regiones.json');
-  const cfg = regiones.ciudades.find((c) => c.id === 'buenos-aires');
+  const cfg = leer('buenos-aires/config.json');
   const t0 = performance.now();
   const sim = simularZona({
     calles: leer('buenos-aires/calles.json').calles,

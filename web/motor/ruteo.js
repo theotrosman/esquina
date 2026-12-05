@@ -84,25 +84,3 @@ export function crearRuteador(grafo) {
   };
 }
 
-/**
- * Tiempo de viaje (s) desde `origen` a todos los nodos alcanzables en menos de `maxCosto` segundos.
- * Devuelve un Map nodo → segundos. Sirve para isócronas ("¿hasta dónde llego en 15 minutos?").
- */
-export function tiemposDesde(grafo, origen, maxCosto) {
-  const t = new Map([[origen, 0]]);
-  const abiertos = new Monticulo();
-  abiertos.push(0, origen);
-  while (!abiertos.vacio) {
-    const u = abiertos.pop();
-    const tu = t.get(u);
-    for (let e = grafo.inicio[u]; e < grafo.inicio[u + 1]; e++) {
-      const v = grafo.destino[e];
-      const nuevo = tu + grafo.costo[e];
-      if (nuevo <= maxCosto && (!t.has(v) || nuevo < t.get(v))) {
-        t.set(v, nuevo);
-        abiertos.push(nuevo, v);
-      }
-    }
-  }
-  return t;
-}
