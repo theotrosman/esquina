@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 10:39 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 10:49 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T10:39Z |
+| ciudades | 2026-12-05T10:49Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -53,6 +53,9 @@ Generado automáticamente el **2026-12-05 10:39 UTC** por `python -m esquina_pip
 | Barrio 5 de Mayo | 243 | 173 | 20 | 0 | 9 | 0 |
 | Barrio Aeropuerto | 162 | 164 | 2 | 0 | 3 | 0 |
 | Barrio El Carmen (Oeste) | 162 | 2 | 1 | 0 | 0 | 0 |
+| Barrio El Dique | 218 | 424 | 27 | 0 | 23 | 1 |
+| Barrio El Mondongo | 467 | 294 | 211 | 0 | 46 | 5 |
+| Barrio Hipódromo | 486 | 210 | 252 | 0 | 21 | 0 |
 | Barrio Las Malvinas | 206 | 1010 | 48 | 0 | 3 | 0 |
 | Barrio Monasterio | 414 | 51 | 20 | 0 | 5 | 0 |
 | Barrio Nautico | 181 | 230 | 6 | 0 | 6 | 1 |
