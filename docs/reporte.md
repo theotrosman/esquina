@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 14:00 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 14:10 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T14:00Z |
+| ciudades | 2026-12-05T14:10Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -206,6 +206,9 @@ Generado automáticamente el **2026-12-05 14:00 UTC** por `python -m esquina_pip
 | Vicente Lopez y Planes | 514 | 187 | 17 | 0 | 16 | 0 |
 | Centro de Rosario | 1276 | 684 | 260 | 0 | 88 | 9 |
 | El Colmenar | 329 | 87 | 5 | 0 | 5 | 0 |
+| Las Piedritas | 182 | 75 | 6 | 0 | 3 | 0 |
+| Lomas de Tafí | 309 | 67 | 7 | 0 | 5 | 0 |
+| Villa Mariano Moreno | 223 | 65 | 21 | 0 | 5 | 0 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
 | Agronomia | 696 | 18904 | 375 | 89 | 39 | 6 |
 | Almagro | 628 | 35843 | 791 | 402 | 117 | 18 |
@@ -257,7 +260,7 @@ Generado automáticamente el **2026-12-05 14:00 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **626** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **622** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
