@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 11:34 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 11:42 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T11:34Z |
+| ciudades | 2026-12-05T11:42Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -76,8 +76,11 @@ Generado automáticamente el **2026-12-05 11:34 UTC** por `python -m esquina_pip
 | Villa Porteña | 282 | 23 | 6 | 0 | 4 | 0 |
 | Villa Progreso | 282 | 73 | 15 | 0 | 3 | 0 |
 | Villa San Carlos | 234 | 54 | 5 | 0 | 6 | 0 |
+| Autódromo | 84 | 4 | 2 | 0 | 4 | 0 |
 | Divino Rostro | 249 | 220 | 231 | 0 | 22 | 0 |
+| El Jardín de Stella Maris | 345 | 944 | 146 | 0 | 11 | 0 |
 | General Belgrano | 149 | 5 | 2 | 0 | 10 | 0 |
+| Jardín de Peralta Ramos | 347 | 1241 | 160 | 0 | 13 | 0 |
 | José Hernández | 195 | 46 | 5 | 0 | 11 | 0 |
 | Lomas de Stella Maris | 734 | 390 | 231 | 0 | 39 | 1 |
 | Los Troncos | 667 | 308 | 194 | 0 | 35 | 1 |
