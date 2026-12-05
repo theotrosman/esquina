@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 04:00 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 04:03 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T04:00Z |
+| ciudades | 2026-12-05T04:03Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -65,6 +65,7 @@ Generado automáticamente el **2026-12-05 04:00 UTC** por `python -m esquina_pip
 | Villa Crespo | 993 | 36391 | 1229 | 465 | 98 | 16 |
 | Villa Del Parque | 657 | 35805 | 633 | 180 | 43 | 3 |
 | Villa Devoto | 1734 | 39666 | 868 | 173 | 82 | 6 |
+| Villa Gral. Mitre | 431 | 23653 | 444 | 149 | 32 | 3 |
 
 ## Noticias
 
