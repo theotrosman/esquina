@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 12:28 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 12:37 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T12:28Z |
+| ciudades | 2026-12-05T12:37Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -78,6 +78,7 @@ Generado automáticamente el **2026-12-05 12:28 UTC** por `python -m esquina_pip
 | Villa San Carlos | 234 | 54 | 5 | 0 | 6 | 0 |
 | Autódromo | 84 | 4 | 2 | 0 | 4 | 0 |
 | Chauvin | 392 | 156 | 263 | 0 | 30 | 0 |
+| Constitución | 252 | 143 | 89 | 0 | 11 | 0 |
 | Divino Rostro | 249 | 220 | 231 | 0 | 22 | 0 |
 | Don Bosco | 341 | 76 | 103 | 0 | 19 | 0 |
 | El Jardín de Stella Maris | 345 | 944 | 146 | 0 | 11 | 0 |
@@ -99,6 +100,7 @@ Generado automáticamente el **2026-12-05 12:28 UTC** por `python -m esquina_pip
 | Santa Celina | 211 | 122 | 14 | 0 | 9 | 0 |
 | Sarmiento | 383 | 76 | 86 | 0 | 19 | 0 |
 | Villa Primera | 247 | 48 | 35 | 0 | 8 | 0 |
+| Centro de Mar del Plata | 1242 | 395 | 358 | 0 | 90 | 1 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
 | Barrio La Dorotea | 124 | 136 | 2 | 0 | 1 | 0 |
@@ -156,6 +158,7 @@ Generado automáticamente el **2026-12-05 12:28 UTC** por `python -m esquina_pip
 | Villa Hipódromo | 582 | 432 | 300 | 0 | 47 | 0 |
 | Villa Marini | 738 | 150 | 112 | 0 | 50 | 0 |
 | Centro de Mendoza | 829 | 389 | 1399 | 0 | 158 | 7 |
+| La Almudena | 81 | 3 | 1 | 0 | 1 | 0 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
 | Alberdi | 570 | 337 | 58 | 0 | 22 | 1 |
@@ -236,7 +239,7 @@ Generado automáticamente el **2026-12-05 12:28 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **640** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **637** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
