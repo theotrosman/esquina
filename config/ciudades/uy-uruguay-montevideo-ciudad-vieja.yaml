@@ -1,0 +1,159 @@
+# Generado por `python -m esquina_pipeline argentina|limitrofes`. Editalo libremente.
+id: uy-uruguay-montevideo-ciudad-vieja
+nombre: Montevideo
+pais: argentina
+zona:
+  nombre: Ciudad Vieja
+  bbox:
+  - -56.218
+  - -34.9163
+  - -56.1939
+  - -34.8964
+vista:
+  zoom: 15.2
+  pitch: 45
+osm:
+  servidores:
+  - https://maps.mail.ru/osm/tools/overpass/api/interpreter
+  - https://overpass-api.de/api/interpreter
+  - https://overpass.kumi.systems/api/interpreter
+  tipos_calle:
+  - motorway
+  - trunk
+  - primary
+  - secondary
+  - tertiary
+  - unclassified
+  - residential
+  - living_street
+  - pedestrian
+  - footway
+  licencia: ODbL — © colaboradores de OpenStreetMap
+edificios:
+  fuente: osm
+noticias:
+  alias:
+  - Ciudad Vieja
+  - Montevideo
+  excluir: []
+  descartar_si:
+  - Chile
+  - Santiago de Chile
+  - Providencia
+  - Baquedano
+  - Sicilia
+  - Italia
+  - Mallorca
+  consultas_google_news:
+  - Ciudad Vieja provincia de Buenos Aires
+  - Montevideo provincia de Buenos Aires
+  feeds:
+  - nombre: Clarín Ciudades
+    url: https://www.clarin.com/rss/ciudades/
+  - nombre: La Nación Sociedad
+    url: https://www.lanacion.com.ar/arc/outboundfeeds/rss/category/sociedad/?outputType=xml
+  ventana_dias: 30
+clima:
+  factor_peatones_lluvia: 0.6
+rubros:
+- id: cafe
+  nombre: Café
+  modo: peaton
+  osm:
+    amenity:
+    - cafe
+  habilitaciones:
+  - cafe
+  - bar
+  - confiteria
+  - bebidas
+  alpha: 1.0
+  beta: 2.0
+- id: farmacia
+  nombre: Farmacia
+  modo: peaton
+  osm:
+    amenity:
+    - pharmacy
+  habilitaciones:
+  - farmacia
+  alpha: 1.0
+  beta: 1.6
+- id: kiosco
+  nombre: Kiosco / almacén
+  modo: peaton
+  osm:
+    shop:
+    - kiosk
+    - convenience
+    - supermarket
+  habilitaciones:
+  - kiosco
+  - almacen
+  - autoservicio
+  - maxikiosco
+  - golosinas
+  - supermercado
+  alpha: 1.0
+  beta: 2.4
+- id: gastronomia
+  nombre: Restaurante / comida rápida
+  modo: peaton
+  osm:
+    amenity:
+    - restaurant
+    - fast_food
+  habilitaciones:
+  - restaurante
+  - rotiseria
+  - pizzeria
+  - parrilla
+  - casa de comidas
+  - elaboracion de comidas
+  alpha: 1.0
+  beta: 1.8
+- id: indumentaria
+  nombre: Indumentaria y calzado
+  modo: peaton
+  osm:
+    shop:
+    - clothes
+    - shoes
+  habilitaciones:
+  - prendas de vestir
+  - ropa
+  - calzado
+  - indumentaria
+  - zapateria
+  - marroquineria
+  alpha: 1.0
+  beta: 1.4
+- id: estacion_servicio
+  nombre: Estación de servicio
+  modo: auto
+  osm:
+    amenity:
+    - fuel
+  habilitaciones:
+  - estacion de servicio
+  - combustible
+  alpha: 1.0
+  beta: 1.0
+simulacion:
+  semilla: 42
+  ventana_s: 900
+  hora_inicio: 08:00
+  peatones: 9000
+  autos: 2400
+  salidas_por_linea_colectivo: 3
+  distancia_max_peaton_m: 1400
+  peso_estaciones: 0.3
+  velocidad_mps:
+    peaton: 1.35
+    auto: 7.0
+    avenida: 11.0
+    colectivo: 5.5
+huff:
+  circuidad: 1.3
+  radio_exposicion_m: 120
+grupo: Uruguay

@@ -1,14 +1,14 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 02:41 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 03:01 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
 | ciudades | 2026-12-05T02:41Z |
-| clima | 2026-12-05T02:14Z |
-| noticias | 2026-12-05T02:14Z |
+| clima | 2026-12-05T02:41Z |
+| noticias | 2026-12-05T02:41Z |
 
 ## Controles de calidad
 
@@ -35,7 +35,7 @@ Generado automáticamente el **2026-12-05 02:41 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **538** notas desde 2026-11-05; **309** en las últimas 24 h.
+- En el historial: **538** notas desde 2026-11-05; **308** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
