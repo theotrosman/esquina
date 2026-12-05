@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 05:51 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 05:58 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T05:50Z |
+| ciudades | 2026-12-05T05:58Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -52,10 +52,12 @@ Generado automáticamente el **2026-12-05 05:51 UTC** por `python -m esquina_pip
 | Centro de Olivos | 670 | 427 | 340 | 0 | 29 | 1 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Barrio La Dorotea | 124 | 136 | 2 | 0 | 1 | 0 |
+| Benjamín Matienzo | 487 | 1249 | 30 | 0 | 8 | 0 |
 | Centro | 1037 | 1070 | 691 | 0 | 103 | 16 |
 | Cofico | 680 | 424 | 378 | 0 | 36 | 0 |
 | Colinas del Cerro | 693 | 140 | 10 | 0 | 35 | 1 |
 | General Bustos | 363 | 268 | 178 | 0 | 16 | 1 |
+| Güemes | 844 | 1132 | 509 | 0 | 96 | 13 |
 | Iponá | 662 | 219 | 115 | 0 | 49 | 1 |
 | La France | 529 | 52 | 93 | 0 | 32 | 0 |
 | Las Magnolias | 578 | 59 | 79 | 0 | 21 | 0 |
@@ -68,6 +70,7 @@ Generado automáticamente el **2026-12-05 05:51 UTC** por `python -m esquina_pip
 | Santa Cecilia | 704 | 41 | 33 | 0 | 16 | 0 |
 | Urca | 492 | 106 | 22 | 0 | 29 | 0 |
 | Villa Cabrera | 585 | 53 | 90 | 0 | 25 | 0 |
+| Villa El Libertador | 475 | 29 | 8 | 0 | 4 | 0 |
 | Villa Unión | 255 | 392 | 0 | 0 | 8 | 0 |
 | Zepa A | 158 | 121 | 2 | 0 | 0 | 0 |
 | Zepa B | 128 | 123 | 4 | 0 | 0 | 0 |
