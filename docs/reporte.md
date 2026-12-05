@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 05:42 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 05:51 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T05:42Z |
+| ciudades | 2026-12-05T05:50Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -61,10 +61,13 @@ Generado automáticamente el **2026-12-05 05:42 UTC** por `python -m esquina_pip
 | Las Magnolias | 578 | 59 | 79 | 0 | 21 | 0 |
 | Los Artesanos | 451 | 45 | 10 | 0 | 11 | 1 |
 | Nuestro Hogar II | 108 | 121 | 2 | 0 | 0 | 0 |
+| Nueva Córdoba | 1107 | 917 | 645 | 0 | 132 | 19 |
 | Padre Claret | 649 | 59 | 20 | 0 | 19 | 0 |
+| Quinta Santa Ana | 565 | 1052 | 272 | 0 | 47 | 3 |
 | San Fernando | 713 | 205 | 101 | 0 | 36 | 1 |
 | Santa Cecilia | 704 | 41 | 33 | 0 | 16 | 0 |
 | Urca | 492 | 106 | 22 | 0 | 29 | 0 |
+| Villa Cabrera | 585 | 53 | 90 | 0 | 25 | 0 |
 | Villa Unión | 255 | 392 | 0 | 0 | 8 | 0 |
 | Zepa A | 158 | 121 | 2 | 0 | 0 | 0 |
 | Zepa B | 128 | 123 | 4 | 0 | 0 | 0 |
