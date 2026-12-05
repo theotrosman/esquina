@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 18:48 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 18:59 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T18:47Z |
+| ciudades | 2026-12-05T18:59Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -255,6 +255,9 @@ Generado automáticamente el **2026-12-05 18:48 UTC** por `python -m esquina_pip
 | Barranquitas | 650 | 152 | 178 | 0 | 42 | 1 |
 | Bernardino Rivadavia | 366 | 53 | 14 | 0 | 13 | 0 |
 | Cabaña Leiva | 243 | 23 | 14 | 0 | 6 | 0 |
+| Ceferino Namuncurá | 352 | 77 | 72 | 0 | 7 | 0 |
+| Centenario | 330 | 95 | 22 | 0 | 29 | 4 |
+| Central Guadalupe | 361 | 160 | 31 | 0 | 11 | 1 |
 | San Gerónimo | 292 | 94 | 19 | 0 | 11 | 3 |
 | Vuelta del Paraguayo | 209 | 86 | 28 | 0 | 13 | 0 |
 | Ampliacion Barrio Belgrano | 51 | 8 | 1 | 0 | 0 | 0 |
