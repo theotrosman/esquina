@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 12:19 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 12:28 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T12:19Z |
+| ciudades | 2026-12-05T12:28Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -81,6 +81,7 @@ Generado automáticamente el **2026-12-05 12:19 UTC** por `python -m esquina_pip
 | Divino Rostro | 249 | 220 | 231 | 0 | 22 | 0 |
 | Don Bosco | 341 | 76 | 103 | 0 | 19 | 0 |
 | El Jardín de Stella Maris | 345 | 944 | 146 | 0 | 11 | 0 |
+| Estación Norte | 350 | 82 | 78 | 0 | 18 | 0 |
 | General Belgrano | 149 | 5 | 2 | 0 | 10 | 0 |
 | Jardín de Peralta Ramos | 347 | 1241 | 160 | 0 | 13 | 0 |
 | José Hernández | 195 | 46 | 5 | 0 | 11 | 0 |
@@ -96,6 +97,8 @@ Generado automáticamente el **2026-12-05 12:19 UTC** por `python -m esquina_pip
 | San Carlos | 213 | 442 | 218 | 0 | 22 | 0 |
 | San José | 314 | 346 | 141 | 0 | 28 | 3 |
 | Santa Celina | 211 | 122 | 14 | 0 | 9 | 0 |
+| Sarmiento | 383 | 76 | 86 | 0 | 19 | 0 |
+| Villa Primera | 247 | 48 | 35 | 0 | 8 | 0 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
 | Barrio La Dorotea | 124 | 136 | 2 | 0 | 1 | 0 |
@@ -233,7 +236,7 @@ Generado automáticamente el **2026-12-05 12:19 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **538** notas desde 2026-11-05; **301** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **640** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
