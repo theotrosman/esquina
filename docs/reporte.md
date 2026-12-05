@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 06:56 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 07:05 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T06:56Z |
+| ciudades | 2026-12-05T07:05Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -80,7 +80,10 @@ Generado automáticamente el **2026-12-05 06:56 UTC** por `python -m esquina_pip
 | Zepa A | 158 | 121 | 2 | 0 | 0 | 0 |
 | Zepa B | 128 | 123 | 4 | 0 | 0 | 0 |
 | Centro de Córdoba | 1293 | 1536 | 915 | 0 | 134 | 0 |
+| 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
+| Alberdi | 570 | 337 | 58 | 0 | 22 | 1 |
 | Cabin 9 | 220 | 595 | 7 | 0 | 5 | 0 |
+| Fisherton | 425 | 681 | 25 | 0 | 15 | 0 |
 | Presidente Roque Saenz Peña | 474 | 330 | 39 | 0 | 27 | 1 |
 | Tio Rolo | 179 | 376 | 5 | 0 | 7 | 0 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
