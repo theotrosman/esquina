@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 05:58 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 06:19 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T05:58Z |
+| ciudades | 2026-12-05T06:19Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -51,9 +51,11 @@ Generado automáticamente el **2026-12-05 05:58 UTC** por `python -m esquina_pip
 | Centro de Caseros | 545 | 234 | 190 | 0 | 49 | 1 |
 | Centro de Olivos | 670 | 427 | 340 | 0 | 29 | 1 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
+| Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
 | Barrio La Dorotea | 124 | 136 | 2 | 0 | 1 | 0 |
 | Benjamín Matienzo | 487 | 1249 | 30 | 0 | 8 | 0 |
 | Centro | 1037 | 1070 | 691 | 0 | 103 | 16 |
+| Cerro de las Rosas | 500 | 98 | 41 | 0 | 29 | 1 |
 | Cofico | 680 | 424 | 378 | 0 | 36 | 0 |
 | Colinas del Cerro | 693 | 140 | 10 | 0 | 35 | 1 |
 | General Bustos | 363 | 268 | 178 | 0 | 16 | 1 |
@@ -62,6 +64,7 @@ Generado automáticamente el **2026-12-05 05:58 UTC** por `python -m esquina_pip
 | La France | 529 | 52 | 93 | 0 | 32 | 0 |
 | Las Magnolias | 578 | 59 | 79 | 0 | 21 | 0 |
 | Los Artesanos | 451 | 45 | 10 | 0 | 11 | 1 |
+| Los Plátanos | 518 | 32 | 27 | 0 | 12 | 0 |
 | Nuestro Hogar II | 108 | 121 | 2 | 0 | 0 | 0 |
 | Nueva Córdoba | 1107 | 917 | 645 | 0 | 132 | 19 |
 | Padre Claret | 649 | 59 | 20 | 0 | 19 | 0 |
