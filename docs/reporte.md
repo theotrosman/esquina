@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 11:42 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 11:50 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T11:42Z |
+| ciudades | 2026-12-05T11:50Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -82,11 +82,14 @@ Generado automáticamente el **2026-12-05 11:42 UTC** por `python -m esquina_pip
 | General Belgrano | 149 | 5 | 2 | 0 | 10 | 0 |
 | Jardín de Peralta Ramos | 347 | 1241 | 160 | 0 | 13 | 0 |
 | José Hernández | 195 | 46 | 5 | 0 | 11 | 0 |
+| Leandro N. Alem | 620 | 345 | 134 | 0 | 21 | 0 |
 | Lomas de Stella Maris | 734 | 390 | 231 | 0 | 39 | 1 |
 | Los Troncos | 667 | 308 | 194 | 0 | 35 | 1 |
 | Parque Palermo | 87 | 15 | 4 | 0 | 6 | 0 |
 | Pinos de Anchorena | 280 | 459 | 124 | 0 | 26 | 2 |
+| Playa Grande | 566 | 347 | 194 | 0 | 22 | 0 |
 | Primera Junta | 263 | 322 | 199 | 0 | 20 | 0 |
+| Santa Celina | 211 | 122 | 14 | 0 | 9 | 0 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
 | Barrio La Dorotea | 124 | 136 | 2 | 0 | 1 | 0 |
