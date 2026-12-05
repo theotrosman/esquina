@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 05:05 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 05:12 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T05:05Z |
+| ciudades | 2026-12-05T05:12Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -51,7 +51,10 @@ Generado automáticamente el **2026-12-05 05:05 UTC** por `python -m esquina_pip
 | Centro de Caseros | 545 | 234 | 190 | 0 | 49 | 1 |
 | Centro de Olivos | 670 | 427 | 340 | 0 | 29 | 1 |
 | Iponá | 662 | 219 | 115 | 0 | 49 | 1 |
+| La France | 529 | 52 | 93 | 0 | 32 | 0 |
+| Los Artesanos | 451 | 45 | 10 | 0 | 11 | 1 |
 | San Fernando | 713 | 205 | 101 | 0 | 36 | 1 |
+| Santa Cecilia | 704 | 41 | 33 | 0 | 16 | 0 |
 | Urca | 492 | 106 | 22 | 0 | 29 | 0 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
 | Agronomia | 696 | 18904 | 375 | 89 | 39 | 6 |
