@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 14:27 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 14:37 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T14:27Z |
+| ciudades | 2026-12-05T14:36Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -206,10 +206,13 @@ Generado automáticamente el **2026-12-05 14:27 UTC** por `python -m esquina_pip
 | Vicente Lopez y Planes | 514 | 187 | 17 | 0 | 16 | 0 |
 | Centro de Rosario | 1276 | 684 | 260 | 0 | 88 | 9 |
 | Ampliacion Barrio Belgrano | 51 | 8 | 1 | 0 | 0 | 0 |
+| Barrio Victoria | 66 | 155 | 1 | 0 | 2 | 0 |
+| Bernel | 306 | 33 | 30 | 0 | 9 | 0 |
 | El Colmenar | 329 | 87 | 5 | 0 | 5 | 0 |
 | Las Piedritas | 182 | 75 | 6 | 0 | 3 | 0 |
 | Lomas de Tafí | 309 | 67 | 7 | 0 | 5 | 0 |
 | Pacará Pintado | 43 | 132 | 0 | 0 | 0 | 0 |
+| Pozo de Alto | 67 | 42 | 0 | 0 | 0 | 0 |
 | Villa Las Flores | 228 | 54 | 4 | 0 | 5 | 0 |
 | Villa Mariano Moreno | 223 | 65 | 21 | 0 | 5 | 0 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
@@ -263,7 +266,7 @@ Generado automáticamente el **2026-12-05 14:27 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **622** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **619** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
