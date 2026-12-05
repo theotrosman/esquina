@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 03:36 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 03:43 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T03:35Z |
+| ciudades | 2026-12-05T03:43Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -48,6 +48,11 @@ Generado automáticamente el **2026-12-05 03:36 UTC** por `python -m esquina_pip
 | Monte Castro | 655 | 33310 | 613 | 189 | 42 | 3 |
 | Nueva Pompeya | 1686 | 29686 | 408 | 180 | 99 | 19 |
 | Nuñez | 1622 | 24814 | 1490 | 179 | 105 | 18 |
+| Parque Avellaneda | 1471 | 34271 | 380 | 221 | 54 | 5 |
+| Parque Chacabuco | 1179 | 35397 | 298 | 191 | 69 | 11 |
+| Parque Chas | 308 | 12889 | 312 | 74 | 20 | 5 |
+| Parque Patricios | 870 | 18348 | 293 | 125 | 65 | 23 |
+| Paternal | 567 | 14136 | 182 | 101 | 33 | 5 |
 | Recoleta | 2279 | 43382 | 3037 | 468 | 651 | 233 |
 | San Nicolas | 1209 | 17909 | 1258 | 432 | 255 | 69 |
 
