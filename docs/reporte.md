@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 10:04 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 10:14 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T10:04Z |
+| ciudades | 2026-12-05T10:14Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -56,7 +56,10 @@ Generado automáticamente el **2026-12-05 10:04 UTC** por `python -m esquina_pip
 | Barrio Monasterio | 414 | 51 | 20 | 0 | 5 | 0 |
 | Barrio Universitario | 270 | 470 | 37 | 0 | 31 | 3 |
 | El Retiro | 242 | 119 | 90 | 0 | 2 | 0 |
+| Gambier | 274 | 216 | 161 | 0 | 10 | 1 |
 | Las Quintas | 209 | 306 | 44 | 0 | 3 | 0 |
+| Rufino de Elizalde | 328 | 168 | 26 | 0 | 7 | 0 |
+| Villa Argüello | 276 | 507 | 79 | 0 | 30 | 2 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
 | Barrio La Dorotea | 124 | 136 | 2 | 0 | 1 | 0 |
