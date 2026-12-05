@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 03:43 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 03:46 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T03:43Z |
+| ciudades | 2026-12-05T03:46Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -53,7 +53,9 @@ Generado automáticamente el **2026-12-05 03:43 UTC** por `python -m esquina_pip
 | Parque Chas | 308 | 12889 | 312 | 74 | 20 | 5 |
 | Parque Patricios | 870 | 18348 | 293 | 125 | 65 | 23 |
 | Paternal | 567 | 14136 | 182 | 101 | 33 | 5 |
+| Puerto Madero | 1488 | 1839 | 228 | 26 | 85 | 23 |
 | Recoleta | 2279 | 43382 | 3037 | 468 | 651 | 233 |
+| Retiro | 1737 | 0 | 0 | 0 | 0 | 0 |
 | San Nicolas | 1209 | 17909 | 1258 | 432 | 255 | 69 |
 
 ## Noticias
