@@ -3,7 +3,9 @@
 Lista viva de lo que falta, ordenada por prioridad. Si tomás algo, abrí un issue para no pisarse.
 
 ## Rendimiento y render
-- [ ] **Detalle de varias zonas a la vez.** Hoy los tiles vectoriales de OpenFreeMap dan continuidad en todos lados (calles, agua, parques y edificios con su altura de OSM), pero el detalle propio (Tejido Urbano, árboles del censo, locales, agentes) se dibuja solo en la zona activa. Falta cargar el detalle estático de las zonas vecinas visibles (caché LRU de unas 6) y simular agentes solo en la activa.
+- [x] Detalle de varias zonas a la vez: se dibujan las 4 zonas más cercanas a la cámara (2 en modo liviano), con gente en las 2 más cercanas. Caché LRU en el worker y en la página.
+- [ ] Pasar el armado de `bloquesEdificios` al worker: hoy corre en el hilo principal cuando llega una zona y produce un tirón de 1 o 2 segundos.
+- [ ] Bajar el costo de los edificios con muchos barrios en pantalla: fusionar bloques o usar tiles de edificios propios.
 - [ ] **Medir la fluidez en máquinas modestas** (notebook sin placa de video, celular) y ajustar los umbrales de `LOD` en `web/app/capas.js`.
 - [ ] **Tiles propios** (PMTiles) con edificios, árboles y locales de todo el país, para no depender de un JSON por zona.
 - [ ] Mover `web/data` a un almacenamiento de objetos (por ejemplo Cloudflare R2) cuando pase de unos GB.

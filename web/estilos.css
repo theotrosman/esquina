@@ -56,15 +56,19 @@ html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--tex
 a { color: inherit; }
 button, select, input { font: inherit; color: inherit; }
 
-/* ------------------------------------------------------------------ mapa: el océano se mueve despacio */
-#mapa {
-  position: fixed; inset: 0;
-  background: linear-gradient(120deg, var(--oceano-1), var(--oceano-2), var(--oceano-1), var(--oceano-2));
-  background-size: 400% 400%;
-  animation: olas 38s ease-in-out infinite;
+/* ------------------------------------------------------------------ mapa: el océano se mueve despacio
+   El movimiento es un `transform` de una capa propia (lo resuelve la placa de video, sin repintar);
+   se frena en la ciudad, donde casi no se ve. */
+#mapa { position: fixed; inset: 0; overflow: hidden; background: var(--oceano-1); }
+#mapa::before {
+  content: ''; position: absolute; inset: -50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 30% 40%, var(--oceano-2), transparent 55%),
+              radial-gradient(ellipse at 70% 65%, var(--oceano-2), transparent 50%), var(--oceano-1);
+  will-change: transform; animation: olas 40s ease-in-out infinite alternate;
 }
-@keyframes olas { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-@media (prefers-reduced-motion: reduce) { #mapa { animation: none; } }
+#mapa.quieto::before { animation-play-state: paused; }
+@keyframes olas { from { transform: translate3d(-6%, -3%, 0) rotate(0deg); } to { transform: translate3d(6%, 4%, 0) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { #mapa::before { animation: none; } }
 
 /* ------------------------------------------------------------------ barra de íconos */
 #rail {

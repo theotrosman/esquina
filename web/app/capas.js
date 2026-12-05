@@ -49,6 +49,7 @@ export const PLANO = { depthWriteEnabled: false, depthCompare: 'always' };
 export const LOD = {
   nada: 12.3,            // más lejos que esto, en vista barrio no se dibuja nada (solo el contorno)
   edificios: 14.2,
+  edificiosVecinas: 15.3, // en las zonas vecinas, los edificios propios aparecen más cerca
   lugares: 14.6,         // puntos de lugares importantes
   etiquetasAvenidas: 15.6,
   etiquetasLugares: 16.0,
@@ -220,7 +221,7 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
     }),
   ];
 
-  if (activas.edificios && d.bloquesEdificios && z >= LOD.edificios) {
+  if (activas.edificios && d.bloquesEdificios && z >= (vista.vecina ? LOD.edificiosVecinas : LOD.edificios)) {
     for (const b of d.bloquesEdificios) {
       if (!vista.limites || !cruza(b.bbox, vista.limites)) continue;
       capas.push(capaEdificios('edificios-' + b.id, b.edificios, z));
@@ -583,7 +584,8 @@ function colorPlano(f) {
   }
 }
 
-export function capaBaseVectorial(zonaConEdificios) {
+export function capaBaseVectorial(zonasConEdificios = []) {
+  const clave = zonasConEdificios.map((b) => b.join(',')).join('|');
   return new deck.MVTLayer({
     id: 'base-vectorial',
     data: 'https://tiles.openfreemap.org/planet',
@@ -595,15 +597,16 @@ export function capaBaseVectorial(zonaConEdificios) {
     binary: false,
     maxCacheSize: 80,
     loadOptions: { mvt: { layers: ['water', 'park', 'landcover', 'landuse', 'transportation', 'building'] } },
-    zonaConEdificios,
-    updateTriggers: { renderSubLayers: zonaConEdificios },
+    clave,
+    updateTriggers: { renderSubLayers: clave },
     renderSubLayers: (props) => {
       const feats = props.data || [];
-      const b = zonaConEdificios;
+      // Edificios de OSM solo fuera de las zonas que ya dibujan los suyos (Tejido Urbano, etc.).
       const fueraDeZona = (f) => {
-        if (!b) return true;
-        const c = f.geometry.coordinates[0]?.[0] || f.geometry.coordinates[0]?.[0]?.[0];
-        return !c || c[0] < b[0] || c[0] > b[2] || c[1] < b[1] || c[1] > b[3];
+        const g = f.geometry.coordinates[0];
+        const c = Array.isArray(g?.[0]?.[0]) ? g[0][0] : g?.[0];
+        if (!c) return true;
+        return !zonasConEdificios.some((b) => c[0] >= b[0] && c[0] <= b[2] && c[1] >= b[1] && c[1] <= b[3]);
       };
       return [
         new deck.GeoJsonLayer({

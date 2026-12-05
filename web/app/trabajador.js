@@ -56,6 +56,80 @@ async function config() {
   return regiones;
 }
 
+
+// Caché de zonas: datos + simulación. Se descartan las menos usadas (LRU) para no llenar la memoria.
+const zonas = new Map();
+const MAX_ZONAS = 8;
+
+async function cargarZona(id, simular) {
+  let z = zonas.get(id);
+  if (z && (z.sim || !simular)) {
+    zonas.delete(id);
+    zonas.set(id, z); // marca como reciente
+    return z;
+  }
+  const cfg = await leer(id + '/config.json').catch(async () => (await config()).ciudades.find((c) => c.id === id));
+  if (!cfg) throw new Error('Zona desconocida: ' + id);
+  const base = id + '/';
+  const [calles, colectivos, estaciones, comercios, contexto] = await Promise.all(
+    ['calles', 'colectivos', 'estaciones', 'comercios', 'contexto'].map((n) => leer(base + n + '.json')),
+  );
+  const [lugares, noticias, clima, entorno] = await Promise.all(
+    ['lugares', 'noticias', 'clima', 'entorno'].map((n) => leer(base + n + '.json').catch(() => null)),
+  );
+  let sim = null;
+  let ms = 0;
+  let factorClima = 1;
+  if (simular) {
+    // Con lluvia sale menos gente a caminar (heurística configurable en el YAML).
+    const llueve = clima && (clima.precipitacion_mm > 0.2 || [61, 63, 65, 80, 81, 82, 95, 96, 99].includes(clima.codigo));
+    factorClima = llueve ? (cfg.clima?.factor_peatones_lluvia ?? 1) : 1;
+    const t0 = performance.now();
+    sim = simularZona({
+      calles: calles.calles,
+      colectivos: colectivos.lineas,
+      estaciones: estaciones.estaciones,
+      comercios: comercios.comercios,
+      bbox: cfg.zona.bbox,
+      sim: { ...cfg.simulacion, peatones: Math.round(cfg.simulacion.peatones * factorClima) },
+    });
+    ms = Math.round(performance.now() - t0);
+  }
+  const calor = [];
+  if (sim) {
+    for (const modo of ['peaton', 'auto']) {
+      const g = sim.grafos[modo];
+      const f = sim.flujo[modo];
+      for (let i = 0; i < g.n; i++) if (f[i] > 0) calor.push({ p: [g.lon[i], g.lat[i]], w: f[i], modo });
+    }
+  }
+  z = {
+    cfg,
+    comercios: comercios.comercios,
+    sim,
+    payload: {
+      cfg,
+      calles: calles.calles,
+      estaciones: estaciones.estaciones,
+      comercios: comercios.comercios,
+      contexto: contexto.censo,
+      lugares: lugares?.lugares || [],
+      noticias,
+      clima,
+      entorno: decodificarEntorno(entorno, cfg.zona.bbox),
+      viajes: sim ? sim.viajes : [],
+      calor,
+      resumen: sim ? { ...sim.resumen, ms, factorClima } : { peatones: 0, autos: 0, colectivos: 0, lineas: colectivos.lineas.length, ms: 0, factorClima },
+    },
+  };
+  zonas.set(id, z);
+  while (zonas.size > MAX_ZONAS) {
+    const vieja = zonas.keys().next().value;
+    if (ciudad && zonas.get(vieja) === ciudad) { zonas.delete(vieja); zonas.set(vieja, ciudad); } else zonas.delete(vieja);
+  }
+  return z;
+}
+
 const manejadores = {
   async pais() {
     const { pais } = await config();
@@ -75,53 +149,19 @@ const manejadores = {
     return { deps, tramos: rutas.tramos, troncales, viajes, gravedad, sube, noticias, tmdaTotal };
   },
 
+  /** Zona activa: la del panel (análisis, noticias, fichas). Reutiliza la simulación si ya estaba. */
   async ciudad({ ciudad: id }) {
-    const cfg = await leer(id + '/config.json').catch(async () => (await config()).ciudades.find((c) => c.id === id));
-    if (!cfg) throw new Error('Ciudad desconocida: ' + id);
-    const base = id + '/';
-    const [calles, colectivos, estaciones, comercios, contexto] = await Promise.all(
-      ['calles', 'colectivos', 'estaciones', 'comercios', 'contexto'].map((n) => leer(base + n + '.json')),
-    );
-    // Opcionales: si faltan, la vista funciona igual.
-    const [lugares, noticias, clima, entorno] = await Promise.all(
-      ['lugares', 'noticias', 'clima', 'entorno'].map((n) => leer(base + n + '.json').catch(() => null)),
-    );
-    // Con lluvia sale menos gente a caminar (heurística configurable en el YAML).
-    const llueve = clima && (clima.precipitacion_mm > 0.2 || [61, 63, 65, 80, 81, 82, 95, 96, 99].includes(clima.codigo));
-    const factorClima = llueve ? (cfg.clima?.factor_peatones_lluvia ?? 1) : 1;
-    const t0 = performance.now();
-    const sim = simularZona({
-      calles: calles.calles,
-      colectivos: colectivos.lineas,
-      estaciones: estaciones.estaciones,
-      comercios: comercios.comercios,
-      bbox: cfg.zona.bbox,
-      sim: { ...cfg.simulacion, peatones: Math.round(cfg.simulacion.peatones * factorClima) },
-    });
-    const ms = Math.round(performance.now() - t0);
-    ciudad = { cfg, comercios: comercios.comercios, sim };
+    const z = await cargarZona(id, true);
+    ciudad = z;
     evaluador = null;
-    // Flujo por nodo para el mapa de calor (solo nodos con paso de agentes).
-    const calor = [];
-    for (const modo of ['peaton', 'auto']) {
-      const g = sim.grafos[modo];
-      const f = sim.flujo[modo];
-      for (let i = 0; i < g.n; i++) if (f[i] > 0) calor.push({ p: [g.lon[i], g.lat[i]], w: f[i], modo });
-    }
-    return {
-      cfg,
-      calles: calles.calles,
-      estaciones: estaciones.estaciones,
-      comercios: comercios.comercios,
-      contexto: contexto.censo,
-      lugares: lugares?.lugares || [],
-      noticias,
-      clima,
-      entorno: decodificarEntorno(entorno, cfg.zona.bbox),
-      viajes: sim.viajes,
-      calor,
-      resumen: { ...sim.resumen, ms, factorClima },
-    };
+    return z.payload;
+  },
+
+  /** Zona vecina: se dibuja por cercanía. Con `simular` también trae su gente y sus autos. */
+  async vecina({ ciudad: id, simular }) {
+    const z = await cargarZona(id, simular);
+    const ed = await manejadores.edificios({ ciudad: id });
+    return { ...z.payload, viajes: simular ? z.payload.viajes : [], edificios: ed.edificios };
   },
 
   // Pesado (edificios + parcelas + locales): se pide recién cuando el usuario se acerca.
