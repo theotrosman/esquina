@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 11:00 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 11:15 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T11:00Z |
+| ciudades | 2026-12-05T11:15Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -52,6 +52,7 @@ Generado automáticamente el **2026-12-05 11:00 UTC** por `python -m esquina_pip
 | Centro de Olivos | 670 | 427 | 340 | 0 | 29 | 1 |
 | Barrio 5 de Mayo | 243 | 173 | 20 | 0 | 9 | 0 |
 | Barrio Aeropuerto | 162 | 164 | 2 | 0 | 3 | 0 |
+| Barrio Campamento | 193 | 336 | 41 | 0 | 22 | 1 |
 | Barrio El Carmen (Oeste) | 162 | 2 | 1 | 0 | 0 | 0 |
 | Barrio El Dique | 218 | 424 | 27 | 0 | 23 | 1 |
 | Barrio El Mondongo | 467 | 294 | 211 | 0 | 46 | 5 |
@@ -75,6 +76,8 @@ Generado automáticamente el **2026-12-05 11:00 UTC** por `python -m esquina_pip
 | Villa Porteña | 282 | 23 | 6 | 0 | 4 | 0 |
 | Villa Progreso | 282 | 73 | 15 | 0 | 3 | 0 |
 | Villa San Carlos | 234 | 54 | 5 | 0 | 6 | 0 |
+| Divino Rostro | 249 | 220 | 231 | 0 | 22 | 0 |
+| Primera Junta | 263 | 322 | 199 | 0 | 20 | 0 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
 | Barrio La Dorotea | 124 | 136 | 2 | 0 | 1 | 0 |
