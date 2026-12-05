@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 13:19 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 13:27 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T13:19Z |
+| ciudades | 2026-12-05T13:27Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -159,15 +159,18 @@ Generado automáticamente el **2026-12-05 13:19 UTC** por `python -m esquina_pip
 | Villa Marini | 738 | 150 | 112 | 0 | 50 | 0 |
 | Centro de Mendoza | 829 | 389 | 1399 | 0 | 158 | 7 |
 | B° Castañares | 812 | 426 | 11 | 0 | 33 | 0 |
+| B° Santa Celcilia | 438 | 40 | 85 | 0 | 17 | 0 |
 | Bº 23 de Agosto | 741 | 2195 | 104 | 0 | 14 | 0 |
 | Bº Ciudad del Milagro | 694 | 222 | 16 | 0 | 33 | 0 |
 | Bº Cosmopol | 415 | 6306 | 22 | 0 | 32 | 0 |
 | Bº Juan Manuel de Rosas Norte | 330 | 66 | 9 | 0 | 9 | 0 |
 | Bº La Ciénaga | 234 | 7 | 0 | 0 | 6 | 0 |
 | Bº La Loma | 349 | 111 | 21 | 0 | 13 | 0 |
+| Bº Tres Cerritos | 359 | 2467 | 36 | 0 | 41 | 0 |
 | Bº Valle Escondido | 67 | 0 | 0 | 0 | 0 | 0 |
 | La Almudena | 81 | 3 | 1 | 0 | 1 | 0 |
 | Praderas de San Lorenzo | 177 | 9 | 6 | 0 | 2 | 0 |
+| U.N.Sa. | 822 | 346 | 20 | 0 | 44 | 0 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
 | Alberdi | 570 | 337 | 58 | 0 | 22 | 1 |
@@ -248,7 +251,7 @@ Generado automáticamente el **2026-12-05 13:19 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **629** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **628** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
