@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 07:29 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 07:37 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T07:29Z |
+| ciudades | 2026-12-05T07:37Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -87,10 +87,13 @@ Generado automáticamente el **2026-12-05 07:29 UTC** por `python -m esquina_pip
 | Cabin 9 | 220 | 595 | 7 | 0 | 5 | 0 |
 | Domingo Faustino Sarmiento | 724 | 543 | 93 | 0 | 40 | 0 |
 | Fisherton | 425 | 681 | 25 | 0 | 15 | 0 |
+| General San Martín | 511 | 275 | 67 | 0 | 39 | 1 |
 | Islas Malvinas | 737 | 422 | 94 | 0 | 40 | 3 |
+| Las Delicias | 489 | 401 | 48 | 0 | 14 | 0 |
 | Lomas de Fisherton | 452 | 637 | 102 | 0 | 23 | 0 |
 | Ludueña | 560 | 2092 | 60 | 0 | 27 | 0 |
 | Presidente Roque Saenz Peña | 474 | 330 | 39 | 0 | 27 | 1 |
+| Republica de la Sexta | 512 | 1276 | 114 | 0 | 71 | 6 |
 | Tio Rolo | 179 | 376 | 5 | 0 | 7 | 0 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
 | Agronomia | 696 | 18904 | 375 | 89 | 39 | 6 |
