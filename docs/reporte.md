@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 08:14 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 08:23 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T08:14Z |
+| ciudades | 2026-12-05T08:23Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -80,11 +80,13 @@ Generado automáticamente el **2026-12-05 08:14 UTC** por `python -m esquina_pip
 | Zepa A | 158 | 121 | 2 | 0 | 0 | 0 |
 | Zepa B | 128 | 123 | 4 | 0 | 0 | 0 |
 | Centro de Córdoba | 1293 | 1536 | 915 | 0 | 134 | 0 |
+| Dorrego | 626 | 292 | 201 | 0 | 31 | 0 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
 | Alberdi | 570 | 337 | 58 | 0 | 22 | 1 |
 | Alberto Olmedo | 701 | 2366 | 434 | 0 | 83 | 14 |
 | Antártida Argentina | 568 | 750 | 116 | 0 | 24 | 0 |
+| Belgrano | 584 | 508 | 100 | 0 | 26 | 0 |
 | Cabin 9 | 220 | 595 | 7 | 0 | 5 | 0 |
 | Domingo Faustino Sarmiento | 724 | 543 | 93 | 0 | 40 | 0 |
 | Domingo Matheu | 502 | 159 | 46 | 0 | 17 | 1 |
@@ -107,6 +109,7 @@ Generado automáticamente el **2026-12-05 08:14 UTC** por `python -m esquina_pip
 | Tio Rolo | 179 | 376 | 5 | 0 | 7 | 0 |
 | Tiro Suizo | 612 | 380 | 40 | 0 | 25 | 0 |
 | Vicente Lopez y Planes | 514 | 187 | 17 | 0 | 16 | 0 |
+| Centro de Rosario | 1276 | 684 | 260 | 0 | 88 | 9 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
 | Agronomia | 696 | 18904 | 375 | 89 | 39 | 6 |
 | Almagro | 628 | 35843 | 791 | 402 | 117 | 18 |
