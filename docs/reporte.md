@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 09:08 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 09:17 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T09:08Z |
+| ciudades | 2026-12-05T09:17Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -88,6 +88,7 @@ Generado automáticamente el **2026-12-05 09:08 UTC** por `python -m esquina_pip
 | El Algarrobal | 91 | 9 | 1 | 0 | 2 | 0 |
 | El Challao | 199 | 4 | 1 | 0 | 1 | 0 |
 | El Plumerillo | 296 | 34 | 2 | 0 | 7 | 0 |
+| El Zapallar | 440 | 13 | 39 | 0 | 15 | 0 |
 | Jesús Nazareno | 247 | 17 | 9 | 0 | 3 | 0 |
 | La Carrodilla | 483 | 33 | 39 | 0 | 13 | 0 |
 | La Cieneguita | 383 | 12 | 57 | 0 | 15 | 0 |
@@ -95,6 +96,8 @@ Generado automáticamente el **2026-12-05 09:08 UTC** por `python -m esquina_pip
 | Las Cañas | 441 | 239 | 130 | 0 | 25 | 0 |
 | Panquehua | 313 | 9 | 29 | 0 | 9 | 0 |
 | Pedro Molina | 502 | 30 | 85 | 0 | 31 | 2 |
+| San Francisco del Monte | 405 | 52 | 45 | 0 | 18 | 0 |
+| San José | 528 | 81 | 278 | 0 | 50 | 2 |
 | Villa Hipódromo | 582 | 432 | 300 | 0 | 47 | 0 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
