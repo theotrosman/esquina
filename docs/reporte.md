@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 15:42 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 15:52 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T15:42Z |
+| ciudades | 2026-12-05T15:52Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -177,8 +177,11 @@ Generado automáticamente el **2026-12-05 15:42 UTC** por `python -m esquina_pip
 | Praderas de San Lorenzo | 177 | 9 | 6 | 0 | 2 | 0 |
 | U.N.Sa. | 822 | 346 | 20 | 0 | 44 | 0 |
 | 22 de Diciembre | 653 | 6403 | 2 | 0 | 14 | 0 |
+| Chimbas 1 | 686 | 9164 | 19 | 0 | 27 | 0 |
 | Concepción | 841 | 16940 | 127 | 0 | 40 | 0 |
 | El Mogote | 24 | 360 | 0 | 0 | 2 | 0 |
+| Güemes | 635 | 6610 | 5 | 0 | 14 | 0 |
+| Lote Hogar 4 | 657 | 9420 | 18 | 0 | 28 | 0 |
 | Sánchez de Loria | 252 | 1787 | 1 | 0 | 3 | 0 |
 | Villa Barboza | 568 | 2212 | 18 | 0 | 12 | 0 |
 | Villa Nacusi | 260 | 25 | 7 | 0 | 3 | 0 |
