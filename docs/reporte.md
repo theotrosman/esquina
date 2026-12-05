@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 17:27 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 17:40 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T17:27Z |
+| ciudades | 2026-12-05T17:40Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -133,8 +133,11 @@ Generado automáticamente el **2026-12-05 17:27 UTC** por `python -m esquina_pip
 | Centro de Córdoba | 1293 | 1536 | 915 | 0 | 134 | 0 |
 | 1000 Viviendas | 703 | 384 | 180 | 0 | 46 | 0 |
 | 9 de Julio | 520 | 179 | 33 | 0 | 26 | 0 |
+| Barrio Alta Gracia | 488 | 171 | 97 | 0 | 29 | 0 |
 | Barrio Concepción | 548 | 161 | 116 | 0 | 28 | 0 |
 | Barrio Parque Cadenas | 112 | 16 | 1 | 0 | 0 | 0 |
+| Barrio Pirayui | 333 | 76 | 9 | 0 | 10 | 0 |
+| Barrio Primera Junta | 703 | 104 | 174 | 0 | 31 | 0 |
 | Barrio República de Venezuela | 598 | 37 | 47 | 0 | 25 | 0 |
 | Barrio Santa Rita Sur | 228 | 157 | 6 | 0 | 2 | 0 |
 | Barrio Villa Raquel | 579 | 90 | 114 | 0 | 21 | 0 |
@@ -305,7 +308,7 @@ Generado automáticamente el **2026-12-05 17:27 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **589** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **584** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
