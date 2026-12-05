@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 11:25 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 11:34 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T11:25Z |
+| ciudades | 2026-12-05T11:34Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -78,8 +78,11 @@ Generado automáticamente el **2026-12-05 11:25 UTC** por `python -m esquina_pip
 | Villa San Carlos | 234 | 54 | 5 | 0 | 6 | 0 |
 | Divino Rostro | 249 | 220 | 231 | 0 | 22 | 0 |
 | General Belgrano | 149 | 5 | 2 | 0 | 10 | 0 |
+| José Hernández | 195 | 46 | 5 | 0 | 11 | 0 |
 | Lomas de Stella Maris | 734 | 390 | 231 | 0 | 39 | 1 |
 | Los Troncos | 667 | 308 | 194 | 0 | 35 | 1 |
+| Parque Palermo | 87 | 15 | 4 | 0 | 6 | 0 |
+| Pinos de Anchorena | 280 | 459 | 124 | 0 | 26 | 2 |
 | Primera Junta | 263 | 322 | 199 | 0 | 20 | 0 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
