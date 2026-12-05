@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 16:36 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 16:49 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T16:36Z |
+| ciudades | 2026-12-05T16:49Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -131,6 +131,7 @@ Generado automáticamente el **2026-12-05 16:36 UTC** por `python -m esquina_pip
 | Zepa A | 158 | 121 | 2 | 0 | 0 | 0 |
 | Zepa B | 128 | 123 | 4 | 0 | 0 | 0 |
 | Centro de Córdoba | 1293 | 1536 | 915 | 0 | 134 | 0 |
+| Barrio Parque Cadenas | 112 | 16 | 1 | 0 | 0 | 0 |
 | Barrio Bella Vista | 595 | 86 | 175 | 0 | 35 | 0 |
 | Barrio City Fathers | 564 | 318 | 216 | 0 | 41 | 0 |
 | Belgrano | 313 | 8 | 56 | 0 | 15 | 0 |
@@ -185,6 +186,7 @@ Generado automáticamente el **2026-12-05 16:36 UTC** por `python -m esquina_pip
 | Güemes | 635 | 6610 | 5 | 0 | 14 | 0 |
 | Lebensohn | 781 | 13079 | 17 | 0 | 29 | 0 |
 | Lote Hogar 4 | 657 | 9420 | 18 | 0 | 28 | 0 |
+| Loteo Salta 2 | 757 | 10022 | 4 | 0 | 23 | 0 |
 | Loteo San Felipe 1 | 773 | 10348 | 17 | 0 | 21 | 0 |
 | Sánchez de Loria | 252 | 1787 | 1 | 0 | 3 | 0 |
 | UPCN Chimbas | 639 | 9779 | 17 | 0 | 27 | 0 |
@@ -195,6 +197,7 @@ Generado automáticamente el **2026-12-05 16:36 UTC** por `python -m esquina_pip
 | Villa Nacusi | 260 | 25 | 7 | 0 | 3 | 0 |
 | Villa Ramos | 677 | 10621 | 18 | 0 | 31 | 0 |
 | Villa Unión | 685 | 7054 | 2 | 0 | 15 | 0 |
+| Centro de San Juan | 1642 | 22774 | 694 | 0 | 119 | 5 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
 | Alberdi | 570 | 337 | 58 | 0 | 22 | 1 |
@@ -293,7 +296,7 @@ Generado automáticamente el **2026-12-05 16:36 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **602** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **597** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
