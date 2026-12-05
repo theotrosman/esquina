@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 17:40 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 17:53 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T17:40Z |
+| ciudades | 2026-12-05T17:53Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -139,8 +139,11 @@ Generado automáticamente el **2026-12-05 17:40 UTC** por `python -m esquina_pip
 | Barrio Pirayui | 333 | 76 | 9 | 0 | 10 | 0 |
 | Barrio Primera Junta | 703 | 104 | 174 | 0 | 31 | 0 |
 | Barrio República de Venezuela | 598 | 37 | 47 | 0 | 25 | 0 |
+| Barrio San Roque | 296 | 148 | 11 | 0 | 13 | 0 |
 | Barrio Santa Rita Sur | 228 | 157 | 6 | 0 | 2 | 0 |
+| Barrio Villa Ongay | 601 | 197 | 119 | 0 | 24 | 0 |
 | Barrio Villa Raquel | 579 | 90 | 114 | 0 | 21 | 0 |
+| Cacique Canindeyú | 716 | 315 | 196 | 0 | 51 | 1 |
 | Independencia | 491 | 307 | 115 | 0 | 34 | 0 |
 | Ponce | 253 | 170 | 13 | 0 | 3 | 0 |
 | Santa Rita Norte | 179 | 162 | 6 | 0 | 1 | 0 |
@@ -308,7 +311,7 @@ Generado automáticamente el **2026-12-05 17:40 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **584** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **582** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
