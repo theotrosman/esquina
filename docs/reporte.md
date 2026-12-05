@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 10:14 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 10:23 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T10:14Z |
+| ciudades | 2026-12-05T10:23Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -60,6 +60,9 @@ Generado automáticamente el **2026-12-05 10:14 UTC** por `python -m esquina_pip
 | Las Quintas | 209 | 306 | 44 | 0 | 3 | 0 |
 | Rufino de Elizalde | 328 | 168 | 26 | 0 | 7 | 0 |
 | Villa Argüello | 276 | 507 | 79 | 0 | 30 | 2 |
+| Villa Catella | 251 | 99 | 80 | 0 | 5 | 0 |
+| Villa Montoro | 276 | 3 | 4 | 0 | 2 | 0 |
+| Villa Nueva | 166 | 16 | 0 | 0 | 1 | 0 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
 | Barrio La Dorotea | 124 | 136 | 2 | 0 | 1 | 0 |
