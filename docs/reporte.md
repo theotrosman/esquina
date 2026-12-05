@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 08:31 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 08:40 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T08:31Z |
+| ciudades | 2026-12-05T08:40Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -84,6 +84,9 @@ Generado automáticamente el **2026-12-05 08:31 UTC** por `python -m esquina_pip
 | Buena Nueva | 327 | 6 | 6 | 0 | 5 | 0 |
 | Capilla del Rosario | 382 | 35 | 26 | 0 | 6 | 0 |
 | Dorrego | 626 | 292 | 201 | 0 | 31 | 0 |
+| El Algarrobal | 91 | 9 | 1 | 0 | 2 | 0 |
+| Jesús Nazareno | 247 | 17 | 9 | 0 | 3 | 0 |
+| La Carrodilla | 483 | 33 | 39 | 0 | 13 | 0 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
 | Alberdi | 570 | 337 | 58 | 0 | 22 | 1 |
