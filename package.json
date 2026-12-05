@@ -10,7 +10,4 @@
     "dev": "npx --yes serve@14.2.4 web -l 5173",
     "datos": "cd pipeline && python3 -m esquina_pipeline todo"
   },
-  "engines": {
-    "node": ">=20"
-  }
 }

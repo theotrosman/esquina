@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "echo 'Sitio estático: se publica la carpeta web/'",
-  "outputDirectory": "web",
+  "buildCommand": "rm -rf public && cp -R web public && echo \"publicado: $(ls public)\"",
+  "outputDirectory": "public",
   "headers": [
     {
       "source": "/data/(.*)",
