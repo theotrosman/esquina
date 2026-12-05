@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 03:46 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 03:53 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T03:46Z |
+| ciudades | 2026-12-05T03:53Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -55,8 +55,13 @@ Generado automáticamente el **2026-12-05 03:46 UTC** por `python -m esquina_pip
 | Paternal | 567 | 14136 | 182 | 101 | 33 | 5 |
 | Puerto Madero | 1488 | 1839 | 228 | 26 | 85 | 23 |
 | Recoleta | 2279 | 43382 | 3037 | 468 | 651 | 233 |
-| Retiro | 1737 | 0 | 0 | 0 | 0 | 0 |
+| Retiro | 1737 | 19127 | 950 | 218 | 174 | 48 |
+| Saavedra | 1744 | 30912 | 664 | 136 | 99 | 14 |
+| San Cristobal | 440 | 14945 | 331 | 158 | 43 | 9 |
 | San Nicolas | 1209 | 17909 | 1258 | 432 | 255 | 69 |
+| San Telmo | 678 | 7216 | 457 | 65 | 65 | 0 |
+| Velez Sarsfield | 937 | 32774 | 646 | 319 | 59 | 2 |
+| Versalles | 417 | 0 | 0 | 0 | 0 | 0 |
 
 ## Noticias
 
