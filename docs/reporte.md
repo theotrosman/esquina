@@ -1,6 +1,6 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 03:35 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 03:36 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
@@ -46,7 +46,7 @@ Generado automáticamente el **2026-12-05 03:35 UTC** por `python -m esquina_pip
 | Mataderos | 1024 | 39765 | 456 | 169 | 70 | 7 |
 | Monserrat | 990 | 16069 | 899 | 267 | 207 | 61 |
 | Monte Castro | 655 | 33310 | 613 | 189 | 42 | 3 |
-| Nueva Pompeya | 1686 | 0 | 0 | 0 | 0 | 0 |
+| Nueva Pompeya | 1686 | 29686 | 408 | 180 | 99 | 19 |
 | Nuñez | 1622 | 24814 | 1490 | 179 | 105 | 18 |
 | Recoleta | 2279 | 43382 | 3037 | 468 | 651 | 233 |
 | San Nicolas | 1209 | 17909 | 1258 | 432 | 255 | 69 |
