@@ -204,7 +204,6 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
     id, data, getPolygon: (x) => x.c || [[x[0], x[1]], [x[2], x[1]], [x[2], x[3]], [x[0], x[3]]], getFillColor: color, extruded: false, parameters: PLANO,
   });
   const capas = [
-    plano('suelo', e.suelo, MAQUETA.suelo),
     plano('manzanas', e.manzanas, MAQUETA.manzana),
     plano('parques', e.parques, MAQUETA.parque),
     new PathLayer({
@@ -224,10 +223,19 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
   if (activas.edificios && d.bloquesEdificios && z >= (vista.vecina ? LOD.edificiosVecinas : LOD.edificios)) {
     for (const b of d.bloquesEdificios) {
       if (!vista.limites || !cruza(b.bbox, vista.limites)) continue;
+      if (vista.excluir?.length && enAlguna(centro(b.bbox), vista.excluir)) continue; // ya lo dibuja otra zona
       capas.push(capaEdificios('edificios-' + b.id, b.edificios, z));
     }
   }
-  if (activas.arboles && e.arboles.length && z >= LOD.arboles) capas.push(capaArboles(z >= 16.8 ? e.arboles : (e.arbolesMitad ||= e.arboles.filter((_, i) => i % 2 === 0))));
+  if (activas.arboles && e.arboles.length && z >= LOD.arboles) {
+    const clave = (vista.excluir || []).map((b) => b.join(',')).join('|');
+    if (e.claveArboles !== clave) {
+      e.claveArboles = clave;
+      e.arbolesPropios = clave ? e.arboles.filter((a) => !enAlguna(a.p, vista.excluir)) : e.arboles;
+      e.arbolesMitad = e.arbolesPropios.filter((_, i) => i % 2 === 0);
+    }
+    capas.push(capaArboles(z >= 16.8 ? e.arbolesPropios : e.arbolesMitad));
+  }
   if (activas.calor) {
     capas.push(new HeatmapLayer({
       id: 'calor',
@@ -453,6 +461,14 @@ function capaAgentes3D(agentes, cuadro) {
 }
 
 // ---------------------------------------------------------------- edificios por bloques
+function centro(b) {
+  return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+}
+
+function enAlguna(p, cajas) {
+  return cajas.some((b) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3]);
+}
+
 function cruza(a, b) {
   return a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 }

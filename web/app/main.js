@@ -158,9 +158,17 @@ function render() {
     const vecinas = { ...estado.activas.ciudad, potencial: false, noticias: false, calor: false };
     const planas = [];
     const volumen = [];
-    for (const z of cercanas) {
+    // Las zonas se superponen en los bordes. Para no dibujar dos veces los mismos edificios y árboles
+    // (eso titila), cada parte del mapa tiene un dueño fijo: primero la zona activa y después las demás
+    // en orden estable. Cada zona saltea lo que cae dentro de las que ya se dibujaron.
+    const ordenadas = cercanas.slice().sort((a, b) => (a === estado.ciudad ? -1 : b === estado.ciudad ? 1 : a.cfg.id.localeCompare(b.cfg.id)));
+    const tomadas = [];
+    for (const z of ordenadas) {
       const esActiva = z === estado.ciudad;
-      for (const capa of capasCiudad(z, estado.tiempo, esActiva ? activas : vecinas, esActiva ? estado.extra : {}, esActiva ? vista : vistaVecina)) {
+      const base = esActiva ? vista : vistaVecina;
+      const vistaZona = { ...base, excluir: tomadas.slice() };
+      tomadas.push(z.cfg.zona.bbox);
+      for (const capa of capasCiudad(z, estado.tiempo, esActiva ? activas : vecinas, esActiva ? estado.extra : {}, vistaZona)) {
         const c = capa.clone({ id: z.cfg.id + ':' + capa.id });
         (CAPAS_PLANAS.has(capa.id) ? planas : volumen).push(c);
       }
@@ -176,7 +184,7 @@ function render() {
 }
 
 // ---------- Zonas cercanas: el detalle se carga y se descarta según la distancia a la cámara ----------
-const CAPAS_PLANAS = new Set(['suelo', 'manzanas', 'parques', 'calles', 'calor', 'potencial']);
+const CAPAS_PLANAS = new Set(['manzanas', 'parques', 'calles', 'calor', 'potencial']);
 const zonasCargadas = new Map(); // id → datos preparados (vecinas; la activa vive en estado.ciudad)
 const zonasEnCamino = new Set();
 let ultimaRevision = 0;
