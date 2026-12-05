@@ -1,13 +1,13 @@
 {
   "name": "esquina",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Simulador abierto de flujo urbano y ubicación comercial. Template para cualquier ciudad.",
   "type": "module",
   "private": true,
   "license": "MIT",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "dev": "npx --yes serve@14.2.4 web -l 5173",
+    "dev": "python3 -m http.server 5173 -d web",
     "datos": "cd pipeline && python3 -m esquina_pipeline todo"
-  },
+  }
 }
