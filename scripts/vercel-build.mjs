@@ -16,8 +16,9 @@ if (!sitio) {
 }
 const destino = path.join(cwd, 'public');
 fs.rmSync(destino, { recursive: true, force: true });
-fs.cpSync(sitio, destino, {
-  recursive: true,
-  filter: (origen) => !origen.startsWith(destino) && !origen.includes(`${path.sep}node_modules`),
-});
+fs.mkdirSync(destino);
+for (const nombre of fs.readdirSync(sitio)) {
+  if (['public', 'node_modules', '.git'].includes(nombre)) continue;
+  fs.cpSync(path.join(sitio, nombre), path.join(destino, nombre), { recursive: true });
+}
 console.log('sitio:', sitio, '→ public/:', fs.readdirSync(destino).join(' '));
