@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-05 04:35 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-05 04:47 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T04:35Z |
+| ciudades | 2026-12-05T04:47Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -41,8 +41,12 @@ Generado automáticamente el **2026-12-05 04:35 UTC** por `python -m esquina_pip
 | Centro de Lomas de Zamora | 577 | 329 | 509 | 0 | 38 | 4 |
 | Centro de Los Polvorines | 523 | 353 | 312 | 0 | 25 | 0 |
 | Centro de Merlo | 585 | 687 | 517 | 0 | 46 | 0 |
-| Centro de Moreno | 765 | 0 | 0 | 0 | 0 | 0 |
+| Centro de Moreno | 765 | 376 | 1442 | 0 | 108 | 0 |
+| Centro de Morón | 751 | 479 | 551 | 0 | 53 | 3 |
 | Centro de Quilmes | 449 | 1268 | 347 | 0 | 49 | 0 |
+| Centro de San Fernando | 897 | 1920 | 516 | 0 | 49 | 0 |
+| Centro de San Isidro | 841 | 582 | 626 | 0 | 47 | 2 |
+| Centro de San Miguel | 620 | 1254 | 606 | 0 | 37 | 0 |
 | Palermo | 1195 | 33248 | 2245 | 464 | 140 | 12 |
 | Agronomia | 696 | 18904 | 375 | 89 | 39 | 6 |
 | Almagro | 628 | 35843 | 791 | 402 | 117 | 18 |
@@ -84,6 +88,7 @@ Generado automáticamente el **2026-12-05 04:35 UTC** por `python -m esquina_pip
 | Villa Gral. Mitre | 431 | 23653 | 444 | 149 | 32 | 3 |
 | Villa Lugano | 1744 | 26548 | 206 | 101 | 74 | 0 |
 | Villa Luro | 900 | 32641 | 490 | 173 | 61 | 3 |
+| Villa Ortuzar | 492 | 17260 | 500 | 93 | 28 | 3 |
 | Villa Pueyrredon | 1098 | 33994 | 578 | 187 | 52 | 0 |
 | Villa Real | 473 | 12431 | 387 | 68 | 30 | 0 |
 | Villa Riachuelo | 942 | 9182 | 79 | 40 | 25 | 1 |
@@ -93,7 +98,7 @@ Generado automáticamente el **2026-12-05 04:35 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **538** notas desde 2026-11-05; **307** en las últimas 24 h.
+- En el historial: **538** notas desde 2026-11-05; **306** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
