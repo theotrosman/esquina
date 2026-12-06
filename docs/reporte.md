@@ -1,14 +1,14 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-06 12:11 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-06 15:31 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-05T18:59Z |
-| clima | 2026-12-06T02:27Z |
-| noticias | 2026-12-06T02:27Z |
+| ciudades | 2026-12-06T15:31Z |
+| clima | 2026-12-05T02:41Z |
+| noticias | 2026-12-05T02:41Z |
 
 ## Controles de calidad
 
@@ -258,6 +258,9 @@ Generado automáticamente el **2026-12-06 12:11 UTC** por `python -m esquina_pip
 | Ceferino Namuncurá | 352 | 77 | 72 | 0 | 7 | 0 |
 | Centenario | 330 | 95 | 22 | 0 | 29 | 4 |
 | Central Guadalupe | 361 | 160 | 31 | 0 | 11 | 1 |
+| Centro | 445 | 253 | 339 | 0 | 60 | 9 |
+| Chalet | 361 | 50 | 24 | 0 | 11 | 2 |
+| República del Oeste | 365 | 197 | 278 | 0 | 33 | 1 |
 | San Gerónimo | 292 | 94 | 19 | 0 | 11 | 3 |
 | Vuelta del Paraguayo | 209 | 86 | 28 | 0 | 13 | 0 |
 | Ampliacion Barrio Belgrano | 51 | 8 | 1 | 0 | 0 | 0 |
@@ -329,7 +332,7 @@ Generado automáticamente el **2026-12-06 12:11 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **5587** notas desde 2026-11-05; **987** en las últimas 24 h.
+- En el historial: **1474** notas desde 2026-11-05; **0** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
