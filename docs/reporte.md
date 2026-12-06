@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-06 15:31 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-06 15:43 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-06T15:31Z |
+| ciudades | 2026-12-06T15:42Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -154,6 +154,7 @@ Generado automáticamente el **2026-12-06 15:31 UTC** por `python -m esquina_pip
 | Residencial Santa Rosa | 557 | 115 | 163 | 0 | 35 | 0 |
 | San Roque Este | 323 | 84 | 8 | 0 | 16 | 0 |
 | Santa Rita Norte | 179 | 162 | 6 | 0 | 1 | 0 |
+| Vicentini | 324 | 54 | 51 | 0 | 17 | 0 |
 | Barrio Bella Vista | 595 | 86 | 175 | 0 | 35 | 0 |
 | Barrio City Fathers | 564 | 318 | 216 | 0 | 41 | 0 |
 | Belgrano | 313 | 8 | 56 | 0 | 15 | 0 |
@@ -262,7 +263,9 @@ Generado automáticamente el **2026-12-06 15:31 UTC** por `python -m esquina_pip
 | Chalet | 361 | 50 | 24 | 0 | 11 | 2 |
 | República del Oeste | 365 | 197 | 278 | 0 | 33 | 1 |
 | San Gerónimo | 292 | 94 | 19 | 0 | 11 | 3 |
+| San José | 346 | 110 | 29 | 0 | 5 | 0 |
 | Vuelta del Paraguayo | 209 | 86 | 28 | 0 | 13 | 0 |
+| Centro de Santa Fe | 616 | 142 | 123 | 0 | 23 | 0 |
 | Ampliacion Barrio Belgrano | 51 | 8 | 1 | 0 | 0 | 0 |
 | Barrio San Miguel | 203 | 7 | 0 | 0 | 2 | 0 |
 | Barrio Victoria | 66 | 155 | 1 | 0 | 2 | 0 |
@@ -332,7 +335,7 @@ Generado automáticamente el **2026-12-06 15:31 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **1474** notas desde 2026-11-05; **0** en las últimas 24 h.
+- En el historial: **5587** notas desde 2026-11-05; **790** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
