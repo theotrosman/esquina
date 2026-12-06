@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-06 18:54 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-06 19:28 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-06T18:53Z |
+| ciudades | 2026-12-06T19:28Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -17,7 +17,7 @@ Generado automáticamente el **2026-12-06 18:54 UTC** por `python -m esquina_pip
 | Población censada entre 40 y 50 millones | ✅ | 45.618.787 |
 | Más de 500 departamentos con población | ✅ | 527 |
 | Más de 4.000 tramos de ruta con TMDA > 0 | ✅ | 4409 |
-| SUBE con al menos 30 días de datos | ✅ | 335 |
+| SUBE con al menos 30 días de datos | ✅ | 336 |
 | Noticias sin duplicados por id y ámbito | ✅ | 5587 |
 | Toda noticia de barrio tiene ubicación | ✅ | 4163 |
 | Edificios con altura positiva | ✅ | 33248 |
@@ -104,6 +104,7 @@ Generado automáticamente el **2026-12-06 18:54 UTC** por `python -m esquina_pip
 | Centro de Mar del Plata | 1242 | 395 | 358 | 0 | 90 | 1 |
 | Centro de Moreno | 822 | 332 | 1015 | 0 | 73 | 0 |
 | Centro de San Nicolás de los Arroyos | 411 | 178 | 133 | 0 | 52 | 2 |
+| Centro de Tandil | 463 | 1892 | 606 | 0 | 73 | 1 |
 | Centro de Virrey del Pino | 274 | 39 | 2 | 0 | 3 | 0 |
 | Centro de San Fernando del Valle de Catamarca | 991 | 781 | 489 | 0 | 116 | 1 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
@@ -247,6 +248,8 @@ Generado automáticamente el **2026-12-06 18:54 UTC** por `python -m esquina_pip
 | Villa Unión | 685 | 7054 | 2 | 0 | 15 | 0 |
 | Centro de San Juan | 1642 | 22774 | 694 | 0 | 119 | 5 |
 | Centro de San Luis | 724 | 479 | 151 | 0 | 35 | 0 |
+| Centro de Villa Mercedes | 562 | 1295 | 765 | 0 | 61 | 0 |
+| Centro de Río Gallegos | 509 | 426 | 178 | 0 | 41 | 0 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
 | Alberdi | 570 | 337 | 58 | 0 | 22 | 1 |
@@ -362,7 +365,7 @@ Generado automáticamente el **2026-12-06 18:54 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **5587** notas desde 2026-11-05; **681** en las últimas 24 h.
+- En el historial: **5587** notas desde 2026-11-05; **665** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
