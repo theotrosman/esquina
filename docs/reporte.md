@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-06 20:55 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-06 21:24 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-06T20:54Z |
+| ciudades | 2026-12-06T21:24Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -51,6 +51,7 @@ Generado automáticamente el **2026-12-06 20:55 UTC** por `python -m esquina_pip
 | Centro de Caseros | 545 | 234 | 190 | 0 | 49 | 1 |
 | Centro de Olivos | 670 | 427 | 340 | 0 | 29 | 1 |
 | Centro de General Rodríguez | 537 | 185 | 43 | 0 | 16 | 0 |
+| Centro de Guernica | 409 | 260 | 151 | 0 | 39 | 0 |
 | Centro de José C. Paz | 443 | 210 | 12 | 0 | 3 | 0 |
 | Centro de Junín | 516 | 67 | 62 | 0 | 50 | 1 |
 | Barrio 5 de Mayo | 243 | 173 | 20 | 0 | 9 | 0 |
@@ -183,6 +184,7 @@ Generado automáticamente el **2026-12-06 20:55 UTC** por `python -m esquina_pip
 | Vicentini | 324 | 54 | 51 | 0 | 17 | 0 |
 | Villa La Isla | 310 | 28 | 163 | 0 | 22 | 0 |
 | Centro de Resistencia | 2330 | 745 | 1472 | 0 | 173 | 5 |
+| Centro de Concepción del Uruguay | 319 | 51 | 310 | 0 | 32 | 3 |
 | Centro de Gualeguaychú | 482 | 278 | 204 | 0 | 57 | 3 |
 | Centro de La Rioja | 525 | 146 | 159 | 0 | 36 | 1 |
 | Centro de Godoy Cruz | 878 | 407 | 297 | 0 | 84 | 1 |
@@ -307,6 +309,7 @@ Generado automáticamente el **2026-12-06 20:55 UTC** por `python -m esquina_pip
 | San José | 346 | 110 | 29 | 0 | 5 | 0 |
 | Vuelta del Paraguayo | 209 | 86 | 28 | 0 | 13 | 0 |
 | Centro de Santa Fe | 616 | 142 | 123 | 0 | 23 | 0 |
+| Centro de Venado Tuerto | 378 | 11152 | 435 | 0 | 78 | 1 |
 | Centro de Villa Gobernador Gálvez | 580 | 679 | 125 | 0 | 30 | 0 |
 | Centro de La Banda | 309 | 34 | 32 | 0 | 15 | 0 |
 | Centro de Santiago del Estero | 547 | 227 | 169 | 0 | 85 | 3 |
@@ -380,7 +383,7 @@ Generado automáticamente el **2026-12-06 20:55 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **5587** notas desde 2026-11-05; **488** en las últimas 24 h.
+- En el historial: **6241** notas desde 2026-11-05; **761** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
