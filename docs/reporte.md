@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-06 17:34 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-06 17:48 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-06T17:34Z |
+| ciudades | 2026-12-06T17:48Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -102,6 +102,7 @@ Generado automáticamente el **2026-12-06 17:34 UTC** por `python -m esquina_pip
 | Sarmiento | 383 | 76 | 86 | 0 | 19 | 0 |
 | Villa Primera | 247 | 48 | 35 | 0 | 8 | 0 |
 | Centro de Mar del Plata | 1242 | 395 | 358 | 0 | 90 | 1 |
+| Centro de Virrey del Pino | 274 | 39 | 2 | 0 | 3 | 0 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
 | Barrio La Dorotea | 124 | 136 | 2 | 0 | 1 | 0 |
@@ -172,6 +173,8 @@ Generado automáticamente el **2026-12-06 17:34 UTC** por `python -m esquina_pip
 | Villa La Isla | 310 | 28 | 163 | 0 | 22 | 0 |
 | Centro de Resistencia | 2330 | 745 | 1472 | 0 | 173 | 5 |
 | Centro de Gualeguaychú | 482 | 278 | 204 | 0 | 57 | 3 |
+| Centro de La Rioja | 525 | 146 | 159 | 0 | 36 | 1 |
+| Centro de Godoy Cruz | 878 | 407 | 297 | 0 | 84 | 1 |
 | Centro de Guaymallén | 490 | 63 | 128 | 0 | 22 | 0 |
 | Barrio Bella Vista | 595 | 86 | 175 | 0 | 35 | 0 |
 | Barrio City Fathers | 564 | 318 | 216 | 0 | 41 | 0 |
@@ -356,7 +359,7 @@ Generado automáticamente el **2026-12-06 17:34 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **5587** notas desde 2026-11-05; **752** en las últimas 24 h.
+- En el historial: **5587** notas desde 2026-11-05; **743** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
