@@ -271,3 +271,19 @@ body.cine #rail, body.cine #panel, body.cine #reloj, body.cine #atribucion { dis
 body.cine #modos { opacity: 0; transition: opacity 0.3s; }
 body.cine #modos:hover { opacity: 1; }
 @media (max-width: 1250px) { #modo-desc { display: none; } }
+
+/* ------------------------------------------------------------------ ciencia de datos */
+.tipologia { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--borde); cursor: pointer; }
+.tipologia i { width: 12px; height: 12px; border-radius: 3px; }
+.tipologia small { color: var(--tenue); font-family: var(--mono); }
+.tipologia .perfil { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 3px 8px; color: var(--tenue); font-size: 11.5px; }
+.matriz { width: 100%; height: auto; display: block; margin-top: 6px; }
+.matriz text { fill: var(--suave); font: 9px var(--sans); }
+.betas { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+.betas td { padding: 3px 4px; border-bottom: 1px solid var(--borde); }
+.betas td:last-child { width: 45%; }
+.betas .barra-beta { height: 8px; border-radius: 2px; }
+.descargas { display: flex; gap: 8px; margin-top: 8px; }
+.descargas button { flex: 1; cursor: pointer; padding: 7px; border-radius: var(--radio); border: 1px solid var(--borde); background: var(--panel-2); }
+.rampa { height: 8px; border-radius: 4px; margin: 6px 0 2px; background: linear-gradient(90deg, #30123b, #4662d7, #36aaf9, #1ae4b6, #72fe5e, #c8ef34, #faba39, #f66b19, #ca2a04); }
+.rampa-etiquetas { display: flex; justify-content: space-between; color: var(--tenue); font: 11px var(--mono); }

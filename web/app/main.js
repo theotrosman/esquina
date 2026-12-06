@@ -127,6 +127,7 @@ function tooltip({ object, layer }) {
   if (!object || !layer) return null;
   switch (layer.id.split(':').pop()) {
     case 'recorridos': return `Línea ${object.ref}${object.n ? '\n' + object.n : ''}`;
+    case 'ciencia-esquinas': return tooltipCiencia(object);
     case 'locales-rubro': return `${object.n || 'Local'}${object.r?.length ? '\n' + object.r.join(', ') : ''}`;
     case 'poblacion': return `${object.nombre} (${object.provincia})\n${fmt.format(object.poblacion)} habitantes · Censo 2022`;
     case 'rutas': return `Ruta nacional ${object.r}\nTMDA: ${fmt.format(object.v)} vehículos/día`;
@@ -139,6 +140,13 @@ function tooltip({ object, layer }) {
     case 'noticias': return `${object.n} · ${object.items.length} ${object.items.length === 1 ? 'noticia' : 'noticias'}\n${object.items.slice(0, 3).map((i) => '· ' + i.t).join('\n')}`;
     default: return null;
   }
+}
+
+function tooltipCiencia(p) {
+  const r = estado.ciencia;
+  const i = r.puntos.indexOf(p);
+  if (i < 0) return null;
+  return `${r.nombres[r.asignacion[i]]}\n` + r.columnas.slice(0, 8).map((c, j) => `${c.nombre}: ${fmt1.format(r.filas[i][j])}`).join('\n');
 }
 
 function render() {
@@ -157,7 +165,7 @@ function render() {
   if (zoomActual >= 8 && vp && estado.ajustes.fondo !== 'satelite') capas.push(capaPisoContinuo(vp.getBounds(), estado.modo === 'flujo'));
   if (zoomActual >= 8) {
     capas.push(capaBaseVectorial(conEdificiosPropios.map((z) => z.cfg.zona.bbox), {
-      sinEdificios: ['flujo', 'locales', 'transporte'].includes(estado.modo),
+      sinEdificios: ['flujo', 'locales', 'transporte', 'ciencia'].includes(estado.modo),
       oscuro: estado.modo === 'flujo',
       porAltura: estado.modo === 'alturas',
     }));
@@ -206,6 +214,7 @@ function render() {
     // Primero todo lo plano de todas las zonas y después lo 3D: así el suelo de una zona no tapa
     // los edificios de la de al lado.
     capas.push(...planas, ...volumen);
+    if (estado.modo === 'ciencia' && estado.ciencia) capas.push(capaCiencia());
   } else if (estado.vista !== 'pais' && estado.regiones && zoomActual >= 9) {
     // A escala ciudad: solo los contornos de los barrios (sin gente ni edificios).
     capas.push(...capasLejos(estado.barrios, new Set(estado.regiones.ciudades.map((c) => c.id)), zoomActual));
@@ -338,6 +347,7 @@ const MODOS = {
   comercial: { desc: 'Potencial por esquina para un rubro.', pestana: 'analizar' },
   comparar: { desc: 'Tocá dos esquinas (A y B) y comparalas.', pestana: 'analizar', aviso: 'Comparar: tocá la esquina A y después la B' },
   escenario: { desc: 'Tocá una calle: se corta y se vuelve a simular.', pestana: 'analizar', aviso: '¿Y si…? Tocá una calle para cortarla' },
+  ciencia: { desc: 'Tipologías, correlaciones y regresión por esquina.', pestana: 'ciencia' },
   paseo: { desc: 'La cámara gira sola. Agarrá el mapa para salir.', aviso: 'Paseo: la cámara gira sola · agarrá el mapa para salir' },
   seguir: { desc: 'La cámara sigue a alguien a nivel de calle.' },
   cine: { desc: 'Sin interfaz, para grabar. Esc para salir.', aviso: 'Cine: Esc para volver' },
@@ -351,7 +361,7 @@ function cambiarModo(modo) {
   document.body.classList.toggle('cine', modo === 'cine');
   if (anterior === 'escenario' && modo !== 'escenario') estado.extra.escenario = null;
   if (anterior === 'comparar' && modo !== 'comparar') estado.extra.comparar = null;
-  const necesitaBarrio = ['comercial', 'comparar', 'escenario', 'seguir', 'locales', 'transporte', 'alturas', 'noticias'];
+  const necesitaBarrio = ['comercial', 'comparar', 'escenario', 'seguir', 'locales', 'transporte', 'alturas', 'noticias', 'ciencia'];
   if (necesitaBarrio.includes(modo) && !estado.ciudad) {
     aviso('Elegí un barrio o acercate a uno para usar este modo');
   }
@@ -361,6 +371,7 @@ function cambiarModo(modo) {
     if (!estado.ciudad) return cambiarModo('explorar');
   }
   if (modo === 'comparar') { estado.extra.comparar = []; pintarComparacion(); }
+  if (modo === 'ciencia' && estado.ciudad && !estado.ciencia) correrCiencia();
   if (MODOS[modo]?.aviso) aviso(MODOS[modo].aviso);
 }
 $('#modo').addEventListener('change', (e) => cambiarModo(e.target.value));
@@ -375,6 +386,7 @@ function activasSegunModo(base) {
     case 'locales': return { ...base, ...sinGente, edificios: false, arboles: false, lugares: false, noticias: false, potencial: false, locales: true };
     case 'transporte': return { ...base, peatones: false, autos: false, edificios: false, arboles: false, noticias: false, potencial: false, transporte: true };
     case 'noticias': return { ...base, ...sinGente, potencial: false, noticias: true };
+    case 'ciencia': return { ...base, ...sinGente, edificios: false, arboles: false, lugares: false, noticias: false, potencial: false };
     default: return base;
   }
 }
@@ -470,6 +482,158 @@ function moverCamaraSegunModo(dt) {
     estado.vs = { ...estado.vs, longitude: pos.p[0], latitude: pos.p[1], zoom: Math.max(17.4, estado.vs.zoom || 17.4), pitch: 62, bearing: actual + delta * Math.min(1, dt * 2), transitionDuration: 0 };
     mapa.setProps({ initialViewState: estado.vs });
   }
+}
+
+// ---------- Ciencia de datos ----------
+const PALETA_TIPOS = [[242, 177, 52], [79, 160, 230], [230, 80, 80], [90, 180, 110], [160, 100, 210], [40, 170, 180], [220, 120, 170], [140, 140, 140]];
+const RAMPA = [[48, 18, 59], [70, 98, 215], [54, 170, 249], [26, 228, 182], [114, 254, 94], [200, 239, 52], [250, 186, 57], [246, 107, 25], [202, 42, 4]];
+const CORTO = {
+  flujo_peatonal: 'Peatones', flujo_vehicular: 'Autos', comercios: 'Comercios', habilitaciones: 'Habilit.', lugares: 'Lugares', altura_media: 'Altura',
+  arboles: 'Árboles', cerca_estacion: 'Estación', paradas: 'Paradas', lineas_colectivo: 'Líneas', escuelas: 'Escuelas', bancos: 'Bancos', salud: 'Salud',
+  bici: 'Bici', delitos: 'Delitos', delitos_noche: 'D. noche', noticias: 'Noticias',
+};
+estado.cienciaVar = 'tipologia';
+estado.cienciaK = 5;
+estado.cienciaObjetivo = 'comercios';
+
+function colorRampa(t) {
+  const x = Math.max(0, Math.min(1, t)) * (RAMPA.length - 1);
+  const i = Math.min(RAMPA.length - 2, Math.floor(x));
+  const f = x - i;
+  return RAMPA[i].map((c, j) => c + (RAMPA[i + 1][j] - c) * f);
+}
+
+function capaCiencia() {
+  const r = estado.ciencia;
+  const v = estado.cienciaVar;
+  if (r.claveColores !== v) {
+    r.claveColores = v;
+    if (v === 'tipologia') r.colores = r.asignacion.map((a) => PALETA_TIPOS[a % PALETA_TIPOS.length]);
+    else {
+      const j = r.columnas.findIndex((c) => c.id === v);
+      const vals = r.filas.map((f) => f[j]);
+      const orden = vals.slice().sort((a, b) => a - b);
+      const p = (q) => orden[Math.floor(q * (orden.length - 1))];
+      const lo = p(0.02);
+      const hi = p(0.98) || 1;
+      r.rango = [lo, hi];
+      r.colores = vals.map((x) => colorRampa((x - lo) / (hi - lo || 1)));
+    }
+  }
+  return new deck.ScatterplotLayer({
+    id: 'ciencia-esquinas',
+    data: r.puntos,
+    getPosition: (p) => p,
+    getRadius: 9,
+    radiusUnits: 'meters',
+    radiusMinPixels: 3,
+    radiusMaxPixels: 12,
+    getFillColor: (_, { index }) => [...r.colores[index], 235],
+    stroked: true,
+    getLineColor: [20, 20, 20, 160],
+    lineWidthMinPixels: 0.5,
+    pickable: true,
+    updateTriggers: { getFillColor: v + estado.cienciaK },
+    parameters: { depthCompare: 'always' },
+  });
+}
+
+async function correrCiencia() {
+  if (!estado.ciudad) { aviso('Elegí un barrio primero'); return; }
+  cargando('Armando la tabla de variables por esquina…');
+  try {
+    estado.ciencia = await pedir('ciencia', { k: estado.cienciaK, objetivo: estado.cienciaObjetivo });
+  } catch (e) {
+    aviso('No se pudo analizar: ' + e.message);
+  }
+  cargando(null);
+  pintarCiencia();
+}
+$('#ciencia-armar').addEventListener('click', () => { abrirPestana('ciencia'); if (estado.modo !== 'ciencia') cambiarModo('ciencia'); else correrCiencia(); });
+
+function matrizSVG(r) {
+  const m = r.columnas.length;
+  const c = 15;
+  const izq = 58;
+  const arriba = 58;
+  const color = (v) => (v >= 0 ? `rgb(${255 - 30 * v},${255 - 150 * v},${255 - 190 * v})` : `rgb(${255 + 190 * v},${255 + 120 * v},${255 + 20 * v})`);
+  let cuerpo = '';
+  r.columnas.forEach((a, i) => {
+    cuerpo += `<text x="${izq - 4}" y="${arriba + i * c + 11}" text-anchor="end">${CORTO[a.id] || a.id}</text>`;
+    cuerpo += `<text transform="translate(${izq + i * c + 10},${arriba - 4}) rotate(-60)">${CORTO[a.id] || a.id}</text>`;
+    r.columnas.forEach((b, j) => {
+      const v = r.correlaciones[i][j];
+      cuerpo += `<rect x="${izq + j * c}" y="${arriba + i * c}" width="${c - 1}" height="${c - 1}" fill="${color(v)}"><title>${a.nombre} × ${b.nombre}: ${v.toFixed(2)}</title></rect>`;
+    });
+  });
+  return `<svg class="matriz" viewBox="0 0 ${izq + m * c + 4} ${arriba + m * c + 4}" role="img" aria-label="Matriz de correlación">${cuerpo}</svg>`;
+}
+
+function pintarCiencia() {
+  const el = $('#ciencia-resultado');
+  const r = estado.ciencia;
+  $('#ciencia-vacio').hidden = !!r;
+  if (!r) { el.innerHTML = ''; return; }
+  const opcionesVar = `<option value="tipologia" ${estado.cienciaVar === 'tipologia' ? 'selected' : ''}>Tipologías (k-means)</option>`
+    + r.columnas.map((c) => `<option value="${c.id}" ${estado.cienciaVar === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('');
+  let leyenda;
+  if (estado.cienciaVar === 'tipologia') {
+    leyenda = r.nombres.map((n, k) => {
+      const perfil = r.columnas.map((c, j) => ({ c, z: r.perfiles[k][j] })).sort((a, b) => Math.abs(b.z) - Math.abs(a.z)).slice(0, 4)
+        .map((x) => `${CORTO[x.c.id] || x.c.id} ${x.z > 0 ? '+' : ''}${x.z.toFixed(1)}σ`).join(' · ');
+      return `<div class="tipologia"><i style="background: rgb(${PALETA_TIPOS[k % 8].join(',')})"></i><span>${esc(n)}</span><small>${fmt.format(r.tamanos[k])}</small><span class="perfil">${perfil}</span></div>`;
+    }).join('');
+  } else {
+    const col = r.columnas.find((c) => c.id === estado.cienciaVar);
+    leyenda = `<div class="rampa"></div><div class="rampa-etiquetas"><span>${fmt1.format(r.rango?.[0] ?? 0)}</span><span>${esc(col.unidad)}</span><span>${fmt1.format(r.rango?.[1] ?? 0)}</span></div>`;
+  }
+  const betas = r.regresion.variables.map((v, i) => ({ v, b: r.regresion.beta[i] })).sort((a, b) => Math.abs(b.b) - Math.abs(a.b));
+  const maxB = Math.max(...betas.map((x) => Math.abs(x.b)), 0.01);
+  const opcionesObj = r.columnas.map((c) => `<option value="${c.id}" ${r.regresion.objetivo === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('');
+  el.innerHTML = `
+    <p class="nota"><b>${esc(r.zona)}</b>: ${fmt.format(r.puntos.length)} esquinas × ${r.columnas.length} variables.</p>
+    <label class="campo">Pintar el mapa con<select id="cd-var">${opcionesVar}</select></label>
+    ${estado.cienciaVar === 'tipologia' ? `<label class="campo" style="margin-top:8px">Cantidad de tipologías<select id="cd-k">${[3, 4, 5, 6, 7, 8].map((k) => `<option ${k === estado.cienciaK ? 'selected' : ''}>${k}</option>`).join('')}</select></label>` : ''}
+    <div style="margin-top:8px">${leyenda}</div>
+    <h2 style="margin-top:16px">Correlaciones</h2>
+    ${matrizSVG(r)}
+    <p class="nota">Rojo: suben juntas. Azul: cuando una sube la otra baja. Pasá el mouse para ver el valor.</p>
+    <h2 style="margin-top:16px">¿Qué explica…?</h2>
+    <label class="campo"><select id="cd-obj">${opcionesObj}</select></label>
+    <table class="betas">${betas.map((x) => `<tr><td>${esc(x.v.nombre)}</td><td><div class="barra-beta" style="width:${(100 * Math.abs(x.b)) / maxB}%;background:${x.b >= 0 ? 'var(--acento)' : '#4f8fd6'}" title="β = ${x.b.toFixed(2)}"></div></td></tr>`).join('')}</table>
+    <p class="nota">Regresión lineal con variables estandarizadas (β): R² = ${r.regresion.r2.toFixed(2)} con ${fmt.format(r.regresion.n)} esquinas. Naranja suma, azul resta. Es asociación, no causalidad, y el flujo es simulado.</p>
+    <h2 style="margin-top:16px">Descargar los datos</h2>
+    <div class="descargas"><button type="button" id="cd-csv">CSV</button><button type="button" id="cd-geojson">GeoJSON</button></div>
+    <p class="nota">Para seguir en Python, R o QGIS: una fila por esquina con su tipología y todas las variables.</p>`;
+  $('#cd-var').addEventListener('change', (e) => { estado.cienciaVar = e.target.value; pintarCiencia(); });
+  $('#cd-k')?.addEventListener('change', (e) => { estado.cienciaK = Number(e.target.value); correrCiencia(); });
+  $('#cd-obj').addEventListener('change', (e) => { estado.cienciaObjetivo = e.target.value; correrCiencia(); });
+  $('#cd-csv').addEventListener('click', () => descargar('csv'));
+  $('#cd-geojson').addEventListener('click', () => descargar('geojson'));
+}
+
+function descargar(formato) {
+  const r = estado.ciencia;
+  const nombre = `esquina-${estado.ciudad.cfg.id}-${estado.franja}`;
+  let texto;
+  if (formato === 'csv') {
+    const cab = ['lon', 'lat', 'tipologia', ...r.columnas.map((c) => c.id)];
+    texto = [cab.join(','), ...r.puntos.map((p, i) => [p[0].toFixed(6), p[1].toFixed(6), JSON.stringify(r.nombres[r.asignacion[i]]), ...r.filas[i]].join(','))].join('\n');
+  } else {
+    texto = JSON.stringify({
+      type: 'FeatureCollection',
+      features: r.puntos.map((p, i) => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: p },
+        properties: { tipologia: r.nombres[r.asignacion[i]], ...Object.fromEntries(r.columnas.map((c, j) => [c.id, r.filas[i][j]])) },
+      })),
+    });
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([texto], { type: formato === 'csv' ? 'text/csv' : 'application/geo+json' }));
+  a.download = `${nombre}.${formato === 'csv' ? 'csv' : 'geojson'}`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
 // ---------- Hora del día ----------
@@ -886,6 +1050,7 @@ async function cambiarVista(id, opciones = {}) {
   if (opciones.volar !== false) estado.tiempo = 0; // al moverse entre barrios el reloj no vuelve a cero
   estado.extra = {};
   estado.filtroNoticias = null;
+  estado.ciencia = null;
   $('#ficha').hidden = true;
   $('#resultados').innerHTML = '';
   $('#buscar').placeholder = id === 'pais' ? 'Buscar barrio, partido o dirección…' : 'Dirección (Santa Fe 3200), esquina (Santa Fe y Malabia), lugar…';
@@ -918,6 +1083,7 @@ async function cambiarVista(id, opciones = {}) {
       }
       if (estado.liviano || estado.ajustes.calidad === 'liviana') activarLiviano(true);
     }
+    if (estado.modo === 'ciencia') correrCiencia(); else pintarCiencia();
     pintarRubros();
     $('#analisis').hidden = false;
   }

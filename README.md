@@ -150,6 +150,32 @@ Hay 16 tests del motor JS (con `node --test`, sin dependencias) y 17 del pipelin
 
 Para usarlo como plantilla: **Use this template** en GitHub. El repo ya está marcado como template.
 
+## Ciencia de datos en el mapa
+
+Con el modo **Ciencia de datos** (o la pestaña **Ciencia**), cada barrio se convierte en una tabla con **una fila por esquina** y **17 variables**:
+
+| Variable | Fuente |
+|---|---|
+| flujo peatonal y vehicular | simulación de agentes (por franja horaria) |
+| comercios y locales habilitados a 200 m | OpenStreetMap + Habilitaciones GCBA |
+| lugares de referencia a 300 m | OpenStreetMap |
+| altura media de la edificación a 150 m | Tejido Urbano GCBA |
+| árboles a 100 m | Censo de arbolado GCBA |
+| cercanía a subte o tren, paradas y líneas de colectivo | OpenStreetMap |
+| escuelas, bancos, salud y bicicleteros | GCBA (escuelas) + OpenStreetMap |
+| delitos y delitos nocturnos a 200 m | Mapa del Delito GCBA 2023 (con tipo y franja horaria) |
+| menciones en noticias a 400 m | noticias geolocalizadas del pipeline |
+
+Sobre esa tabla, en el navegador:
+
+- **Tipologías de esquinas** con k-means (k-means++, variables estandarizadas). Cada tipología recibe un nombre automático según su perfil, por ejemplo "Residencial tranquila" o "Comercial y de mucho paso", y se pinta en el mapa.
+- **Mapa de cualquier variable** con una rampa de color.
+- **Matriz de correlación** de Pearson.
+- **Regresión lineal** con coeficientes estandarizados para preguntar qué explica una variable (por ejemplo, los comercios). Incluye el R².
+- **Descarga en CSV y GeoJSON** para seguir en Python, R o QGIS.
+
+El código está en `web/motor/ciencia.js` y tiene tests. Las variables simuladas (flujo) son estimaciones, y la regresión muestra asociaciones, no causas.
+
 ## Prueba de datos (ciencia de datos)
 
 Todo el procesamiento es clásico, auditable y reproducible, sin modelos de IA. Cada actualización regenera [`docs/reporte.md`](docs/reporte.md) con la fecha de cada fuente, **controles de calidad** que tienen que dar ✅ y estos gráficos:
@@ -193,6 +219,10 @@ El historial de noticias completo queda en `datos/noticias/AAAA-MM.jsonl`, appen
 | Wikidata / Wikimedia Commons | fotos y artículos de lugares | actual | CC BY-SA / varias |
 | Medios (RSS) y Google Noticias | titulares y enlaces | cada 3 h | se enlaza a la fuente |
 | Open-Meteo | clima actual | cada 3 h | CC BY 4.0 |
+| GCBA — Mapa del Delito | delitos con tipo, ubicación y franja horaria | 2023 | CC BY 2.5 AR |
+| GCBA — Establecimientos educativos | escuelas con ubicación | actual | CC BY 2.5 AR |
+| GCBA — Ciclovías | red de ciclovías | actual | CC BY 2.5 AR |
+| OpenStreetMap (servicios) | paradas de colectivo, bancos, salud, policía, bicicleteros | semanal | ODbL |
 | EOX — Sentinel‑2 cloudless | imagen satelital | 2016 | CC BY 4.0 |
 
 Más detalle en [`docs/datos.md`](docs/datos.md), [`docs/noticias.md`](docs/noticias.md) y [`docs/modelo.md`](docs/modelo.md).

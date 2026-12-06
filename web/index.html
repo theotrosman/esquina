@@ -22,6 +22,7 @@
     <button data-tab="explorar" title="Explorar" aria-label="Explorar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 4.9 12l4.1 4.1 1.4-1.4-4.1-4.1A7 7 0 0 0 11 4zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg><span>Explorar</span></button>
     <button data-tab="analizar" title="Analizar" aria-label="Analizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h3v10H4zm6 0V4h3v16h-3zm6 0v-7h3v7h-3z"/></svg><span>Analizar</span></button>
     <button data-tab="noticias" title="Noticias" aria-label="Noticias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5zm2 2v10h9V7H6zm1 1h7v2H7V8zm0 3h7v1.5H7V11zm0 2.5h5V15H7v-1.5zM18 8h2v9a2 2 0 0 1-2 2V8z"/></svg><span>Noticias</span></button>
+    <button data-tab="ciencia" title="Ciencia de datos" aria-label="Ciencia de datos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16v2H4v-2zM5 15a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm5-6a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm5 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm4-8a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM6.4 15.6l2.8-3.7 1.6 1.2-2.8 3.7-1.6-1.2zm4.9-3.3 2.6 1.3-.9 1.8-2.6-1.3.9-1.8zm4.3.2 2.6-6 1.8.8-2.6 6-1.8-.8z"/></svg><span>Ciencia</span></button>
     <button data-tab="capas" title="Capas" aria-label="Capas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5zm-7.8 8.4L2 12.5l10 5 10-5-2.2-1.1L12 15.3l-7.8-3.9zm0 4.5L2 17l10 5 10-5-2.2-1.1L12 19.8l-7.8-3.9z"/></svg><span>Capas</span></button>
     <button data-tab="datos" title="Datos" aria-label="Datos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7.6 3 4 4.3 4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6c0-1.7-3.6-3-8-3zm6 15c-.4.4-2.7 1-6 1s-5.6-.6-6-1v-2.3c1.5.8 3.7 1.3 6 1.3s4.5-.5 6-1.3V18zm0-5c-.4.4-2.7 1-6 1s-5.6-.6-6-1v-2.3c1.5.8 3.7 1.3 6 1.3s4.5-.5 6-1.3V13zm-6-4c-3.3 0-5.6-.6-6-1 .4-.4 2.7-1 6-1s5.6.6 6 1c-.4.4-2.7 1-6 1z"/></svg><span>Datos</span></button>
     <span class="rail-espacio"></span>
@@ -61,6 +62,16 @@
 
     <div class="pestana" data-pestana="noticias" hidden>
       <section id="noticias" class="bloque" hidden></section>
+    </div>
+
+    <div class="pestana" data-pestana="ciencia" hidden>
+      <section id="ciencia" class="bloque">
+        <h2>Ciencia de datos</h2>
+        <p class="nota">Una tabla con una fila por esquina y una columna por variable: flujo simulado, comercios, alturas, árboles, transporte, servicios, delitos y noticias. Sobre ella: tipologías (k-means), correlaciones y regresión.</p>
+        <p class="nota" id="ciencia-vacio">Elegí un barrio y tocá <b>Analizar</b> para armar la tabla.</p>
+        <button class="primario" id="ciencia-armar" type="button">Analizar este barrio</button>
+        <div id="ciencia-resultado"></div>
+      </section>
     </div>
 
     <div class="pestana" data-pestana="capas" hidden>
@@ -121,6 +132,7 @@
           <option value="comercial">Potencial comercial</option>
           <option value="comparar">Comparar dos esquinas</option>
           <option value="escenario">¿Y si cortan una calle?</option>
+          <option value="ciencia">Ciencia de datos</option>
         </optgroup>
         <optgroup label="Cámara">
           <option value="paseo">Paseo</option>

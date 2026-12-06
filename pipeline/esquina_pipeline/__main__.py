@@ -9,6 +9,7 @@
     python -m esquina_pipeline config               # solo recompila los YAML
     python -m esquina_pipeline barrios              # crea un YAML por barrio de CABA y partido del AMBA
     python -m esquina_pipeline cola                 # arma config/cola.txt: CABA, AMBA, Argentina, limítrofes
+    python -m esquina_pipeline extras [id ...] [--faltantes]   # servicios, delitos, escuelas y ciclovías
     python -m esquina_pipeline reporte              # prueba de datos: docs/reporte.md + gráficos SVG
 
 Los resultados van a web/data/<id>/ y la configuración compilada a web/data/regiones.json.
@@ -129,7 +130,7 @@ def main(argv):
     cmd = argv[0]
     p = config_pais()
     salida_pais = os.path.join(DATA, p["id"])
-    if cmd not in ("pais", "sube", "ciudad", "vivo", "todo", "config", "barrios", "reporte", "cola", "mundo"):
+    if cmd not in ("pais", "sube", "ciudad", "vivo", "todo", "config", "barrios", "reporte", "cola", "mundo", "extras"):
         print("Comando desconocido:", cmd)
         return 1
     if cmd in ("pais", "todo", "mundo"):
@@ -153,7 +154,20 @@ def main(argv):
             cfg = leer_yaml(os.path.join(CONFIG, "ciudades", cid + ".yaml"))
             log("== ciudad:", cfg["nombre"], "·", cfg["zona"]["nombre"])
             ciudad.construir(cfg, os.path.join(DATA, cid), salida_pais,
-                             con_edificios="--sin-edificios" not in banderas)
+                             con_edificios="--sin-edificios" not in banderas, cfg_pais=p)
+    if cmd == "extras":
+        # Solo los datos extra (servicios, delitos, escuelas, ciclovías) de zonas que ya tienen datos.
+        from . import ciudad as _c, extras as _x
+        ids = [a for a in argv[1:] if not a.startswith("--")] or [c["id"] for c in configs_ciudades()]
+        for cid in ids:
+            dir_c = os.path.join(DATA, cid)
+            if not os.path.exists(os.path.join(dir_c, "calles.json")):
+                continue
+            if "--faltantes" in argv and os.path.exists(os.path.join(dir_c, "extras.json")):
+                continue
+            cfg = leer_yaml(os.path.join(CONFIG, "ciudades", cid + ".yaml"))
+            log("== extras:", cid)
+            _x.construir(cfg, cfg["zona"]["bbox"], _c._bbox_overpass(cfg["zona"]["bbox"]), dir_c, pais.guardar, p)
     if cmd in ("barrios", "cola"):
         pais.guardar(os.path.join(DATA, "barrios.json"), {"barrios": barrios.generar(CONFIG)})
     if cmd == "cola":

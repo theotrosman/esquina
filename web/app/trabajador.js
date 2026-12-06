@@ -4,6 +4,11 @@
 import { rerutear, simularZona } from '../motor/agentes.js';
 import { particulasRutas, viajesGravedad } from '../motor/nacional.js';
 import { crearEvaluador } from '../motor/potencial.js';
+import { esquinas } from '../motor/grafo.js';
+import {
+  contarCerca, correlaciones, distanciaMinima, distintosCerca, estandarizar, indiceGrilla, kmeans, maximoCerca,
+  nombrarTipologia, promedioCerca, regresion,
+} from '../motor/ciencia.js';
 import { bloquesBinarios, buffersDeBloques, buffersDeViajes, empaquetarViajes } from './preparar.js';
 
 const DATA = new URL('../data/', import.meta.url);
@@ -268,6 +273,32 @@ const manejadores = {
     };
   },
 
+  /**
+   * Ciencia de datos sobre la zona activa: tabla de variables por esquina, tipologías (k-means),
+   * correlaciones y regresión. La tabla se arma una vez por zona y franja.
+   */
+  async ciencia({ k = 5, objetivo = 'comercios' }) {
+    if (!ciudad?.sim) throw new Error('Elegí un barrio primero');
+    ciudad.tabla ||= await tablaEsquinas(ciudad);
+    const t = ciudad.tabla;
+    const { Z } = estandarizar(t.filas);
+    const km = kmeans(Z, Math.max(2, Math.min(8, k)), { semilla: 7 });
+    const io = Math.max(0, t.columnas.findIndex((c) => c.id === objetivo));
+    const reg = regresion(t.filas.map((f) => f.filter((_, j) => j !== io)), t.filas.map((f) => f[io]));
+    return {
+      zona: ciudad.cfg.zona.nombre,
+      columnas: t.columnas,
+      puntos: t.puntos,
+      filas: t.filas,
+      asignacion: [...km.asignacion],
+      tamanos: km.tamanos,
+      perfiles: km.centros,
+      nombres: km.centros.map((c) => nombrarTipologia(c, t.columnas)),
+      correlaciones: correlaciones(t.filas),
+      regresion: { objetivo: t.columnas[io].id, variables: t.columnas.filter((_, j) => j !== io), beta: reg.beta, r2: reg.r2, n: reg.n },
+    };
+  },
+
   async rubro({ rubro: id }) {
     if (!ciudad) throw new Error('Primero hay que simular una ciudad');
     const rubro = ciudad.cfg.rubros.find((r) => r.id === id);
@@ -293,3 +324,72 @@ self.onmessage = async ({ data }) => {
     self.postMessage({ id: data.id, ok: false, error: String(e && e.message ? e.message : e) });
   }
 };
+
+// ---------------------------------------------------------------- tabla de variables por esquina
+async function tablaEsquinas(z) {
+  const base = z.cfg.id + '/';
+  const [extras, ed, hab] = await Promise.all(['extras', 'edificios', 'habilitaciones'].map((n) => leer(base + n + '.json').catch(() => null)));
+  const gP = z.sim.grafos.peaton;
+  const fP = z.sim.flujo.peaton;
+  const gA = z.sim.grafos.auto;
+  const fA = z.sim.flujo.auto;
+  let nodos = esquinas(gP);
+  if (nodos.length > 2500) nodos = nodos.filter((_, i) => i % Math.ceil(nodos.length / 2500) === 0);
+  const pl = z.payload;
+  const idx = (puntos) => indiceGrilla(puntos.filter((p) => p && Number.isFinite(p[0])));
+  const autos = [];
+  for (let i = 0; i < gA.n; i++) if (fA[i]) autos.push([gA.lon[i], gA.lat[i], fA[i]]);
+  const alturas = [];
+  if (ed?.c) {
+    let x = 0;
+    ed.c.forEach((plano, i) => { x = 0; alturas.push([ed.origen[0] + plano[0] * ed.escala, ed.origen[1] + plano[1] * ed.escala, ed.h[i]]); });
+  }
+  const lineas = [];
+  pl.colectivos.forEach((l, li) => l.c.forEach((p, j) => { if (j % 3 === 0) lineas.push([p[0], p[1], li]); }));
+  const noticias = (pl.noticias?.items || []).flatMap((it) => (it.lugares || []).map((l) => [l.lon, l.lat]));
+  const delitos = extras?.delitos?.d || [];
+  const ix = {
+    autos: idx(autos),
+    comercios: idx(pl.comercios.map((c) => [c.lon, c.lat])),
+    habilitaciones: idx((hab?.locales || []).map((c) => [c.lon, c.lat])),
+    lugares: idx(pl.lugares.map((l) => [l.lon, l.lat])),
+    arboles: idx((pl.entorno?.arboles || []).map((a) => a.p)),
+    alturas: idx(alturas),
+    estaciones: idx(pl.estaciones.map((e) => [e.lon, e.lat])),
+    paradas: idx(extras?.paradas || []),
+    lineas: idx(lineas),
+    escuelas: idx(extras?.escuelas?.length ? extras.escuelas : extras?.escuelas_osm || []),
+    bancos: idx(extras?.bancos || []),
+    salud: idx(extras?.salud || []),
+    bici: idx(extras?.bici || []),
+    delitos: idx(delitos),
+    delitosNoche: idx(delitos.filter((d) => d[3] >= 20 || (d[3] >= 0 && d[3] <= 5))),
+    noticias: idx(noticias),
+  };
+  const columnas = [
+    { id: 'flujo_peatonal', nombre: 'Flujo peatonal', unidad: 'pasos simulados', f: (i) => fP[i] },
+    { id: 'flujo_vehicular', nombre: 'Flujo vehicular', unidad: 'pasos simulados', f: (i, lon, lat) => maximoCerca(ix.autos, lon, lat, 35) },
+    { id: 'comercios', nombre: 'Comercios a 200 m', unidad: 'locales', f: (i, lon, lat) => contarCerca(ix.comercios, lon, lat, 200) },
+    { id: 'habilitaciones', nombre: 'Locales habilitados a 200 m', unidad: 'habilitaciones', f: (i, lon, lat) => contarCerca(ix.habilitaciones, lon, lat, 200) },
+    { id: 'lugares', nombre: 'Lugares de referencia a 300 m', unidad: 'lugares', f: (i, lon, lat) => contarCerca(ix.lugares, lon, lat, 300) },
+    { id: 'altura_media', nombre: 'Altura media a 150 m', unidad: 'm', f: (i, lon, lat) => promedioCerca(ix.alturas, lon, lat, 150) },
+    { id: 'arboles', nombre: 'Árboles a 100 m', unidad: 'árboles', f: (i, lon, lat) => contarCerca(ix.arboles, lon, lat, 100) },
+    { id: 'cerca_estacion', nombre: 'Cercanía a subte o tren', unidad: 'm (invertido)', f: (i, lon, lat) => 3000 - distanciaMinima(ix.estaciones, lon, lat, 3000) },
+    { id: 'paradas', nombre: 'Paradas de colectivo a 200 m', unidad: 'paradas', f: (i, lon, lat) => contarCerca(ix.paradas, lon, lat, 200) },
+    { id: 'lineas_colectivo', nombre: 'Líneas de colectivo a 200 m', unidad: 'líneas', f: (i, lon, lat) => distintosCerca(ix.lineas, lon, lat, 200) },
+    { id: 'escuelas', nombre: 'Escuelas a 400 m', unidad: 'escuelas', f: (i, lon, lat) => contarCerca(ix.escuelas, lon, lat, 400) },
+    { id: 'bancos', nombre: 'Bancos y cajeros a 300 m', unidad: 'bancos', f: (i, lon, lat) => contarCerca(ix.bancos, lon, lat, 300) },
+    { id: 'salud', nombre: 'Centros de salud a 400 m', unidad: 'centros', f: (i, lon, lat) => contarCerca(ix.salud, lon, lat, 400) },
+    { id: 'bici', nombre: 'Bicicleteros a 300 m', unidad: 'puntos', f: (i, lon, lat) => contarCerca(ix.bici, lon, lat, 300) },
+    { id: 'delitos', nombre: 'Delitos a 200 m (año)', unidad: 'hechos', f: (i, lon, lat) => contarCerca(ix.delitos, lon, lat, 200) },
+    { id: 'delitos_noche', nombre: 'Delitos de noche a 200 m', unidad: 'hechos 20 a 6 h', f: (i, lon, lat) => contarCerca(ix.delitosNoche, lon, lat, 200) },
+    { id: 'noticias', nombre: 'Noticias a 400 m', unidad: 'menciones', f: (i, lon, lat) => contarCerca(ix.noticias, lon, lat, 400) },
+  ];
+  const puntos = nodos.map((i) => [gP.lon[i], gP.lat[i]]);
+  let filas = nodos.map((i) => columnas.map((c) => c.f(i, gP.lon[i], gP.lat[i])));
+  // Se descartan las variables sin variación en esta zona (p. ej. delitos fuera de CABA).
+  const utiles = columnas.map((_, j) => new Set(filas.map((f) => f[j])).size > 1);
+  const cols = columnas.filter((_, j) => utiles[j]).map(({ id, nombre, unidad }) => ({ id, nombre, unidad }));
+  filas = filas.map((f) => f.filter((_, j) => utiles[j]).map((v) => Math.round(v * 100) / 100));
+  return { columnas: cols, puntos, filas };
+}

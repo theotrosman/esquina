@@ -18,6 +18,9 @@ Lista viva de lo que falta, ordenada por prioridad. Si tomás algo, abrí un iss
 - [ ] Atajos de teclado: buscar con `/` y alternar pestañas con números.
 
 ## Datos
+- [ ] Valor del suelo: geocodificar las direcciones de "Terrenos: valor de oferta" (GCBA) para sumar USD/m² por esquina.
+- [ ] Delitos de más años (2016-2023) para series temporales, y siniestros viales.
+- [ ] Datos equivalentes fuera de CABA (delitos y escuelas por provincia).
 - [ ] Terminar la cola de `scripts/generar-todo.sh` (1.428 zonas) y revisar `logs/fallidas.txt`.
 - [ ] Fijar la cabecera de los partidos del AMBA que Georef no resuelve.
 - [ ] Más medios por provincia (La Voz, Los Andes y La Gaceta no publican RSS accesible: buscar alternativas).
@@ -26,6 +29,9 @@ Lista viva de lo que falta, ordenada por prioridad. Si tomás algo, abrí un iss
 - [ ] Perfiles horarios (mañana, mediodía, tarde y noche).
 
 ## Herramientas de análisis
+- [x] Ciencia de datos por esquina: tipologías (k-means), correlaciones, regresión y exportación.
+- [ ] Comparar tipologías entre barrios (misma escala para toda la ciudad).
+- [ ] Autocorrelación espacial (Moran I) y regresión geográficamente ponderada.
 - [ ] Calibrar los perfiles por franja horaria (mañana, mediodía, tarde, noche) con conteos reales; hoy son heurísticos.
 - [ ] Modo Seguir: elegir a quién seguir (una línea de colectivo, una persona que entra a un local).
 - [ ] Modo Paseo: recorrido automático entre barrios, para videos más largos.

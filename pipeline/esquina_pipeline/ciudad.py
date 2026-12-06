@@ -6,6 +6,7 @@ import os
 from . import edificios as mod_edificios
 from . import locales as mod_locales
 from . import entorno as mod_entorno
+from . import extras as mod_extras
 from . import fuentes, geo
 from .fuentes import log
 from .pais import guardar
@@ -183,7 +184,7 @@ def contexto_censal(cfg, bbox, salida_pais):
     return contexto
 
 
-def construir(cfg, salida_dir, salida_pais, con_edificios=True):
+def construir(cfg, salida_dir, salida_pais, con_edificios=True, cfg_pais=None):
     bbox = cfg["zona"]["bbox"]
     bb = _bbox_overpass(bbox)
     guardar(os.path.join(salida_dir, "calles.json"), {"calles": calles(cfg, bb)})
@@ -195,6 +196,7 @@ def construir(cfg, salida_dir, salida_pais, con_edificios=True):
                                                         if cfg.get("pais", "argentina") == "argentina" else None})
     import datetime
     guardar(os.path.join(salida_dir, "meta.json"), {"actualizado": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ")})
+    mod_extras.construir(cfg, bbox, bb, salida_dir, guardar, cfg_pais)
     ruta_ent = os.path.join(salida_dir, "entorno.json")
     if con_edificios or not os.path.exists(ruta_ent):
         mod_entorno.construir(cfg, bbox, bb, salida_dir, guardar)

@@ -1,1 +1,2 @@
 pyyaml>=6
+openpyxl>=3  # solo para leer el Excel de delitos de la Ciudad
