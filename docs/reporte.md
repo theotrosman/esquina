@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-06 16:35 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-06 16:54 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-06T16:35Z |
+| ciudades | 2026-12-06T16:54Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -154,6 +154,8 @@ Generado automáticamente el **2026-12-06 16:35 UTC** por `python -m esquina_pip
 | Residencial Santa Rosa | 557 | 115 | 163 | 0 | 35 | 0 |
 | San Roque Este | 323 | 84 | 8 | 0 | 16 | 0 |
 | Santa Rita Norte | 179 | 162 | 6 | 0 | 1 | 0 |
+| Barrio 104 Viviendas | 500 | 33 | 113 | 0 | 29 | 0 |
+| Barrio 263 Viviendas | 507 | 24 | 124 | 0 | 30 | 0 |
 | Barrio 27 Viviendas | 451 | 17 | 134 | 0 | 21 | 0 |
 | Puerto Esperanza | 202 | 3 | 33 | 0 | 17 | 0 |
 | S.B.11-Las Ranas | 524 | 17 | 170 | 0 | 24 | 0 |
@@ -167,6 +169,7 @@ Generado automáticamente el **2026-12-06 16:35 UTC** por `python -m esquina_pip
 | S.B.6-148 Viviendas | 304 | 49 | 54 | 0 | 18 | 0 |
 | Vicentini | 324 | 54 | 51 | 0 | 17 | 0 |
 | Villa La Isla | 310 | 28 | 163 | 0 | 22 | 0 |
+| Centro de Resistencia | 2330 | 745 | 1472 | 0 | 173 | 5 |
 | Barrio Bella Vista | 595 | 86 | 175 | 0 | 35 | 0 |
 | Barrio City Fathers | 564 | 318 | 216 | 0 | 41 | 0 |
 | Belgrano | 313 | 8 | 56 | 0 | 15 | 0 |
@@ -347,7 +350,7 @@ Generado automáticamente el **2026-12-06 16:35 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **5587** notas desde 2026-11-05; **778** en las últimas 24 h.
+- En el historial: **5587** notas desde 2026-11-05; **766** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
