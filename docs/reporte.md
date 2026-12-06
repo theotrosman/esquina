@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-06 16:08 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-06 16:23 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-06T16:08Z |
+| ciudades | 2026-12-06T16:23Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -156,6 +156,9 @@ Generado automáticamente el **2026-12-06 16:08 UTC** por `python -m esquina_pip
 | Santa Rita Norte | 179 | 162 | 6 | 0 | 1 | 0 |
 | Barrio 27 Viviendas | 451 | 17 | 134 | 0 | 21 | 0 |
 | Puerto Esperanza | 202 | 3 | 33 | 0 | 17 | 0 |
+| S.B.11-Las Ranas | 524 | 17 | 170 | 0 | 24 | 0 |
+| S.B.12-Evita | 538 | 24 | 177 | 0 | 20 | 0 |
+| S.B.12-La Colmena | 558 | 21 | 176 | 0 | 24 | 0 |
 | S.B.14-Villa Oro | 419 | 24 | 142 | 0 | 14 | 0 |
 | S.B.17-80 Viviendas | 483 | 21 | 162 | 0 | 20 | 0 |
 | S.B.6-148 Viviendas | 304 | 49 | 54 | 0 | 18 | 0 |
@@ -341,7 +344,7 @@ Generado automáticamente el **2026-12-06 16:08 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **5587** notas desde 2026-11-05; **783** en las últimas 24 h.
+- En el historial: **5587** notas desde 2026-11-05; **780** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
