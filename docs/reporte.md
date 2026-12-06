@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-06 16:54 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-06 17:09 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-06T16:54Z |
+| ciudades | 2026-12-06T17:09Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -170,6 +170,7 @@ Generado automáticamente el **2026-12-06 16:54 UTC** por `python -m esquina_pip
 | Vicentini | 324 | 54 | 51 | 0 | 17 | 0 |
 | Villa La Isla | 310 | 28 | 163 | 0 | 22 | 0 |
 | Centro de Resistencia | 2330 | 745 | 1472 | 0 | 173 | 5 |
+| Centro de Guaymallén | 490 | 63 | 128 | 0 | 22 | 0 |
 | Barrio Bella Vista | 595 | 86 | 175 | 0 | 35 | 0 |
 | Barrio City Fathers | 564 | 318 | 216 | 0 | 41 | 0 |
 | Belgrano | 313 | 8 | 56 | 0 | 15 | 0 |
@@ -197,6 +198,7 @@ Generado automáticamente el **2026-12-06 16:54 UTC** por `python -m esquina_pip
 | Villa Hipódromo | 582 | 432 | 300 | 0 | 47 | 0 |
 | Villa Marini | 738 | 150 | 112 | 0 | 50 | 0 |
 | Centro de Mendoza | 829 | 389 | 1399 | 0 | 158 | 7 |
+| Centro de Neuquén | 1653 | 3245 | 1631 | 0 | 208 | 1 |
 | B° Castañares | 812 | 426 | 11 | 0 | 33 | 0 |
 | B° Libertad | 439 | 75 | 118 | 0 | 12 | 0 |
 | B° Santa Celcilia | 438 | 40 | 85 | 0 | 17 | 0 |
@@ -281,6 +283,7 @@ Generado automáticamente el **2026-12-06 16:54 UTC** por `python -m esquina_pip
 | San José | 346 | 110 | 29 | 0 | 5 | 0 |
 | Vuelta del Paraguayo | 209 | 86 | 28 | 0 | 13 | 0 |
 | Centro de Santa Fe | 616 | 142 | 123 | 0 | 23 | 0 |
+| Centro de Santiago del Estero | 547 | 227 | 169 | 0 | 85 | 3 |
 | Ampliacion Barrio Belgrano | 51 | 8 | 1 | 0 | 0 | 0 |
 | Barrio San Miguel | 203 | 7 | 0 | 0 | 2 | 0 |
 | Barrio Victoria | 66 | 155 | 1 | 0 | 2 | 0 |
@@ -350,7 +353,7 @@ Generado automáticamente el **2026-12-06 16:54 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **5587** notas desde 2026-11-05; **766** en las últimas 24 h.
+- En el historial: **5587** notas desde 2026-11-05; **761** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
