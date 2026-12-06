@@ -202,7 +202,7 @@ footer p { margin: 3px 0; }
 .girando { width: 16px; height: 16px; border: 2px solid var(--borde); border-top-color: var(--acento); border-radius: 50%; animation: girar 0.9s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
 #aviso {
-  position: fixed; top: 20px; left: calc(50% + 200px); transform: translate(-50%, -8px); z-index: 5;
+  position: fixed; top: 66px; left: calc(50% + 214px); transform: translate(-50%, -8px); z-index: 5; /* debajo de la barra de modos */
   padding: 7px 14px; background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: var(--sombra);
   font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
 }
@@ -236,3 +236,23 @@ dialog code { font-family: var(--mono); color: var(--texto); }
   .velocidad, #atribucion { display: none; }
   #aviso { left: 50%; top: 76px; }
 }
+
+/* ------------------------------------------------------------------ modos de simulación (arriba al centro) */
+#modos {
+  position: fixed; top: 16px; left: calc(50% + 214px); transform: translateX(-50%); z-index: 3;
+  display: flex; align-items: center; gap: 2px; padding: 4px;
+  background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: var(--sombra);
+}
+#modos button {
+  all: unset; cursor: pointer; padding: 6px 11px; border-radius: 6px; color: var(--suave); font-size: 13px;
+}
+#modos button:hover { color: var(--texto); background: var(--panel-2); }
+#modos button[aria-pressed='true'] { color: var(--acento-texto); background: var(--acento); }
+#modos button:focus-visible { outline: 2px solid var(--acento); }
+#modos .separador { width: 1px; align-self: stretch; margin: 4px 6px; background: var(--borde); }
+#modos .franja { display: flex; align-items: center; gap: 6px; color: var(--tenue); font-size: 12px; padding-right: 4px; }
+#modos .franja select { width: auto; padding: 4px 6px; font-size: 12.5px; }
+#atribucion { top: auto; bottom: 84px; right: 12px; max-width: min(34%, 460px); } /* arriba del reloj: nunca se tapan */
+body.noche #mapa { --oceano-1: #070d16; --oceano-2: #0d1a2b; }
+@media (max-width: 1100px) { #modos { left: auto; right: 12px; transform: none; } }
+@media (max-width: 760px) { #modos { top: 64px; left: 8px; right: 8px; overflow-x: auto; } #modos .franja { display: none; } }

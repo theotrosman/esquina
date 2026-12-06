@@ -2,10 +2,10 @@
 /* global deck */
 
 import {
-  BASES, COLORES, LOD, capaBase, capaBaseVectorial, capaFronteras, capaTierra, capasCiudad, capasLejos, capasPais, iniciarCuadro,
+  BASES, COLORES, LOD, capaBase, capaBaseVectorial, capaFronteras, capaPisoContinuo, capaTierra, capasCiudad, capasLejos, capasPais, iniciarCuadro,
 } from './capas.js';
 import {
-  prepararEtiquetasCalles, agentesVisiblesBinario, agruparNoticias, edificioEnBinario, indiceBusqueda, buscar, submuestrear,
+  prepararEtiquetasCalles, agentesVisiblesBinario, agruparNoticias, edificioEnBinario, indiceBusqueda, buscar, submuestrear, posicionViaje,
 } from './preparar.js';
 
 const { Deck, FlyToInterpolator, LightingEffect, AmbientLight, DirectionalLight } = deck;
@@ -47,6 +47,9 @@ function guardarAjustes() {
 
 const estado = {
   ajustes: leerAjustes(),
+  modo: 'explorar',   // explorar | flujo | comercial | paseo | seguir
+  franja: 'manana',   // manana | mediodia | tarde | noche
+  seguido: null,      // { modo, i } del agente que sigue la cámara
   mundo: null,
   regiones: null,
   actualizado: null,
@@ -90,6 +93,11 @@ const CAPAS_UI = {
 };
 
 // ---------- Mapa ----------
+const lucesNoche = new LightingEffect({
+  ambiente: new AmbientLight({ color: [140, 160, 210], intensity: 0.55 }),
+  luna: new DirectionalLight({ color: [170, 190, 255], intensity: 0.6, direction: [-2, -3, -4] }),
+  farolas: new DirectionalLight({ color: [255, 190, 120], intensity: 0.45, direction: [2, 1, -1] }),
+});
 const luces = new LightingEffect({
   ambiente: new AmbientLight({ color: [255, 255, 255], intensity: 1.1 }),
   sol: new DirectionalLight({ color: [255, 244, 225], intensity: 1.6, direction: [-2, -3, -4] }),
@@ -106,7 +114,12 @@ const mapa = new Deck({
   onClick: alClickear,
   // El cambio automático de barrio responde solo a lo que hace el usuario, no a los vuelos programados
   // (si no, el botón "Argentina" te volvía a meter en el barrio mientras la cámara se alejaba).
-  onViewStateChange: ({ viewState, interactionState }) => { estado.vs = viewState; if (!interactionState?.inTransition) vigilarZona(); },
+  onViewStateChange: ({ viewState, interactionState }) => {
+    estado.vs = viewState;
+    // Si el usuario agarra la cámara en Paseo o Seguir, vuelve a Explorar.
+    if ((estado.modo === 'paseo' || estado.modo === 'seguir') && (interactionState?.isDragging || interactionState?.isZooming || interactionState?.isRotating)) cambiarModo('explorar');
+    if (!interactionState?.inTransition) vigilarZona();
+  },
 });
 window.esquina = { mapa, estado };
 
@@ -139,7 +152,8 @@ function render() {
   // lugar. Donde una zona ya tiene sus edificios propios, se ocultan los de OSM para no duplicarlos.
   // Solo se ocultan los edificios de OSM donde de verdad se están dibujando los propios.
   const conEdificiosPropios = cercanas.filter((z) => z.bloquesEdificios && zoomActual >= (z === estado.ciudad ? LOD.edificios : LOD.edificiosVecinas));
-  if (zoomActual >= 8) capas.push(capaBaseVectorial(conEdificiosPropios.map((z) => z.cfg.zona.bbox)));
+  if (zoomActual >= 8 && vp && estado.ajustes.fondo !== 'satelite') capas.push(capaPisoContinuo(vp.getBounds(), estado.modo === 'flujo'));
+  if (zoomActual >= 8) capas.push(capaBaseVectorial(conEdificiosPropios.map((z) => z.cfg.zona.bbox), estado.modo === 'flujo'));
   // El océano animado se frena cuando casi no se ve (ahorra repintados).
   $('#mapa').classList.toggle('quieto', zoomActual >= 11);
   if (estado.mundo && estado.ajustes.fondo !== 'satelite' && zoomActual < 11) capas.push(capaFronteras(estado.mundo));
@@ -156,9 +170,13 @@ function render() {
     }
     const vista = { zoom: zoomActual, limites: vp.getBounds() };
     const vistaVecina = { ...vista, vecina: true };
-    // El mapa de potencial solo se muestra mientras estás en Analizar (si no, ensucia la vista).
-    const activas = { ...estado.activas.ciudad, potencial: estado.activas.ciudad.potencial && estado.pestana === 'analizar' };
-    const vecinas = { ...estado.activas.ciudad, potencial: false, noticias: false, calor: false };
+    // El mapa de potencial solo se muestra en Analizar o en el modo Comercial (si no, ensucia la vista).
+    let activas = { ...estado.activas.ciudad, potencial: estado.modo === 'comercial' || (estado.activas.ciudad.potencial && estado.pestana === 'analizar') };
+    // Modo Flujo: solo el movimiento ("rayos X"), sin edificios, árboles ni lugares.
+    if (estado.modo === 'flujo') activas = { ...activas, edificios: false, arboles: false, lugares: false, noticias: false, calor: true, oscuro: true };
+    const vecinas = estado.modo === 'flujo'
+      ? { ...estado.activas.ciudad, edificios: false, arboles: false, lugares: false, potencial: false, noticias: false, calor: true, oscuro: true }
+      : { ...estado.activas.ciudad, potencial: false, noticias: false, calor: false };
     const planas = [];
     const volumen = [];
     // Las zonas se superponen en los bordes. Para no dibujar dos veces los mismos edificios y árboles
@@ -239,7 +257,7 @@ function zonasParaDibujar(vp) {
       if (id === estado.ciudad?.cfg.id || zonasCargadas.has(id) || zonasEnCamino.has(id)) return;
       zonasEnCamino.add(id);
       // Las dos más cercanas traen su gente y sus autos; el resto, solo el terreno y los edificios.
-      pedir('vecina', { ciudad: id, simular: i < 2 })
+      pedir('vecina', { ciudad: id, simular: i < 2, franja: estado.franja })
         .then((d) => { zonasCargadas.set(id, prepararZona(d)); })
         .catch(() => {})
         .finally(() => zonasEnCamino.delete(id));
@@ -267,6 +285,7 @@ function cuadro(ahora) {
     estado.tiempo = (estado.tiempo + dt * (esPais ? 12 * estado.velocidad / 15 : estado.velocidad)) % ventana;
     pintarReloj(ventana);
   }
+  moverCamaraSegunModo(dt);
   render();
   requestAnimationFrame(cuadro);
 }
@@ -285,7 +304,7 @@ function pintarReloj(ventana) {
     barra.style.width = `${(100 * estado.tiempo) / ventana}%`;
     return;
   }
-  const [hh, mm] = (estado.ciudad?.cfg.simulacion.hora_inicio || '08:00').split(':').map(Number);
+  const [hh, mm] = (estado.ciudad?.franja?.hora || estado.ciudad?.cfg.simulacion.hora_inicio || '08:00').split(':').map(Number);
   const total = hh * 3600 + mm * 60 + estado.tiempo;
   const h = Math.floor(total / 3600) % 24;
   const m = Math.floor((total % 3600) / 60);
@@ -296,6 +315,81 @@ function pintarReloj(ventana) {
 }
 
 $('#velocidad').addEventListener('change', (e) => { estado.velocidad = Number(e.target.value); });
+
+// ---------- Modos de simulación ----------
+function cambiarModo(modo) {
+  estado.modo = modo;
+  document.querySelectorAll('#modos button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === modo)));
+  if (modo === 'comercial') {
+    abrirPestana('analizar');
+    if (estado.vista === 'pais') aviso('Elegí un barrio para ver el potencial comercial');
+  }
+  if (modo === 'paseo') aviso('Paseo: la cámara gira sola · agarrá el mapa para salir');
+  if (modo === 'seguir') {
+    estado.seguido = null;
+    if (!estado.ciudad) { aviso('Elegí un barrio para seguir a alguien'); estado.modo = 'explorar'; return cambiarModo('explorar'); }
+  }
+  if (modo === 'flujo') aviso('Flujo: solo el movimiento de personas, autos y colectivos');
+}
+document.querySelectorAll('#modos button').forEach((b) => b.addEventListener('click', () => cambiarModo(b.dataset.modo)));
+
+function elegirSeguido() {
+  const c = estado.ciudad;
+  for (const modo of ['colectivo', 'peaton', 'auto']) {
+    const p = c?.porModo?.[modo];
+    if (!p?.n) continue;
+    for (let intento = 0; intento < 60; intento++) {
+      const i = Math.floor(Math.random() * p.n);
+      if (posicionViaje(p, i, estado.tiempo)) {
+        aviso(`Siguiendo ${modo === 'colectivo' ? 'un colectivo' : modo === 'peaton' ? 'a una persona' : 'un auto'} · agarrá el mapa para salir`);
+        return { modo, i };
+      }
+    }
+  }
+  return null;
+}
+
+function moverCamaraSegunModo(dt) {
+  if (estado.modo === 'paseo') {
+    const vs = estado.vs;
+    estado.vs = { ...vs, bearing: (vs.bearing || 0) + dt * 6, pitch: Math.min(60, (vs.pitch || 0) + dt * 10), transitionDuration: 0 };
+    mapa.setProps({ initialViewState: estado.vs });
+  } else if (estado.modo === 'seguir') {
+    let pos = estado.seguido && posicionViaje(estado.ciudad?.porModo?.[estado.seguido.modo], estado.seguido.i, estado.tiempo);
+    if (!pos) {
+      estado.seguido = elegirSeguido();
+      if (!estado.seguido) return;
+      pos = posicionViaje(estado.ciudad.porModo[estado.seguido.modo], estado.seguido.i, estado.tiempo);
+      if (!pos) return;
+    }
+    // La cámara mira hacia donde va (deck.gl mide el rumbo desde el norte y en sentido horario).
+    const objetivo = 90 - pos.rumbo;
+    const actual = estado.vs.bearing || 0;
+    const delta = ((objetivo - actual + 540) % 360) - 180;
+    estado.vs = { ...estado.vs, longitude: pos.p[0], latitude: pos.p[1], zoom: Math.max(17.4, estado.vs.zoom || 17.4), pitch: 62, bearing: actual + delta * Math.min(1, dt * 2), transitionDuration: 0 };
+    mapa.setProps({ initialViewState: estado.vs });
+  }
+}
+
+// ---------- Hora del día ----------
+async function cambiarFranja(franja) {
+  estado.franja = franja;
+  $('#franja').value = franja;
+  const noche = franja === 'noche';
+  document.body.classList.toggle('noche', noche);
+  mapa.setProps({ effects: [noche ? lucesNoche : luces] });
+  // Se vuelve a simular con la cantidad de gente y autos de esa franja.
+  zonasCargadas.clear();
+  if (estado.vista !== 'pais') {
+    const id = estado.vista;
+    estado.ciudad = null;
+    await cambiarVista(id, { volar: false });
+  }
+  aviso({ manana: 'Mañana · 08:00', mediodia: 'Mediodía · 13:00: más gente caminando', tarde: 'Tarde · 18:30: hora pico', noche: 'Noche · 22:00: poca gente y poco tránsito' }[franja]);
+}
+$('#franja').addEventListener('change', (e) => cambiarFranja(e.target.value));
+// Para probar los modos desde la consola.
+Object.assign(window.esquina, { cambiarModo, cambiarFranja, moverCamaraSegunModo });
 
 // ---------- Edificios, parcelas y locales: se cargan recién al acercarse ----------
 let cargandoEdificios = null;
@@ -711,10 +805,10 @@ async function cambiarVista(id, opciones = {}) {
         // Ya estaba dibujada como vecina con su simulación: el cambio es instantáneo.
         zonasCargadas.delete(id);
         estado.ciudad = yaCargada;
-        pedir('ciudad', { ciudad: id }).catch(() => {}); // el worker la marca activa (reusa la simulación)
+        pedir('ciudad', { ciudad: id, franja: estado.franja }).catch(() => {}); // el worker la marca activa (reusa la simulación)
       } else {
         cargando('Simulando peatones, autos y colectivos…');
-        const datos = prepararZona(await pedir('ciudad', { ciudad: id }));
+        const datos = prepararZona(await pedir('ciudad', { ciudad: id, franja: estado.franja }));
         if (yaCargada?.bloquesEdificios) datos.bloquesEdificios = yaCargada.bloquesEdificios;
         zonasCargadas.delete(id);
         estado.ciudad = datos;
@@ -854,6 +948,7 @@ $('#ver-fuentes').addEventListener('click', (e) => {
       try { localStorage.setItem('esquina.guia', 'vista'); } catch (_) { /* sin almacenamiento */ }
     }
     $('#btn-ayuda').addEventListener('click', () => $('#bienvenida').showModal());
+    cambiarModo('explorar');
     let guardada = 'explorar';
     try { guardada = localStorage.getItem('esquina.pestana') || 'explorar'; } catch (_) { /* sin almacenamiento */ }
     abrirPestana(guardada);

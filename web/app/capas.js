@@ -220,16 +220,18 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
   const e = d.entorno || { suelo: [], manzanas: [], parques: [], arboles: [] };
   const plano = (id, data, color) => new SolidPolygonLayer({
     id, data, getPolygon: (x) => x.c || [[x[0], x[1]], [x[2], x[1]], [x[2], x[3]], [x[0], x[3]]], getFillColor: color, extruded: false, parameters: PLANO,
+    updateTriggers: { getFillColor: color.join(',') },
   });
   const capas = [
-    plano('manzanas', e.manzanas, MAQUETA.manzana),
-    plano('parques', e.parques, MAQUETA.parque),
+    plano('manzanas', e.manzanas, activas.oscuro ? OSCURO.manzana : MAQUETA.manzana),
+    plano('parques', e.parques, activas.oscuro ? OSCURO.parque : MAQUETA.parque),
     new PathLayer({
       id: 'calles',
       data: d.calles,
       visible: activas.calles,
       getPath: (c) => c.c,
-      getColor: (c) => (c.t === 'footway' ? [200, 190, 170, 120] : [...MAQUETA.calle, 255]),
+      getColor: (c) => (activas.oscuro ? (c.t === 'footway' ? [40, 46, 56, 255] : OSCURO.calle) : c.t === 'footway' ? [200, 190, 170, 120] : [...MAQUETA.calle, 255]),
+      updateTriggers: { getColor: activas.oscuro },
       widthUnits: 'meters',
       getWidth: (c) => (c.t === 'primary' || c.t === 'secondary' ? 7 : c.t === 'footway' ? 1.5 : 4),
       widthMinPixels: 0.5,
@@ -268,7 +270,7 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
       radiusPixels: 28,
       intensity: 1,
       threshold: 0.04,
-      colorRange: [[16, 40, 48], [26, 90, 98], [47, 150, 150], [79, 209, 197], [190, 240, 230], [255, 255, 255]],
+      colorRange: [[79, 209, 197, 0], [79, 209, 197, 70], [79, 209, 197, 150], [242, 177, 52, 190], [255, 90, 122, 220], [255, 255, 255, 240]],
       parameters: PLANO,
     }));
   }
@@ -366,13 +368,14 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
     }));
   }
 
-  capas.push(new ScatterplotLayer({
+  if (!activas.oscuro) capas.push(new ScatterplotLayer({
     id: 'estaciones',
     data: d.estacionesConNombre,
     getPosition: (e) => [e.lon, e.lat],
-    getRadius: 14,
+    getRadius: 9,
     radiusUnits: 'meters',
     radiusMinPixels: 4,
+    radiusMaxPixels: 11, // de cerca no se vuelven óvalos gigantes
     stroked: true,
     getFillColor: [11, 13, 16, 230],
     getLineColor: [230, 232, 235],
@@ -381,7 +384,7 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
     parameters: { depthCompare: 'always' },
   }));
 
-  if (extra.competidores) {
+  if (extra.competidores && !activas.oscuro) {
     capas.push(new ScatterplotLayer({
       id: 'competencia',
       data: extra.competidores,
@@ -626,18 +629,32 @@ export function capasLejos(barrios, cargados, zoom = 11) {
 const ANCHO_VIA = { motorway: 12, trunk: 11, primary: 10, secondary: 8, tertiary: 6, minor: 4.5, service: 3, track: 2, path: 1.5, rail: 2 };
 const PLANOS = new Set(['water', 'park', 'landcover', 'landuse', 'transportation']);
 
-function colorPlano(f) {
+const OSCURO = { agua: [14, 30, 48, 255], parque: [22, 40, 32, 255], manzana: [30, 34, 42, 255], calle: [52, 58, 70, 255], piso: [20, 24, 31] };
+
+function colorPlano(f, oscuro) {
   const p = f.properties;
+  if (oscuro) {
+    if (p.layerName === 'water') return OSCURO.agua;
+    if (p.layerName === 'park' || (p.layerName === 'landcover' && ['grass', 'wood', 'farmland'].includes(p.class))) return OSCURO.parque;
+    if (p.layerName === 'landuse' && ['residential', 'commercial', 'retail', 'industrial', 'railway'].includes(p.class)) return OSCURO.manzana;
+    return [0, 0, 0, 0];
+  }
   switch (p.layerName) {
     case 'water': return [92, 140, 190, 255];
     case 'park': return [...MAQUETA.parque, 255];
-    case 'landcover': return p.class === 'grass' || p.class === 'wood' || p.class === 'farmland' ? [...MAQUETA.parque, 200] : [0, 0, 0, 0];
-    case 'landuse': return p.class === 'residential' || p.class === 'commercial' || p.class === 'retail' ? [...MAQUETA.manzana, 255] : [0, 0, 0, 0];
+    // Todo opaco: con transparencia, mientras carga un tile se superponen el padre y el hijo y quedan parches.
+    case 'landcover': return p.class === 'grass' || p.class === 'wood' || p.class === 'farmland' ? [...MAQUETA.parque, 255] : [0, 0, 0, 0];
+    case 'landuse':
+      if (p.class === 'residential' || p.class === 'commercial' || p.class === 'retail') return [...MAQUETA.manzana, 255];
+      if (p.class === 'industrial' || p.class === 'railway') return [212, 206, 196, 255];
+      if (p.class === 'cemetery' || p.class === 'pitch' || p.class === 'stadium') return [...MAQUETA.parque, 255];
+      return [0, 0, 0, 0];
     default: return [0, 0, 0, 0];
   }
 }
 
-export function capaBaseVectorial(zonasConEdificios = []) {
+export function capaBaseVectorial(zonasConEdificios = [], sinEdificios = false) {
+  const oscuro = sinEdificios; // el modo Flujo usa paleta oscura y sin edificios
   const clave = zonasConEdificios.map((b) => b.join(',')).join('|');
   return new deck.MVTLayer({
     id: 'base-vectorial',
@@ -650,8 +667,8 @@ export function capaBaseVectorial(zonasConEdificios = []) {
     binary: false,
     maxCacheSize: 80,
     loadOptions: { mvt: { layers: ['water', 'park', 'landcover', 'landuse', 'transportation', 'building'] } },
-    clave,
-    updateTriggers: { renderSubLayers: clave },
+    clave: clave + (sinEdificios ? '|sin' : ''),
+    updateTriggers: { renderSubLayers: clave + (sinEdificios ? '|sin' : '') },
     renderSubLayers: (props) => {
       const feats = props.data || [];
       // Los tiles llegan en coordenadas locales del tile (0 a 1); `props` trae la matriz para ubicarlos.
@@ -675,8 +692,8 @@ export function capaBaseVectorial(zonasConEdificios = []) {
           stroked: true,
           pointType: 'circle',
           getPointRadius: 0,
-          getFillColor: colorPlano,
-          getLineColor: (f) => (f.properties.layerName === 'transportation' ? (f.properties.class === 'path' ? [210, 200, 180, 200] : [...MAQUETA.calle, 255]) : [0, 0, 0, 0]),
+          getFillColor: (f) => colorPlano(f, oscuro),
+          getLineColor: (f) => (f.properties.layerName === 'transportation' ? (oscuro ? OSCURO.calle : f.properties.class === 'path' ? [210, 200, 180, 200] : [...MAQUETA.calle, 255]) : [0, 0, 0, 0]),
           lineWidthUnits: 'meters',
           getLineWidth: (f) => (f.properties.layerName === 'transportation' ? ANCHO_VIA[f.properties.class] || 3 : 0),
           lineWidthMinPixels: 0,
@@ -685,7 +702,7 @@ export function capaBaseVectorial(zonasConEdificios = []) {
         new deck.GeoJsonLayer({
           ...props,
           id: props.id + '-edificios',
-          data: feats.filter((f) => f.properties.layerName === 'building' && fueraDeZona(f)),
+          data: sinEdificios ? [] : feats.filter((f) => f.properties.layerName === 'building' && fueraDeZona(f)),
           extruded: true,
           filled: true,
           stroked: false,
@@ -709,7 +726,7 @@ export function capaTierra(paises) {
     id: 'tierra',
     data: paises,
     getPolygon: (p) => p.c,
-    getFillColor: (p) => (p.ar ? [232, 223, 202] : [214, 206, 188]),
+    getFillColor: (p) => (p.ar ? COLOR_TIERRA : [214, 206, 188]),
     extruded: false,
     parameters: PLANO,
   });
@@ -723,6 +740,24 @@ export function capaFronteras(paises) {
     getColor: [150, 140, 120, 200],
     widthUnits: 'pixels',
     getWidth: (p) => (p.ar ? 1.6 : 0.8),
+    parameters: PLANO,
+  });
+}
+
+// ---------------------------------------------------------------- piso continuo (de cerca)
+// Debajo de los tiles va siempre un piso color tierra que cubre toda la pantalla: el agua la pintan
+// los tiles con su contorno exacto. Así no aparecen huecos donde el contorno grueso del país no llega.
+export const COLOR_TIERRA = [232, 223, 202];
+export function capaPisoContinuo(limites, oscuro = false) {
+  const [o, s, e, n] = limites;
+  const mx = (e - o) * 0.5;
+  const my = (n - s) * 0.5;
+  return new SolidPolygonLayer({
+    id: 'piso-continuo',
+    data: [[[o - mx, s - my], [e + mx, s - my], [e + mx, n + my], [o - mx, n + my]]],
+    getPolygon: (p) => p,
+    getFillColor: oscuro ? OSCURO.piso : COLOR_TIERRA,
+    updateTriggers: { getFillColor: oscuro },
     parameters: PLANO,
   });
 }

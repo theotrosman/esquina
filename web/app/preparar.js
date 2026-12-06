@@ -397,3 +397,22 @@ export function agentesVisiblesBinario(paquetes, t, limites, activas = {}, topes
   }
   return salida;
 }
+
+/** Posición y rumbo (grados, desde el este y en sentido antihorario) del viaje `i` en el instante `t`, o null. */
+export function posicionViaje(p, i, t) {
+  if (!p || i < 0 || i >= p.n) return null;
+  const ini = p.inicios[i];
+  const fin = (i + 1 < p.n ? p.inicios[i + 1] : p.vertices) - 1;
+  if (fin <= ini || t < p.t[ini] || t >= p.t[fin]) return null;
+  let lo = ini;
+  let hi = fin;
+  while (hi - lo > 1) {
+    const m = (lo + hi) >> 1;
+    if (p.t[m] <= t) lo = m; else hi = m;
+  }
+  const f = p.t[hi] > p.t[lo] ? (t - p.t[lo]) / (p.t[hi] - p.t[lo]) : 0;
+  const ax = p.pos[2 * lo]; const ay = p.pos[2 * lo + 1];
+  const bx = p.pos[2 * hi]; const by = p.pos[2 * hi + 1];
+  const lat = ay + (by - ay) * f;
+  return { p: [ax + (bx - ax) * f, lat], rumbo: (Math.atan2(by - ay, (bx - ax) * Math.cos((lat * Math.PI) / 180)) * 180) / Math.PI };
+}

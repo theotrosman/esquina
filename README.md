@@ -46,6 +46,21 @@ Elegís un barrio, buscás una esquina y Esquina te muestra, renderizado en 3D, 
 
 ## Cómo usarlo
 
+### Modos de simulación
+Arriba al centro elegís cómo usar el mapa:
+
+| Modo | Para qué |
+|---|---|
+| **Explorar** | el mapa libre: maqueta 3D, edificios, árboles, gente, lugares y noticias |
+| **Flujo** | "rayos X": fondo oscuro, sin edificios ni árboles, solo el movimiento y el calor de personas, autos y colectivos |
+| **Comercial** | potencial por esquina y competencia del rubro elegido (abre la pestaña Analizar) |
+| **Paseo** | la cámara gira sola alrededor de la zona: ideal para grabar un video |
+| **Seguir** | la cámara sigue a un colectivo, una persona o un auto, a nivel de calle |
+
+Con **Hora** elegís la franja del día: mañana (08:00), mediodía (13:00), tarde (18:30, hora pico) o noche (22:00). Cada franja vuelve a simular la zona con otra cantidad de gente y de autos, y de noche cambia la luz. Los perfiles son heurísticos y se pueden ajustar por zona en `simulacion.franjas`; calibrarlos con conteos reales está en [pendientes](docs/MEJORAS-PENDIENTES.md). En Paseo y Seguir, si agarrás el mapa la cámara vuelve a Explorar.
+
+### Paso a paso
+
 El panel de la izquierda tiene una barra de íconos, una pestaña por tarea:
 
 | Pestaña | Para qué |

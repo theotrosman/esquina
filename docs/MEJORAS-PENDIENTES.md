@@ -26,6 +26,9 @@ Lista viva de lo que falta, ordenada por prioridad. Si tomás algo, abrí un iss
 - [ ] Perfiles horarios (mañana, mediodía, tarde y noche).
 
 ## Herramientas de análisis
+- [ ] Calibrar los perfiles por franja horaria (mañana, mediodía, tarde, noche) con conteos reales; hoy son heurísticos.
+- [ ] Modo Seguir: elegir a quién seguir (una línea de colectivo, una persona que entra a un local).
+- [ ] Modo Paseo: recorrido automático entre barrios, para videos más largos.
 - [ ] Escenarios "¿y si…?": peatonalizar o cortar una calle, abrir una estación.
 - [ ] Ciudad de 15 minutos: servicios a pie desde cada esquina.
 - [ ] Comparar dos esquinas lado a lado.
