@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-06 19:47 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-06 20:06 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-06T19:47Z |
+| ciudades | 2026-12-06T20:06Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -103,6 +103,7 @@ Generado automáticamente el **2026-12-06 19:47 UTC** por `python -m esquina_pip
 | Villa Primera | 247 | 48 | 35 | 0 | 8 | 0 |
 | Centro de Mar del Plata | 1242 | 395 | 358 | 0 | 90 | 1 |
 | Centro de Moreno | 822 | 332 | 1015 | 0 | 73 | 0 |
+| Centro de Pergamino | 1090 | 15670 | 460 | 0 | 76 | 1 |
 | Centro de San Nicolás de los Arroyos | 411 | 178 | 133 | 0 | 52 | 2 |
 | Centro de Tandil | 463 | 1892 | 606 | 0 | 73 | 1 |
 | Centro de Trujui | 398 | 102 | 72 | 0 | 13 | 0 |
@@ -208,6 +209,7 @@ Generado automáticamente el **2026-12-06 19:47 UTC** por `python -m esquina_pip
 | Villa Hipódromo | 582 | 432 | 300 | 0 | 47 | 0 |
 | Villa Marini | 738 | 150 | 112 | 0 | 50 | 0 |
 | Centro de Mendoza | 829 | 389 | 1399 | 0 | 158 | 7 |
+| Centro de Cipolletti | 872 | 2171 | 1093 | 0 | 119 | 1 |
 | Centro de General Roca | 753 | 1113 | 425 | 0 | 58 | 1 |
 | Centro de Neuquén | 1653 | 3245 | 1631 | 0 | 208 | 1 |
 | B° Castañares | 812 | 426 | 11 | 0 | 33 | 0 |
@@ -249,6 +251,7 @@ Generado automáticamente el **2026-12-06 19:47 UTC** por `python -m esquina_pip
 | Villa Ramos | 677 | 10621 | 18 | 0 | 31 | 0 |
 | Villa Unión | 685 | 7054 | 2 | 0 | 15 | 0 |
 | Centro de San Juan | 1642 | 22774 | 694 | 0 | 119 | 5 |
+| Centro de Villa Paula Albarracín de Sarmiento | 852 | 13715 | 24 | 0 | 42 | 0 |
 | Centro de San Luis | 724 | 479 | 151 | 0 | 35 | 0 |
 | Centro de Villa Mercedes | 562 | 1295 | 765 | 0 | 61 | 0 |
 | Centro de Río Gallegos | 509 | 426 | 178 | 0 | 41 | 0 |
@@ -368,7 +371,7 @@ Generado automáticamente el **2026-12-06 19:47 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **5587** notas desde 2026-11-05; **633** en las últimas 24 h.
+- En el historial: **5587** notas desde 2026-11-05; **600** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
