@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-06 20:06 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-06 20:31 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-06T20:06Z |
+| ciudades | 2026-12-06T20:31Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -51,6 +51,7 @@ Generado automáticamente el **2026-12-06 20:06 UTC** por `python -m esquina_pip
 | Centro de Caseros | 545 | 234 | 190 | 0 | 49 | 1 |
 | Centro de Olivos | 670 | 427 | 340 | 0 | 29 | 1 |
 | Centro de José C. Paz | 443 | 210 | 12 | 0 | 3 | 0 |
+| Centro de Junín | 516 | 67 | 62 | 0 | 50 | 1 |
 | Barrio 5 de Mayo | 243 | 173 | 20 | 0 | 9 | 0 |
 | Barrio Aeropuerto | 162 | 164 | 2 | 0 | 3 | 0 |
 | Barrio Campamento | 193 | 336 | 41 | 0 | 22 | 1 |
@@ -109,6 +110,7 @@ Generado automáticamente el **2026-12-06 20:06 UTC** por `python -m esquina_pip
 | Centro de Trujui | 398 | 102 | 72 | 0 | 13 | 0 |
 | Centro de Virrey del Pino | 274 | 39 | 2 | 0 | 3 | 0 |
 | Centro de San Fernando del Valle de Catamarca | 991 | 781 | 489 | 0 | 116 | 1 |
+| Centro de Presidencia Roque Sáenz Peña | 217 | 496 | 54 | 0 | 22 | 0 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
 | Barrio La Dorotea | 124 | 136 | 2 | 0 | 1 | 0 |
@@ -255,6 +257,7 @@ Generado automáticamente el **2026-12-06 20:06 UTC** por `python -m esquina_pip
 | Centro de San Luis | 724 | 479 | 151 | 0 | 35 | 0 |
 | Centro de Villa Mercedes | 562 | 1295 | 765 | 0 | 61 | 0 |
 | Centro de Río Gallegos | 509 | 426 | 178 | 0 | 41 | 0 |
+| Centro de Rafaela | 612 | 55 | 80 | 0 | 55 | 1 |
 | 7 de Septiembre | 590 | 521 | 77 | 0 | 13 | 0 |
 | Abasto | 792 | 1306 | 399 | 0 | 91 | 7 |
 | Alberdi | 570 | 337 | 58 | 0 | 22 | 1 |
@@ -371,7 +374,7 @@ Generado automáticamente el **2026-12-06 20:06 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **5587** notas desde 2026-11-05; **600** en las últimas 24 h.
+- En el historial: **5587** notas desde 2026-11-05; **510** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
