@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-06 16:23 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-06 16:35 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-06T16:23Z |
+| ciudades | 2026-12-06T16:35Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -161,6 +161,9 @@ Generado automáticamente el **2026-12-06 16:23 UTC** por `python -m esquina_pip
 | S.B.12-La Colmena | 558 | 21 | 176 | 0 | 24 | 0 |
 | S.B.14-Villa Oro | 419 | 24 | 142 | 0 | 14 | 0 |
 | S.B.17-80 Viviendas | 483 | 21 | 162 | 0 | 20 | 0 |
+| S.B.21-150 Viviendas | 546 | 27 | 148 | 0 | 26 | 0 |
+| S.B.22-Guemes | 533 | 27 | 166 | 0 | 22 | 0 |
+| S.B.22-Nueva Provincia | 524 | 29 | 162 | 0 | 26 | 0 |
 | S.B.6-148 Viviendas | 304 | 49 | 54 | 0 | 18 | 0 |
 | Vicentini | 324 | 54 | 51 | 0 | 17 | 0 |
 | Villa La Isla | 310 | 28 | 163 | 0 | 22 | 0 |
@@ -344,7 +347,7 @@ Generado automáticamente el **2026-12-06 16:23 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **5587** notas desde 2026-11-05; **780** en las últimas 24 h.
+- En el historial: **5587** notas desde 2026-11-05; **778** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 

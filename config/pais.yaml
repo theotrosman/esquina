@@ -110,3 +110,11 @@ medios:
     feeds:
       - { nombre: G1, url: "https://g1.globo.com/rss/g1/" }
       - { nombre: Folha, url: "https://feeds.folha.uol.com.br/emcimadahora/rss091.xml" }
+
+# Datos extra de la Ciudad de Buenos Aires para el análisis por esquina (se aplican a las zonas
+# dentro de CABA). Fuera de CABA se usan servicios de OpenStreetMap.
+extras_caba:
+  delitos: https://cdn.buenosaires.gob.ar/datosabiertos/datasets/ministerio-de-justicia-y-seguridad/delitos/delitos_2023.xlsx
+  delitos_anio: 2023
+  escuelas: https://cdn.buenosaires.gob.ar/datosabiertos/datasets/ministerio-de-educacion/establecimientos-educativos/establecimientos_educativos.csv
+  ciclovias: https://cdn.buenosaires.gob.ar/datosabiertos/datasets/transporte-y-obras-publicas/ciclovias/ciclovias.geojson
