@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-06 17:48 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-06 18:54 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-06T17:48Z |
+| ciudades | 2026-12-06T18:53Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -102,7 +102,10 @@ Generado automáticamente el **2026-12-06 17:48 UTC** por `python -m esquina_pip
 | Sarmiento | 383 | 76 | 86 | 0 | 19 | 0 |
 | Villa Primera | 247 | 48 | 35 | 0 | 8 | 0 |
 | Centro de Mar del Plata | 1242 | 395 | 358 | 0 | 90 | 1 |
+| Centro de Moreno | 822 | 332 | 1015 | 0 | 73 | 0 |
+| Centro de San Nicolás de los Arroyos | 411 | 178 | 133 | 0 | 52 | 2 |
 | Centro de Virrey del Pino | 274 | 39 | 2 | 0 | 3 | 0 |
+| Centro de San Fernando del Valle de Catamarca | 991 | 781 | 489 | 0 | 116 | 1 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
 | Bajo General Paz | 610 | 392 | 78 | 0 | 36 | 0 |
 | Barrio La Dorotea | 124 | 136 | 2 | 0 | 1 | 0 |
@@ -359,7 +362,7 @@ Generado automáticamente el **2026-12-06 17:48 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **5587** notas desde 2026-11-05; **743** en las últimas 24 h.
+- En el historial: **5587** notas desde 2026-11-05; **681** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
