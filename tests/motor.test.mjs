@@ -164,3 +164,24 @@ test('peatones por la vereda: el camino se corre a la derecha de la marcha', () 
   // Sin ancho (senda peatonal) no se mueve.
   assert.deepEqual(desplazarDerecha([[0, 0], [0.001, 0]], [0]), [[0, 0], [0.001, 0]]);
 });
+
+import { rerutear } from '../web/motor/agentes.js';
+test('escenario: re-rutear los mismos viajes sin una cuadra desvía el flujo y no cambia el resto', () => {
+  const calles = grilla();
+  const od = [
+    { modo: 'peaton', o: [0, 0], d: [0.0045, 0] },        // va por la fila de abajo
+    { modo: 'peaton', o: [0, 0.0036], d: [0.0045, 0.0036] }, // otra fila: no debería cambiar
+  ];
+  const base = rerutear(calles, od, VEL);
+  // Se corta la cuadra entre x = 0.0018 y 0.0027 de la fila de abajo.
+  const cortada = calles.flatMap((c) => {
+    if (c.c[0][1] !== 0 || c.c[1][1] !== 0) return [c];
+    const i = c.c.findIndex((p) => p[0] === 0.0027);
+    return [{ ...c, c: c.c.slice(0, i) }, { ...c, c: c.c.slice(i) }];
+  });
+  const nuevo = rerutear(cortada, od, VEL);
+  assert.equal(nuevo.sinCamino, 0);
+  const k = (x, y) => x.toFixed(6) + ',' + y.toFixed(6);
+  assert.equal(base.flujo.get(k(0.0036, 0.0036)), nuevo.flujo.get(k(0.0036, 0.0036))); // la otra fila igual
+  assert.ok((nuevo.flujo.get(k(0.0018, 0.0009)) || 0) + (nuevo.flujo.get(k(0.0027, 0.0009)) || 0) > 0); // se desvió por arriba
+});

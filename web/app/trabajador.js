@@ -1,7 +1,7 @@
 // Web Worker: corre el motor fuera del hilo de la interfaz.
 // Mensajes: {tipo:'pais'} · {tipo:'ciudad', ciudad} · {tipo:'rubro', rubro} · {tipo:'evaluar', lon, lat}
 
-import { simularZona } from '../motor/agentes.js';
+import { rerutear, simularZona } from '../motor/agentes.js';
 import { particulasRutas, viajesGravedad } from '../motor/nacional.js';
 import { crearEvaluador } from '../motor/potencial.js';
 import { bloquesBinarios, buffersDeBloques, buffersDeViajes, empaquetarViajes } from './preparar.js';
@@ -97,20 +97,22 @@ async function cargarZona(id, simular, franja = 'manana') {
     factorClima = llueve ? (cfg.clima?.factor_peatones_lluvia ?? 1) : 1;
     const perfil = { ...FRANJAS[franja], ...(cfg.simulacion.franjas?.[franja] || {}) };
     const t0 = performance.now();
+    const paramsSim = {
+      ...cfg.simulacion,
+      semilla: (cfg.simulacion.semilla || 1) + Object.keys(FRANJAS).indexOf(franja),
+      peatones: Math.round(cfg.simulacion.peatones * factorClima * perfil.peatones),
+      autos: Math.round(cfg.simulacion.autos * perfil.autos),
+    };
     sim = simularZona({
       calles: calles.calles,
       colectivos: colectivos.lineas,
       estaciones: estaciones.estaciones,
       comercios: comercios.comercios,
       bbox: cfg.zona.bbox,
-      sim: {
-        ...cfg.simulacion,
-        semilla: (cfg.simulacion.semilla || 1) + Object.keys(FRANJAS).indexOf(franja),
-        peatones: Math.round(cfg.simulacion.peatones * factorClima * perfil.peatones),
-        autos: Math.round(cfg.simulacion.autos * perfil.autos),
-      },
+      sim: paramsSim,
     });
     ms = Math.round(performance.now() - t0);
+    sim.parametros = paramsSim;
   }
   const calor = [];
   if (sim) {
@@ -123,10 +125,12 @@ async function cargarZona(id, simular, franja = 'manana') {
   z = {
     cfg,
     comercios: comercios.comercios,
+    insumos: { calles: calles.calles, colectivos: colectivos.lineas, estaciones: estaciones.estaciones, comercios: comercios.comercios },
     sim,
     payload: {
       cfg,
       calles: calles.calles,
+      colectivos: colectivos.lineas.map((l) => ({ ref: l.ref, n: l.n, c: l.c })),
       estaciones: estaciones.estaciones,
       comercios: comercios.comercios,
       contexto: contexto.censo,
@@ -192,6 +196,76 @@ const manejadores = {
     );
     // Bloques binarios: se transfieren sin copiar (ver buffersDeBloques).
     return { bloques: bloquesBinarios(ed), parcelas: parcelas?.parcelas || {}, habilitaciones: hab?.locales || [] };
+  },
+
+  /**
+   * Escenario "¿y si se corta esta calle?": se sacan las cuadras a menos de 30 m del punto, se vuelve a
+   * simular con la misma semilla y se compara el flujo nodo por nodo contra la simulación original.
+   */
+  async escenario({ lon, lat }) {
+    if (!ciudad?.sim) throw new Error('Elegí un barrio primero');
+    const { calles } = ciudad.insumos;
+    const kx = 111320 * Math.cos((lat * Math.PI) / 180);
+    const ky = 110540;
+    const cerca = (a, b) => {
+      const ax = (a[0] - lon) * kx; const ay = (a[1] - lat) * ky;
+      const bx = (b[0] - lon) * kx; const by = (b[1] - lat) * ky;
+      const dx = bx - ax; const dy = by - ay;
+      const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(ax + t * dx, ay + t * dy) < 18;
+    };
+    // Se cortan solo los segmentos tocados (una cuadra), no la calle entera.
+    const cortadas = [];
+    const resto = [];
+    for (const c of calles) {
+      if (c.t === 'footway') { resto.push(c); continue; }
+      let tramo = [c.c[0]];
+      let corto = false;
+      for (let i = 1; i < c.c.length; i++) {
+        if (cerca(c.c[i - 1], c.c[i])) {
+          corto = true;
+          cortadas.push({ n: c.n, c: [c.c[i - 1], c.c[i]] });
+          if (tramo.length > 1) resto.push({ ...c, c: tramo });
+          tramo = [c.c[i]];
+        } else tramo.push(c.c[i]);
+      }
+      if (!corto) resto.push(c);
+      else if (tramo.length > 1) resto.push({ ...c, c: tramo });
+    }
+    if (!cortadas.length) return { cortadas: [], cambios: [], resumen: null };
+    const vel = (ciudad.sim.parametros || ciudad.cfg.simulacion).velocidad_mps;
+    const nuevo = rerutear(resto, ciudad.sim.od, vel);
+    const antes = new Map();
+    for (const modo of ['peaton', 'auto']) {
+      const g = ciudad.sim.grafos[modo];
+      const f = ciudad.sim.flujo[modo];
+      for (let i = 0; i < g.n; i++) {
+        if (!f[i]) continue;
+        const k = g.lon[i].toFixed(6) + ',' + g.lat[i].toFixed(6);
+        antes.set(k, (antes.get(k) || 0) + f[i]);
+      }
+    }
+    const cambios = [];
+    for (const k of new Set([...antes.keys(), ...nuevo.flujo.keys()])) {
+      const d = (nuevo.flujo.get(k) || 0) - (antes.get(k) || 0);
+      if (Math.abs(d) >= 3) {
+        const [x, y] = k.split(',').map(Number);
+        cambios.push({ p: [x, y], d });
+      }
+    }
+    const suma = (m) => [...m.values()].reduce((x, y) => x + y, 0);
+    return {
+      cortadas,
+      cambios,
+      resumen: {
+        nombres: [...new Set(cortadas.map((c) => c.n).filter(Boolean))],
+        antes: suma(antes),
+        despues: suma(nuevo.flujo),
+        masFlujo: cambios.filter((c) => c.d > 0).length,
+        menosFlujo: cambios.filter((c) => c.d < 0).length,
+        viajesPerdidos: nuevo.sinCamino,
+      },
+    };
   },
 
   async rubro({ rubro: id }) {

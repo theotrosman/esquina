@@ -29,9 +29,11 @@ Lista viva de lo que falta, ordenada por prioridad. Si tomás algo, abrí un iss
 - [ ] Calibrar los perfiles por franja horaria (mañana, mediodía, tarde, noche) con conteos reales; hoy son heurísticos.
 - [ ] Modo Seguir: elegir a quién seguir (una línea de colectivo, una persona que entra a un local).
 - [ ] Modo Paseo: recorrido automático entre barrios, para videos más largos.
-- [ ] Escenarios "¿y si…?": peatonalizar o cortar una calle, abrir una estación.
+- [x] Escenario "¿y si cortan una calle?" (re-ruteo de los mismos viajes).
+- [ ] Más escenarios: peatonalizar una calle, abrir una estación, sumar un local.
 - [ ] Ciudad de 15 minutos: servicios a pie desde cada esquina.
-- [ ] Comparar dos esquinas lado a lado.
+- [x] Comparar dos esquinas lado a lado.
+- [ ] Exportar la comparación y el escenario como imagen o PDF.
 - [ ] Sol y sombra por hora con las alturas reales.
 - [ ] Reporte descargable de una esquina.
 

@@ -219,6 +219,19 @@ export function buscar(indice, consulta, max = 8) {
 // deck.gl dibuja sin recorrer objetos. Así llegar a un barrio nuevo no congela la pantalla.
 const BAJO = [246, 241, 231];
 const ALTO = [214, 222, 236];
+// Escala por altura (modo Alturas): casas → edificios medianos → torres.
+export const ESCALA_ALTURA = [[0, [110, 196, 186]], [9, [150, 210, 160]], [18, [242, 214, 110]], [36, [242, 150, 60]], [60, [228, 78, 78]], [100, [160, 50, 130]]];
+export function colorAltura(h) {
+  for (let i = 1; i < ESCALA_ALTURA.length; i++) {
+    const [h1, c1] = ESCALA_ALTURA[i];
+    if (h <= h1) {
+      const [h0, c0] = ESCALA_ALTURA[i - 1];
+      const t = (h - h0) / (h1 - h0);
+      return [c0[0] + (c1[0] - c0[0]) * t, c0[1] + (c1[1] - c0[1]) * t, c0[2] + (c1[2] - c0[2]) * t];
+    }
+  }
+  return ESCALA_ALTURA[ESCALA_ALTURA.length - 1][1];
+}
 
 export function bloquesBinarios(d, n = 6) {
   if (!d?.c?.length) return [];
@@ -261,6 +274,7 @@ export function bloquesBinarios(d, n = 6) {
     const pos = new Float64Array(vertices * 2);
     const alt = new Float32Array(vertices);
     const col = new Uint8Array(vertices * 4);
+    const colAlt = new Uint8Array(vertices * 4);
     const inicios = new Uint32Array(idx.length);
     const alturas = new Float32Array(idx.length);
     const smp = new Array(idx.length);
@@ -273,6 +287,7 @@ export function bloquesBinarios(d, n = 6) {
       const r = BAJO[0] + (ALTO[0] - BAJO[0]) * t;
       const g = BAJO[1] + (ALTO[1] - BAJO[1]) * t;
       const b = BAJO[2] + (ALTO[2] - BAJO[2]) * t;
+      const ca = colorAltura(h);
       inicios[p] = v;
       alturas[p] = h;
       smp[p] = d.s ? d.s[i] : '';
@@ -281,6 +296,7 @@ export function bloquesBinarios(d, n = 6) {
         pos[2 * v + 1] = a[j + 1];
         alt[v] = h;
         col[4 * v] = r; col[4 * v + 1] = g; col[4 * v + 2] = b; col[4 * v + 3] = 255;
+        colAlt[4 * v] = ca[0]; colAlt[4 * v + 1] = ca[1]; colAlt[4 * v + 2] = ca[2]; colAlt[4 * v + 3] = 255;
         if (a[j] < bbox[0]) bbox[0] = a[j];
         if (a[j + 1] < bbox[1]) bbox[1] = a[j + 1];
         if (a[j] > bbox[2]) bbox[2] = a[j];
@@ -288,7 +304,7 @@ export function bloquesBinarios(d, n = 6) {
         v++;
       }
     });
-    bloques.push({ id, bbox, n: idx.length, vertices, inicios, pos, alt, col, alturas, smp });
+    bloques.push({ id, bbox, n: idx.length, vertices, inicios, pos, alt, col, colAlt, alturas, smp });
   }
   return bloques;
 }
@@ -315,7 +331,7 @@ export function edificioEnBinario(lon, lat, bloques) {
 
 /** Buffers de los bloques, para transferirlos del worker sin copiar. */
 export function buffersDeBloques(bloques) {
-  return (bloques || []).flatMap((b) => [b.pos.buffer, b.alt.buffer, b.col.buffer, b.inicios.buffer, b.alturas.buffer]);
+  return (bloques || []).flatMap((b) => [b.pos.buffer, b.alt.buffer, b.col.buffer, b.colAlt.buffer, b.inicios.buffer, b.alturas.buffer]);
 }
 
 // ---------------------------------------------------------------- viajes en formato binario

@@ -106,12 +106,30 @@
     </label>
   </div>
 
-  <div id="modos" role="toolbar" aria-label="Modo de simulación">
-    <button data-modo="explorar" title="Mapa libre">Explorar</button>
-    <button data-modo="flujo" title="Solo el movimiento: sin edificios ni árboles">Flujo</button>
-    <button data-modo="comercial" title="Potencial por esquina y competencia">Comercial</button>
-    <button data-modo="paseo" title="La cámara gira sola (ideal para grabar)">Paseo</button>
-    <button data-modo="seguir" title="La cámara sigue a una persona o un colectivo">Seguir</button>
+  <div id="modos" role="toolbar" aria-label="Modo de uso">
+    <label class="modo">Modo
+      <select id="modo" aria-label="Modo de uso">
+        <optgroup label="Ver">
+          <option value="explorar">Explorar</option>
+          <option value="flujo">Flujo (rayos X)</option>
+          <option value="alturas">Alturas de edificios</option>
+          <option value="locales">Locales por rubro</option>
+          <option value="transporte">Transporte público</option>
+          <option value="noticias">Noticias</option>
+        </optgroup>
+        <optgroup label="Analizar">
+          <option value="comercial">Potencial comercial</option>
+          <option value="comparar">Comparar dos esquinas</option>
+          <option value="escenario">¿Y si cortan una calle?</option>
+        </optgroup>
+        <optgroup label="Cámara">
+          <option value="paseo">Paseo</option>
+          <option value="seguir">Seguir a alguien</option>
+          <option value="cine">Cine (sin interfaz)</option>
+        </optgroup>
+      </select>
+    </label>
+    <span id="modo-desc"></span>
     <span class="separador" aria-hidden="true"></span>
     <label class="franja">Hora
       <select id="franja" aria-label="Hora del día">

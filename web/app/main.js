@@ -125,7 +125,9 @@ window.esquina = { mapa, estado };
 
 function tooltip({ object, layer }) {
   if (!object || !layer) return null;
-  switch (layer.id) {
+  switch (layer.id.split(':').pop()) {
+    case 'recorridos': return `Línea ${object.ref}${object.n ? '\n' + object.n : ''}`;
+    case 'locales-rubro': return `${object.n || 'Local'}${object.r?.length ? '\n' + object.r.join(', ') : ''}`;
     case 'poblacion': return `${object.nombre} (${object.provincia})\n${fmt.format(object.poblacion)} habitantes · Censo 2022`;
     case 'rutas': return `Ruta nacional ${object.r}\nTMDA: ${fmt.format(object.v)} vehículos/día`;
     case 'gravedad': return `${object.on} ↔ ${object.dn}\nIntensidad relativa estimada: ${fmt1.format(object.relativo * 100)}`;
@@ -153,7 +155,13 @@ function render() {
   // Solo se ocultan los edificios de OSM donde de verdad se están dibujando los propios.
   const conEdificiosPropios = cercanas.filter((z) => z.bloquesEdificios && zoomActual >= (z === estado.ciudad ? LOD.edificios : LOD.edificiosVecinas));
   if (zoomActual >= 8 && vp && estado.ajustes.fondo !== 'satelite') capas.push(capaPisoContinuo(vp.getBounds(), estado.modo === 'flujo'));
-  if (zoomActual >= 8) capas.push(capaBaseVectorial(conEdificiosPropios.map((z) => z.cfg.zona.bbox), estado.modo === 'flujo'));
+  if (zoomActual >= 8) {
+    capas.push(capaBaseVectorial(conEdificiosPropios.map((z) => z.cfg.zona.bbox), {
+      sinEdificios: ['flujo', 'locales', 'transporte'].includes(estado.modo),
+      oscuro: estado.modo === 'flujo',
+      porAltura: estado.modo === 'alturas',
+    }));
+  }
   // El océano animado se frena cuando casi no se ve (ahorra repintados).
   $('#mapa').classList.toggle('quieto', zoomActual >= 11);
   if (estado.mundo && estado.ajustes.fondo !== 'satelite' && zoomActual < 11) capas.push(capaFronteras(estado.mundo));
@@ -171,12 +179,13 @@ function render() {
     const vista = { zoom: zoomActual, limites: vp.getBounds() };
     const vistaVecina = { ...vista, vecina: true };
     // El mapa de potencial solo se muestra en Analizar o en el modo Comercial (si no, ensucia la vista).
-    let activas = { ...estado.activas.ciudad, potencial: estado.modo === 'comercial' || (estado.activas.ciudad.potencial && estado.pestana === 'analizar') };
-    // Modo Flujo: solo el movimiento ("rayos X"), sin edificios, árboles ni lugares.
-    if (estado.modo === 'flujo') activas = { ...activas, edificios: false, arboles: false, lugares: false, noticias: false, calor: true, oscuro: true };
-    const vecinas = estado.modo === 'flujo'
-      ? { ...estado.activas.ciudad, edificios: false, arboles: false, lugares: false, potencial: false, noticias: false, calor: true, oscuro: true }
-      : { ...estado.activas.ciudad, potencial: false, noticias: false, calor: false };
+    const enAnalisis = estado.modo === 'comercial' || estado.modo === 'comparar' || estado.pestana === 'analizar';
+    const activas = activasSegunModo({
+      ...estado.activas.ciudad,
+      potencial: estado.modo === 'comercial' || (estado.activas.ciudad.potencial && estado.pestana === 'analizar'),
+      competencia: enAnalisis, // los locales del rubro elegido, solo cuando estás analizando
+    });
+    const vecinas = activasSegunModo({ ...estado.activas.ciudad, potencial: false, noticias: false, calor: false });
     const planas = [];
     const volumen = [];
     // Las zonas se superponen en los bordes. Para no dibujar dos veces los mismos edificios y árboles
@@ -316,22 +325,114 @@ function pintarReloj(ventana) {
 
 $('#velocidad').addEventListener('change', (e) => { estado.velocidad = Number(e.target.value); });
 
-// ---------- Modos de simulación ----------
+// ---------- Modos de uso ----------
+// Cada modo es una forma distinta de usar el mapa. Sumar uno = una entrada acá, una opción en el
+// selector de index.html y, si hace falta, sus capas en capas.js.
+const MODOS = {
+  explorar: { desc: 'El mapa libre: maqueta, gente, lugares y noticias.' },
+  flujo: { desc: 'Rayos X: solo el movimiento y el calor de la gente.', aviso: 'Flujo: solo el movimiento de personas, autos y colectivos' },
+  alturas: { desc: 'Edificios por altura: casas en verde, torres en rojo.', aviso: 'Alturas: verde casas · amarillo 6 pisos · naranja 12 · rojo torres' },
+  locales: { desc: 'Comercios por rubro y dónde se concentran.', aviso: 'Locales: color por rubro · la mancha muestra la densidad comercial' },
+  transporte: { desc: 'Recorridos de colectivo, estaciones y colectivos en movimiento.', aviso: 'Transporte: cada color es una línea de colectivo' },
+  noticias: { desc: 'El mapa de las noticias del barrio.', pestana: 'noticias' },
+  comercial: { desc: 'Potencial por esquina para un rubro.', pestana: 'analizar' },
+  comparar: { desc: 'Tocá dos esquinas (A y B) y comparalas.', pestana: 'analizar', aviso: 'Comparar: tocá la esquina A y después la B' },
+  escenario: { desc: 'Tocá una calle: se corta y se vuelve a simular.', pestana: 'analizar', aviso: '¿Y si…? Tocá una calle para cortarla' },
+  paseo: { desc: 'La cámara gira sola. Agarrá el mapa para salir.', aviso: 'Paseo: la cámara gira sola · agarrá el mapa para salir' },
+  seguir: { desc: 'La cámara sigue a alguien a nivel de calle.' },
+  cine: { desc: 'Sin interfaz, para grabar. Esc para salir.', aviso: 'Cine: Esc para volver' },
+};
+
 function cambiarModo(modo) {
+  const anterior = estado.modo;
   estado.modo = modo;
-  document.querySelectorAll('#modos button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === modo)));
-  if (modo === 'comercial') {
-    abrirPestana('analizar');
-    if (estado.vista === 'pais') aviso('Elegí un barrio para ver el potencial comercial');
+  $('#modo').value = modo;
+  $('#modo-desc').textContent = MODOS[modo]?.desc || '';
+  document.body.classList.toggle('cine', modo === 'cine');
+  if (anterior === 'escenario' && modo !== 'escenario') estado.extra.escenario = null;
+  if (anterior === 'comparar' && modo !== 'comparar') estado.extra.comparar = null;
+  const necesitaBarrio = ['comercial', 'comparar', 'escenario', 'seguir', 'locales', 'transporte', 'alturas', 'noticias'];
+  if (necesitaBarrio.includes(modo) && !estado.ciudad) {
+    aviso('Elegí un barrio o acercate a uno para usar este modo');
   }
-  if (modo === 'paseo') aviso('Paseo: la cámara gira sola · agarrá el mapa para salir');
+  if (MODOS[modo]?.pestana) abrirPestana(MODOS[modo].pestana);
   if (modo === 'seguir') {
     estado.seguido = null;
-    if (!estado.ciudad) { aviso('Elegí un barrio para seguir a alguien'); estado.modo = 'explorar'; return cambiarModo('explorar'); }
+    if (!estado.ciudad) return cambiarModo('explorar');
   }
-  if (modo === 'flujo') aviso('Flujo: solo el movimiento de personas, autos y colectivos');
+  if (modo === 'comparar') { estado.extra.comparar = []; pintarComparacion(); }
+  if (MODOS[modo]?.aviso) aviso(MODOS[modo].aviso);
 }
-document.querySelectorAll('#modos button').forEach((b) => b.addEventListener('click', () => cambiarModo(b.dataset.modo)));
+$('#modo').addEventListener('change', (e) => cambiarModo(e.target.value));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && estado.modo === 'cine') cambiarModo('explorar'); });
+
+/** Qué capas se ven según el modo (se aplica a la zona activa y a las vecinas). */
+function activasSegunModo(base) {
+  const sinGente = { peatones: false, autos: false, colectivos: false };
+  switch (estado.modo) {
+    case 'flujo': return { ...base, edificios: false, arboles: false, lugares: false, noticias: false, calor: true, oscuro: true };
+    case 'alturas': return { ...base, ...sinGente, arboles: false, lugares: false, noticias: false, alturas: true };
+    case 'locales': return { ...base, ...sinGente, edificios: false, arboles: false, lugares: false, noticias: false, potencial: false, locales: true };
+    case 'transporte': return { ...base, peatones: false, autos: false, edificios: false, arboles: false, noticias: false, potencial: false, transporte: true };
+    case 'noticias': return { ...base, ...sinGente, potencial: false, noticias: true };
+    default: return base;
+  }
+}
+
+// ---------- Comparar dos esquinas ----------
+async function compararEn(lon, lat) {
+  if (!estado.extra.rubro) { aviso('Elegí un rubro en Analizar'); return; }
+  const lista = estado.extra.comparar || [];
+  const etiqueta = lista.length === 1 ? 'B' : 'A';
+  const r = await pedir('evaluar', { lon, lat });
+  estado.extra.comparar = (etiqueta === 'A' ? [] : lista).concat({ p: [lon, lat], etiqueta, r });
+  pintarComparacion();
+}
+
+function pintarComparacion() {
+  const [a, b] = estado.extra.comparar || [];
+  const rubro = estado.ciudad?.cfg.rubros.find((x) => x.id === estado.extra.rubro);
+  if (!a) { $('#resultado').innerHTML = '<p class="nota">Tocá la esquina <b>A</b> en el mapa.</p>'; return; }
+  if (!b) { $('#resultado').innerHTML = '<p class="nota">Ahora tocá la esquina <b>B</b>.</p>'; return; }
+  const filas = [
+    ['Potencial (0–100)', (x) => x.r.indice, (v) => Math.round(v), true],
+    ['Flujo frente a la esquina', (x) => x.r.exposicion, (v) => fmt.format(v), true],
+    ['Demanda capturada', (x) => x.r.cuota * 100, (v) => fmt1.format(v) + ' %', true],
+    ['Competidores a < 400 m', (x) => x.r.competidores.length, (v) => fmt.format(v), false],
+    ['Competidor más cercano', (x) => x.r.competidores[0]?.distancia ?? 9999, (v) => (v >= 9999 ? '—' : fmt.format(Math.round(v)) + ' m'), true],
+  ];
+  const gana = (va, vb, mayor) => (va === vb ? 0 : (va > vb) === mayor ? 1 : 2);
+  let puntosA = 0;
+  let puntosB = 0;
+  const html = filas.map(([n, f, fmtv, mayor]) => {
+    const va = f(a); const vb = f(b);
+    const g = gana(va, vb, mayor);
+    if (g === 1) puntosA++; else if (g === 2) puntosB++;
+    return `<tr><td>${n}</td><td class="${g === 1 ? 'gana' : ''}">${fmtv(va)}</td><td class="${g === 2 ? 'gana' : ''}">${fmtv(vb)}</td></tr>`;
+  }).join('');
+  $('#resultado').innerHTML = `<h2 style="margin-top:12px">${esc(rubro?.nombre || '')}: A contra B</h2>
+    <table class="comparacion"><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody>${html}</tbody></table>
+    <p class="nota">${puntosA === puntosB ? 'Empate.' : `Mejor la esquina <b>${puntosA > puntosB ? 'A' : 'B'}</b> en ${Math.max(puntosA, puntosB)} de ${filas.length} indicadores.`} Tocá otra esquina para empezar de nuevo.</p>`;
+}
+
+// ---------- ¿Y si cortan una calle? ----------
+async function escenarioEn(lon, lat) {
+  cargando('Cortando la calle y volviendo a simular…');
+  const r = await pedir('escenario', { lon, lat }).catch((e) => ({ error: e.message }));
+  cargando(null);
+  if (r.error || !r.cortadas?.length) { aviso('Tocá justo sobre una calle'); return; }
+  estado.extra.escenario = r;
+  const res = r.resumen;
+  $('#resultado').innerHTML = `<h2 style="margin-top:12px">Si se corta ${esc(res.nombres.join(' y ') || 'esa calle')}</h2>
+    ${cifras([
+      ['Esquinas con más flujo', fmt.format(res.masFlujo)],
+      ['Esquinas con menos flujo', fmt.format(res.menosFlujo)],
+      ['Pasos por esquina (antes)', fmt.format(res.antes)],
+      ['Pasos por esquina (después)', fmt.format(res.despues)],
+    ], `En rojo, las esquinas que reciben más gente y autos; en azul, las que pierden. ${res.viajesPerdidos === 1 ? '1 viaje ya no encuentra camino. ' : res.viajesPerdidos > 1 ? fmt.format(res.viajesPerdidos) + ' viajes ya no encuentran camino. ' : ''}Son los mismos viajes (mismo origen y destino) re-ruteados: la diferencia es solo el corte.`)}
+    <button class="primario" id="deshacer-corte" type="button">Deshacer el corte</button>`;
+  $('#deshacer-corte').addEventListener('click', () => { estado.extra.escenario = null; $('#resultado').innerHTML = '<p class="nota">Tocá otra calle para probar otro corte.</p>'; });
+}
 
 function elegirSeguido() {
   const c = estado.ciudad;
@@ -350,7 +451,7 @@ function elegirSeguido() {
 }
 
 function moverCamaraSegunModo(dt) {
-  if (estado.modo === 'paseo') {
+  if (estado.modo === 'paseo' || estado.modo === 'cine') {
     const vs = estado.vs;
     estado.vs = { ...vs, bearing: (vs.bearing || 0) + dt * 6, pitch: Math.min(60, (vs.pitch || 0) + dt * 10), transitionDuration: 0 };
     mapa.setProps({ initialViewState: estado.vs });
@@ -389,7 +490,7 @@ async function cambiarFranja(franja) {
 }
 $('#franja').addEventListener('change', (e) => cambiarFranja(e.target.value));
 // Para probar los modos desde la consola.
-Object.assign(window.esquina, { cambiarModo, cambiarFranja, moverCamaraSegunModo });
+Object.assign(window.esquina, { cambiarModo, cambiarFranja, moverCamaraSegunModo, compararEn, escenarioEn, render: () => render() });
 
 // ---------- Edificios, parcelas y locales: se cargan recién al acercarse ----------
 let cargandoEdificios = null;
@@ -878,8 +979,10 @@ function alClickear(info) {
   }
   if (info.layer?.id === 'barrios-nombres' && info.object) return irA({ tipo: 'barrio', n: info.object.nombre, p: [info.object.lon, info.object.lat], ref: info.object });
   if (estado.vista === 'pais' || !info.coordinate) return;
-  if (info.layer && ['lugares', 'comercios'].includes(info.layer.id) && info.object) {
-    mostrarFicha(info.layer.id, info.object);
+  if (estado.modo === 'comparar') return compararEn(info.coordinate[0], info.coordinate[1]);
+  if (estado.modo === 'escenario') return escenarioEn(info.coordinate[0], info.coordinate[1]);
+  if (info.layer && ['lugares', 'comercios', 'locales-rubro'].includes(info.layer.id.split(':').pop()) && info.object) {
+    mostrarFicha(info.layer.id.split(':').pop() === 'lugares' ? 'lugares' : 'comercios', info.object);
   } else {
     const ed = edificioEnBinario(info.coordinate[0], info.coordinate[1], estado.ciudad?.bloquesEdificios);
     if (ed) mostrarFicha('edificio', ed, info.coordinate);

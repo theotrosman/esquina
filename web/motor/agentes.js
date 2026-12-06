@@ -104,6 +104,7 @@ export function simularZona({ calles, colectivos = [], estaciones = [], comercio
   const peaton = construirGrafo(calles, { modo: 'peaton', velocidades: vel });
   const auto = construirGrafo(calles, { modo: 'auto', velocidades: vel });
   const flujo = { peaton: new Float32Array(peaton.n), auto: new Float32Array(auto.n) };
+  const od = [];
   const viajes = [];
 
   // --- Peatones ---------------------------------------------------------
@@ -128,6 +129,7 @@ export function simularZona({ calles, colectivos = [], estaciones = [], comercio
     const camino = d >= 0 ? rutearP(o, d) : null;
     if (!camino) { fallidos++; continue; }
     for (const i of camino) flujo.peaton[i] += 1;
+    od.push({ modo: 'peaton', o: [peaton.lon[camino[0]], peaton.lat[camino[0]]], d: [peaton.lon[camino[camino.length - 1]], peaton.lat[camino[camino.length - 1]]] });
     const t0 = azar() * ventana;
     viajes.push({ modo: 'peaton', camino: trayectoria(peaton, camino, 1), tiempos: tiemposCamino(peaton, camino, t0) });
   }
@@ -159,6 +161,7 @@ export function simularZona({ calles, colectivos = [], estaciones = [], comercio
     for (let intento = 0; intento < 4 && !camino; intento++) camino = sortearAuto();
     if (!camino) { fallidos++; continue; }
     for (const i of camino) flujo.auto[i] += 1;
+    od.push({ modo: 'auto', o: [auto.lon[camino[0]], auto.lat[camino[0]]], d: [auto.lon[camino[camino.length - 1]], auto.lat[camino[camino.length - 1]]] });
     const t0 = azar() * ventana;
     viajes.push({ modo: 'auto', camino: trayectoria(auto, camino, 0, 2.2), tiempos: tiemposCamino(auto, camino, t0) });
   }
@@ -175,6 +178,7 @@ export function simularZona({ calles, colectivos = [], estaciones = [], comercio
   }
 
   return {
+    od, // origen y destino de cada agente: permite re-rutear los mismos viajes en un escenario
     viajes: cerrarLoop(viajes, ventana),
     grafos: { peaton, auto },
     flujo,
@@ -187,4 +191,31 @@ export function simularZona({ calles, colectivos = [], estaciones = [], comercio
       nodos: peaton.n,
     },
   };
+}
+
+/**
+ * Re-rutea los mismos viajes (mismo origen y destino) sobre otra red de calles y devuelve el flujo
+ * por coordenada. Sirve para escenarios: la diferencia contra la simulación original es solo el
+ * efecto del cambio en la red, sin el ruido de sortear agentes nuevos.
+ */
+export function rerutear(calles, od, velocidades) {
+  const grafos = {
+    peaton: construirGrafo(calles, { modo: 'peaton', velocidades }),
+    auto: construirGrafo(calles, { modo: 'auto', velocidades }),
+  };
+  const herramientas = {};
+  for (const modo of ['peaton', 'auto']) herramientas[modo] = { cercano: crearIndice(grafos[modo]), rutear: crearRuteador(grafos[modo]) };
+  const flujo = new Map();
+  let sinCamino = 0;
+  for (const v of od) {
+    const g = grafos[v.modo];
+    const h = herramientas[v.modo];
+    const camino = h.rutear(h.cercano(v.o[0], v.o[1]), h.cercano(v.d[0], v.d[1]));
+    if (!camino) { sinCamino++; continue; }
+    for (const i of camino) {
+      const k = g.lon[i].toFixed(6) + ',' + g.lat[i].toFixed(6);
+      flujo.set(k, (flujo.get(k) || 0) + 1);
+    }
+  }
+  return { flujo, sinCamino };
 }

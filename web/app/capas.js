@@ -2,6 +2,8 @@
 // agentes 3D) solo se crea cuando estás cerca, así el mapa se mantiene fluido.
 /* global deck */
 
+import { colorAltura } from './preparar.js';
+
 const {
   TileLayer, BitmapLayer, PathLayer, ScatterplotLayer, ColumnLayer, ArcLayer, HeatmapLayer,
   TripsLayer, SolidPolygonLayer, TextLayer, SimpleMeshLayer,
@@ -249,7 +251,7 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
         presupuestoBloques--;
       }
       bloquesAhora.add(b);
-      capas.push(capaEdificios('edificios-' + b.id, b, z));
+      capas.push(capaEdificios('edificios-' + b.id, b, z, activas.alturas));
     }
   }
   if (activas.arboles && e.arboles.length && z >= LOD.arboles) {
@@ -290,11 +292,116 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
     }));
   }
 
+  // ---- Modo Locales: comercios por rubro y densidad comercial
+  if (activas.locales && d.comerciosVisibles?.length) {
+    if (z < 15.6) {
+      capas.push(new HeatmapLayer({
+        id: 'densidad-comercial',
+        data: d.comerciosVisibles,
+        getPosition: (c) => [c.lon, c.lat],
+        radiusPixels: 45,
+        intensity: 2.2,
+        threshold: 0.05,
+        colorRange: [[255, 220, 150, 0], [255, 200, 110, 70], [242, 160, 60, 130], [230, 100, 60, 180], [200, 50, 80, 220], [140, 30, 90, 240]],
+        parameters: PLANO,
+      }));
+    }
+    capas.push(new ScatterplotLayer({
+      id: 'locales-rubro',
+      data: d.comerciosVisibles,
+      getPosition: (c) => [c.lon, c.lat],
+      getRadius: 7,
+      radiusUnits: 'meters',
+      radiusMinPixels: 3.5,
+      radiusMaxPixels: 10,
+      stroked: true,
+      lineWidthMinPixels: 0.8,
+      getLineColor: [255, 255, 255, 220],
+      getFillColor: (c) => COLOR_RUBRO[c.r?.[0]] || [150, 150, 150, 230],
+      pickable: true,
+      parameters: { depthCompare: 'always' },
+    }));
+  }
+
+  // ---- Modo Transporte: recorridos de cada línea de colectivo
+  if (activas.transporte && d.colectivos?.length) {
+    capas.push(new PathLayer({
+      id: 'recorridos',
+      data: d.colectivos,
+      getPath: (l) => l.c,
+      getColor: (l) => colorLinea(l.ref),
+      widthUnits: 'meters',
+      getWidth: 5,
+      widthMinPixels: 2.5,
+      pickable: true,
+      parameters: { depthCompare: 'always' },
+    }));
+  }
+
+  // ---- Modo ¿Y si…?: calles cortadas y cómo se redistribuye el flujo
+  if (extra.escenario) {
+    capas.push(
+      new PathLayer({
+        id: 'calles-cortadas',
+        data: extra.escenario.cortadas,
+        getPath: (c) => c.c,
+        getColor: [20, 20, 20, 255],
+        widthUnits: 'meters',
+        getWidth: 9,
+        widthMinPixels: 4,
+        parameters: { depthCompare: 'always' },
+      }),
+      new ScatterplotLayer({
+        id: 'cambios-flujo',
+        data: extra.escenario.cambios,
+        getPosition: (c) => c.p,
+        getRadius: (c) => 4 + Math.min(14, Math.sqrt(Math.abs(c.d)) * 1.6),
+        radiusUnits: 'meters',
+        radiusMinPixels: 2,
+        getFillColor: (c) => (c.d > 0 ? [230, 70, 60, 210] : [60, 120, 230, 210]),
+        parameters: { depthCompare: 'always' },
+      }),
+    );
+  }
+
+  // ---- Modo Comparar: marcadores A y B
+  if (extra.comparar?.length) {
+    capas.push(
+      new ScatterplotLayer({
+        id: 'comparar-puntos',
+        data: extra.comparar,
+        getPosition: (c) => c.p,
+        getRadius: 10,
+        radiusUnits: 'meters',
+        radiusMinPixels: 9,
+        stroked: true,
+        lineWidthMinPixels: 2,
+        getLineColor: [255, 255, 255],
+        getFillColor: (c) => (c.etiqueta === 'A' ? [242, 177, 52] : [79, 160, 230]),
+        parameters: { depthCompare: 'always' },
+      }),
+      new TextLayer({
+        id: 'comparar-letras',
+        data: extra.comparar,
+        getPosition: (c) => c.p,
+        getText: (c) => c.etiqueta,
+        getSize: 13,
+        getColor: [20, 20, 20],
+        fontWeight: 700,
+        fontFamily: 'IBM Plex Sans, system-ui, sans-serif',
+        parameters: { depthCompare: 'always' },
+      }),
+    );
+  }
+
   // Estelas: siempre; de cerca se afinan porque aparecen los modelos 3D.
   const cerca = z >= LOD.agentes3D;
   if (z >= LOD.agentes) capas.push(
     viajes('autos', d.porModo.auto, tiempo, { color: COLORES.auto, ancho: cerca ? 1.5 : 3, estela: cerca ? 12 : 25, visible: activas.autos, opacidad: cerca ? 0.5 : 1 }),
-    viajes('colectivos', d.porModo.colectivo, tiempo, { color: COLORES.colectivo, ancho: cerca ? 2 : 5, estela: cerca ? 15 : 35, visible: activas.colectivos, opacidad: cerca ? 0.5 : 1 }),
+    // En Transporte las estelas van cortas y blancas: así se ve el color de cada línea por debajo.
+    activas.transporte
+      ? viajes('colectivos-transporte', d.porModo.colectivo, tiempo, { color: [255, 255, 255], ancho: 4, estela: 6, visible: activas.colectivos })
+      : viajes('colectivos', d.porModo.colectivo, tiempo, { color: COLORES.colectivo, ancho: cerca ? 2 : 5, estela: cerca ? 15 : 35, visible: activas.colectivos, opacidad: cerca ? 0.5 : 1 }),
     viajes('peatones', d.porModo.peaton, tiempo, { color: COLORES.peaton, ancho: cerca ? 1 : 1.6, estela: cerca ? 20 : 60, visible: activas.peatones, opacidad: cerca ? 0.5 : 1 }),
   );
   if (cerca && extra.agentes3D?.length) capas.push(capaAgentes3D(extra.agentes3D, extra.cuadro));
@@ -384,7 +491,7 @@ export function capasCiudad(d, tiempo, activas, extra, vista) {
     parameters: { depthCompare: 'always' },
   }));
 
-  if (extra.competidores && !activas.oscuro) {
+  if (extra.competidores && activas.competencia && !activas.oscuro) {
     capas.push(new ScatterplotLayer({
       id: 'competencia',
       data: extra.competidores,
@@ -509,21 +616,25 @@ function cruza(a, b) {
   return a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 }
 
-function capaEdificios(id, b, z) {
+function datosBloque(b, colores) {
+  return {
+    length: b.n,
+    startIndices: b.inicios,
+    attributes: {
+      getPolygon: { value: b.pos, size: 2 },
+      getElevation: { value: b.alt, size: 1 },
+      getFillColor: { value: colores, size: 4, normalized: true },
+    },
+  };
+}
+
+function capaEdificios(id, b, z, porAltura = false) {
   // Datos binarios: posiciones, alturas y colores por vértice, armados en el worker.
   return new SolidPolygonLayer({
-    id,
+    id: id + (porAltura ? '-altura' : ''),
     // El objeto se arma una sola vez por bloque: si cambiara en cada cuadro, deck.gl reprocesaría
     // todos los edificios en cada cuadro.
-    data: (b.datosDeck ||= {
-      length: b.n,
-      startIndices: b.inicios,
-      attributes: {
-        getPolygon: { value: b.pos, size: 2 },
-        getElevation: { value: b.alt, size: 1 },
-        getFillColor: { value: b.col, size: 4, normalized: true },
-      },
-    }),
+    data: porAltura ? (b.datosDeckAltura ||= datosBloque(b, b.colAlt)) : (b.datosDeck ||= datosBloque(b, b.col)),
     _normalize: false,
     extruded: true,
     wireframe: false,
@@ -653,8 +764,7 @@ function colorPlano(f, oscuro) {
   }
 }
 
-export function capaBaseVectorial(zonasConEdificios = [], sinEdificios = false) {
-  const oscuro = sinEdificios; // el modo Flujo usa paleta oscura y sin edificios
+export function capaBaseVectorial(zonasConEdificios = [], { sinEdificios = false, oscuro = false, porAltura = false } = {}) {
   const clave = zonasConEdificios.map((b) => b.join(',')).join('|');
   return new deck.MVTLayer({
     id: 'base-vectorial',
@@ -667,8 +777,8 @@ export function capaBaseVectorial(zonasConEdificios = [], sinEdificios = false) 
     binary: false,
     maxCacheSize: 80,
     loadOptions: { mvt: { layers: ['water', 'park', 'landcover', 'landuse', 'transportation', 'building'] } },
-    clave: clave + (sinEdificios ? '|sin' : ''),
-    updateTriggers: { renderSubLayers: clave + (sinEdificios ? '|sin' : '') },
+    clave: [clave, sinEdificios, oscuro, porAltura].join('|'),
+    updateTriggers: { renderSubLayers: [clave, sinEdificios, oscuro, porAltura].join('|') },
     renderSubLayers: (props) => {
       const feats = props.data || [];
       // Los tiles llegan en coordenadas locales del tile (0 a 1); `props` trae la matriz para ubicarlos.
@@ -708,6 +818,7 @@ export function capaBaseVectorial(zonasConEdificios = [], sinEdificios = false) 
           stroked: false,
           getElevation: (f) => f.properties.render_height || 6,
           getFillColor: (f) => {
+            if (porAltura) return [...colorAltura(f.properties.render_height || 6), 255];
             const k = Math.min(1, (f.properties.render_height || 6) / 50);
             const a = MAQUETA.edificioBajo;
             const c = MAQUETA.edificioAlto;
@@ -760,4 +871,21 @@ export function capaPisoContinuo(limites, oscuro = false) {
     updateTriggers: { getFillColor: oscuro },
     parameters: PLANO,
   });
+}
+
+// ---------------------------------------------------------------- colores de rubros y de líneas
+export const COLOR_RUBRO = {
+  cafe: [150, 100, 70, 235],
+  farmacia: [60, 170, 110, 235],
+  kiosco: [235, 190, 60, 235],
+  gastronomia: [235, 120, 50, 235],
+  indumentaria: [160, 100, 210, 235],
+  estacion_servicio: [80, 120, 200, 235],
+};
+
+const PALETA_LINEAS = [[230, 80, 80], [70, 140, 220], [60, 170, 110], [235, 160, 40], [160, 90, 200], [40, 170, 180], [220, 100, 160], [120, 120, 120]];
+export function colorLinea(ref) {
+  let h = 0;
+  for (const ch of String(ref)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return [...PALETA_LINEAS[h % PALETA_LINEAS.length], 220];
 }
