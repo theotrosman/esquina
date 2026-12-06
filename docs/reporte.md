@@ -1,12 +1,12 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-06 20:31 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-06 20:40 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
-| ciudades | 2026-12-06T20:31Z |
+| ciudades | 2026-12-06T20:40Z |
 | clima | 2026-12-05T02:41Z |
 | noticias | 2026-12-05T02:41Z |
 
@@ -109,6 +109,7 @@ Generado automáticamente el **2026-12-06 20:31 UTC** por `python -m esquina_pip
 | Centro de Tandil | 463 | 1892 | 606 | 0 | 73 | 1 |
 | Centro de Trujui | 398 | 102 | 72 | 0 | 13 | 0 |
 | Centro de Virrey del Pino | 274 | 39 | 2 | 0 | 3 | 0 |
+| Centro de Zárate | 413 | 67 | 257 | 0 | 55 | 0 |
 | Centro de San Fernando del Valle de Catamarca | 991 | 781 | 489 | 0 | 116 | 1 |
 | Centro de Presidencia Roque Sáenz Peña | 217 | 496 | 54 | 0 | 22 | 0 |
 | Alejandro Centeno | 731 | 43 | 29 | 0 | 19 | 0 |
@@ -303,8 +304,10 @@ Generado automáticamente el **2026-12-06 20:31 UTC** por `python -m esquina_pip
 | San José | 346 | 110 | 29 | 0 | 5 | 0 |
 | Vuelta del Paraguayo | 209 | 86 | 28 | 0 | 13 | 0 |
 | Centro de Santa Fe | 616 | 142 | 123 | 0 | 23 | 0 |
+| Centro de Villa Gobernador Gálvez | 580 | 679 | 125 | 0 | 30 | 0 |
 | Centro de La Banda | 309 | 34 | 32 | 0 | 15 | 0 |
 | Centro de Santiago del Estero | 547 | 227 | 169 | 0 | 85 | 3 |
+| Centro de Río Grande | 732 | 1552 | 178 | 0 | 35 | 0 |
 | Ampliacion Barrio Belgrano | 51 | 8 | 1 | 0 | 0 | 0 |
 | Barrio San Miguel | 203 | 7 | 0 | 0 | 2 | 0 |
 | Barrio Victoria | 66 | 155 | 1 | 0 | 2 | 0 |
@@ -374,7 +377,7 @@ Generado automáticamente el **2026-12-06 20:31 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **5587** notas desde 2026-11-05; **510** en las últimas 24 h.
+- En el historial: **5587** notas desde 2026-11-05; **492** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
