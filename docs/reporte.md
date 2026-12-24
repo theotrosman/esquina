@@ -1,14 +1,14 @@
 # Reporte de datos
 
-Generado automáticamente el **2026-12-24 10:41 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
+Generado automáticamente el **2026-12-24 18:59 UTC** por `python -m esquina_pipeline reporte`, que corre en cada actualización.
 
 ## Últimas actualizaciones
 
 | Fuente | Última actualización (UTC) |
 |---|---|
 | ciudades | 2026-12-06T21:24Z |
-| clima | 2026-12-24T01:35Z |
-| noticias | 2026-12-24T01:35Z |
+| clima | 2026-12-24T10:41Z |
+| noticias | 2026-12-24T10:41Z |
 | sube | 2026-12-23T16:52Z |
 
 ## Controles de calidad
@@ -19,8 +19,8 @@ Generado automáticamente el **2026-12-24 10:41 UTC** por `python -m esquina_pip
 | Más de 500 departamentos con población | ✅ | 527 |
 | Más de 4.000 tramos de ruta con TMDA > 0 | ✅ | 4409 |
 | SUBE con al menos 30 días de datos | ✅ | 355 |
-| Noticias sin duplicados por id y ámbito | ✅ | 34675 |
-| Toda noticia de barrio tiene ubicación | ✅ | 22698 |
+| Noticias sin duplicados por id y ámbito | ✅ | 35353 |
+| Toda noticia de barrio tiene ubicación | ✅ | 23141 |
 | Edificios con altura positiva | ✅ | 33248 |
 
 ## Barrios con datos
@@ -384,7 +384,7 @@ Generado automáticamente el **2026-12-24 10:41 UTC** por `python -m esquina_pip
 
 ## Noticias
 
-- En el historial: **34675** notas desde 2026-11-05; **1351** en las últimas 24 h.
+- En el historial: **35353** notas desde 2026-11-05; **1005** en las últimas 24 h.
 
 ![Noticias por día](img/noticias-por-dia.svg)
 
